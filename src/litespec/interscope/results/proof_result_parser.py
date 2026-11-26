@@ -1,4 +1,6 @@
-"""InterScope result parsers (interscope.md §7)."""
+# src/litespec/interscope/results/proof_result_parser.py
+#
+# Implementation module for proof_result_parser.
 
 from __future__ import annotations
 

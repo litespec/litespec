@@ -1,4 +1,6 @@
-"""Seam Unsafe↔Safe equivalence (Track 1)."""
+# src/litespec/equivalence/seam_unsafe_to_safe_equivalence.py
+#
+# Seam Unsafe↔Safe equivalence.
 
 from __future__ import annotations
 
@@ -9,5 +11,7 @@ SEAM = "unsafe_to_safe"
 RELATION = "observational"
 
 
-def check(unsafe: object | None = None, safe: object | None = None) -> CheckResult:
-    return check_seam(SEAM, RELATION, (unsafe, safe))
+def check(
+    unsafe: object | None = None, safe: object | None = None, lir: object | None = None, name: str | None = None
+) -> CheckResult:
+    return check_seam(SEAM, RELATION, (unsafe, safe, (lir, name)))

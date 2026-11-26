@@ -1,5 +1,3 @@
-"""Rule validators and derivation-rule registry."""
-
 from litespec.rules.registry import (
     Rule,
     RuleRegistry,

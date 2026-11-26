@@ -1,4 +1,6 @@
-"""Contract attachment: attach ACSL annotations to an extracted function (Phase 2)."""
+# src/litespec/extraction/contract_attachment.py
+#
+# Contract attachment: attach ACSL annotations to an extracted function.
 
 from __future__ import annotations
 

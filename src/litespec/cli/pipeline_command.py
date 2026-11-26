@@ -1,4 +1,6 @@
-"""``pipeline`` command: full Stage 1→2→5 pipeline → ``PathDagOp`` + SMT-LIB2."""
+# src/litespec/cli/pipeline_command.py
+#
+# ``pipeline`` command: the full lowering pipeline (loop desugaring → ForC desugaring → property decomposition) → ``PathDagOp`` + SMT-LIB2.
 
 from __future__ import annotations
 
@@ -27,7 +29,7 @@ def pipeline_command(argv: list[str]) -> int:
     effect = parse_effect(action.effect)
     dag_id = f"{spec.id}_dag"
 
-    # Stage 1→2: desugar; D67: Hoare decomposition.
+    # Lowering stages: desugar; then Hoare decomposition.
     desugared, op = run_lir_pipeline(effect, dag_id, fallthrough=fallthrough_from_decomposition(spec))
     hoare = derive_hoare_decomposition(desugared, action.name)
 

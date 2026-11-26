@@ -1,11 +1,6 @@
-"""D67 ``DeriveHoareDecomposition`` (§9.21.3).
-
-Recursively decomposes a desugared ``EffectExpr`` into a flat, path-qualified
-list of ``SubPart`` records with attached ``HoareTriple``/``HoareRuleRef``, plus
-``InterfacePropertyCheck`` records. Compound branches (``seq``, ``while``,
-``if``, ``let``, quantified) are recursively closed. Sub-parts are emitted in
-pre-order (parent before children), matching §18.1.
-"""
+# src/litespec/hoare/hoare_decomposition.py
+#
+# Recursively decomposes a desugared ``EffectExpr`` into a flat, path-qualified list of ``SubPart`` records with attached ``HoareTriple``/``HoareRuleRef``, plus ``InterfacePropertyCheck`` records. Compound branches (``seq``, ``while``, ``if``, ``let``, quantified) are recursively closed. Sub-parts are emitted in pre-order (parent before children).
 
 from __future__ import annotations
 
@@ -18,8 +13,13 @@ from litespec.hoare.rule_reference import rule_of_command
 from litespec.hoare.triple_construction import conclusion_ref, parent_ref, premise_ref, synthetic_node
 from litespec.lir.effect_expr_ast import (
     CallEffect,
+    Choice,
     Conditional,
+    DoWhile,
     EffectExpr,
+    ForC,
+    ForRange,
+    Iterator,
     Let,
     Quantified,
     Sequence,
@@ -101,6 +101,19 @@ def _decompose(
     arguments: Optional[list[str]] = None
     child_specs: list[tuple[EffectExpr, str, LIRNodeRef, str]] = []
 
+    # Lowered loop constructs: desugar first (normative stage order)
+    # so do/for/iterator loops get real header/body/exit sub-parts instead of
+    # decomposing as opaque leaves with an empty premise set.
+    if isinstance(effect, (DoWhile, ForRange, Iterator, ForC)):
+        from litespec.derivation.for_c_desugaring import derive_for_c_desugaring
+        from litespec.derivation.progressive_lowering import derive_loop_construct_desugaring
+
+        if isinstance(effect, ForC):
+            desugared = derive_for_c_desugaring(effect)
+        else:
+            desugared, _note = derive_loop_construct_desugaring(effect)
+        return _decompose(desugared, name, node, kind, pre, post, acc)
+
     if isinstance(effect, Sequence):
         segs = list(effect.items)
         for i, seg in enumerate(segs, start=1):
@@ -140,7 +153,7 @@ def _decompose(
         child_specs = [(effect.body, body_name, synthetic_node(node, "let_body"), "let_body")]
         premises = [premise_ref(body_name)]
 
-    elif isinstance(effect, Quantified):
+    elif isinstance(effect, (Quantified, Choice)):
         body_name = f"{name}::quant_body"
         child_specs = [(effect.body, body_name, synthetic_node(node, "quant_body"), "other")]
         premises = [premise_ref(body_name)]
@@ -196,7 +209,7 @@ def derive_hoare_decomposition(
     pre: Optional[Predicate] = None,
     post: Optional[Predicate] = None,
 ) -> HoareDecompositionResult:
-    """D67: decompose ``effect`` into sub-parts, interface checks, and a parent triple."""
+    """Decompose ``effect`` into sub-parts, interface checks, and a parent triple."""
     pre = pre or _pred("true", "Precondition")
     post = post or _pred("true", "Postcondition")
     acc = _Accumulator()

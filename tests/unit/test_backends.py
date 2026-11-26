@@ -1,4 +1,6 @@
-"""Rust verification backend adapters."""
+# tests/unit/test_backends.py
+#
+# Rust verification backend adapters.
 
 from litespec.backends import all_backends, backend_names, dispatch, get_backend
 

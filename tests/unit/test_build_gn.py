@@ -1,4 +1,6 @@
-"""OpenHarmony BUILD.gn generation (config-driven)."""
+# tests/unit/test_build_gn.py
+#
+# OpenHarmony BUILD.gn generation (config-driven).
 
 from litespec.build_gn import generate_build_gn
 from litespec.targets import load_target

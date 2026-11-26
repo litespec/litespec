@@ -1,0 +1,62 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_vfs_open_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "path",
+              "node": "Var"
+            }
+          ],
+          "name": "allocate_fd",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "fd",
+          "node": "Var"
+        }
+      },
+      {
+        "added": {
+          "name": "fd",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "fd",
+          "node": "Var"
+        },
+        "source": "fds",
+        "target": "fds"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "vfs",
+  "requirement": "REQ_vfs_open_001",
+  "source": {
+    "file": "requirements/vfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "open file descriptors",
+      "name": "fds",
+      "type": "Set<Nat>"
+    },
+    {
+      "description": "the allocated descriptor",
+      "name": "fd",
+      "type": "Nat"
+    }
+  ],
+  "title": "open resolves a path and allocates a file descriptor"
+}

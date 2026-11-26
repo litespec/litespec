@@ -1,4 +1,6 @@
-"""Rust-layer record (Phase 4 placeholder; modeled permissively)."""
+# src/litespec/schema/rust_layer.py
+#
+# Implementation module for rust_layer.
 
 from __future__ import annotations
 
@@ -11,8 +13,6 @@ from litespec.schema.primitives import Identifier
 
 
 class RustLayer(LiteSpecModel):
-    """§17/Rust-layer record. Phase 4 placeholder."""
-
     model_config = ConfigDict(extra="allow")
 
     name: Optional[Identifier] = None

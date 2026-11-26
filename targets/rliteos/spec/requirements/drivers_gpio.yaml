@@ -1,0 +1,104 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_gpio
+  display_name: drivers_gpio
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_gpio_set_001
+  title: set a pin's output value
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_gpio.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Writing the data register updates the pin state for pins configured
+      as outputs; input pins are unaffected (direction is separate state).
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: pin in 0..31
+      description: pin in 0..31
+    postconditions:
+    - expression: pin_state = val
+      description: pin_state = val
+    invariants:
+    - expression: val in {0, 1}
+      description: val in {0, 1}
+    performance: []
+  state_machine:
+    state_variables:
+    - name: pin_state
+      type: Nat
+      description: latched output state of the selected pin
+    init:
+      description: Initial state
+      expression: pin_state = 0
+    actions:
+    - name: REQ_gpio_set_001
+      trigger: event
+      guard: 'true'
+      effect: seq { mmio_write(GPIO_DATA, val); pin_state' = val }
+      context: thread
+- id: REQ_gpio_dir_001
+  title: configure a pin as input or output
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_gpio.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Direction changes take effect before the next data write is observed.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: pin in 0..31
+      description: pin in 0..31
+    postconditions:
+    - expression: pin_mode' = mode
+      description: pin_mode' = mode
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: pin_mode
+      type: Nat
+      description: direction of the selected pin (0 in, 1 out)
+    init:
+      description: Initial state
+      expression: pin_mode = 0
+    actions:
+    - name: REQ_gpio_dir_001
+      trigger: event
+      guard: 'true'
+      effect: seq { mmio_write(GPIO_DIR, mode); pin_mode' = mode }
+      context: thread
+- id: REQ_gpio_safe_001
+  title: no spurious output while configuring
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_gpio.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Configuration must not produce a transient unintended output level
+      — direction is committed before data.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: pin_mode in {0, 1}
+      description: pin_mode in {0, 1}
+    performance: []

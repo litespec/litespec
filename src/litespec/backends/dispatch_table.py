@@ -1,4 +1,6 @@
-"""Backend dispatch table (Phase 6)."""
+# src/litespec/backends/dispatch_table.py
+#
+# Backend dispatch table.
 
 from __future__ import annotations
 

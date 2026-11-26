@@ -1,8 +1,6 @@
-"""D77 ``DeriveLoopConstructDesugaring``: lower non-``ForC`` loops to ``While``.
-
-``ForCExpr`` is retained as a Stage-2 construct (desugared by D84). ``ForRange``,
-``DoWhile``, and ``Iterator`` lower to ``SequenceExpr``/``WhileExpr`` forms.
-"""
+# src/litespec/derivation/progressive_lowering.py
+#
+# DeriveLoopConstructDesugaring: lower non-``ForC`` loops to ``While``. ``ForCExpr`` is retained for the ForC-desugaring stage (desugared there). ``ForRange``, ``DoWhile``, and ``Iterator`` lower to ``SequenceExpr``/``WhileExpr`` forms.
 
 from __future__ import annotations
 
@@ -29,7 +27,7 @@ def _advance(var: str) -> CallEffect:
 
 
 def derive_loop_construct_desugaring(c: EffectExpr) -> tuple[EffectExpr, str]:
-    """Desugar one loop constructor (D77). Returns ``(effect, note)``."""
+    """Desugar one loop constructor. Returns ``(effect, note)``."""
     if isinstance(c, ForRange):
         iter_var = c.name
         iterator_init = CallEffect("MakeIterator", (Var(iter_var),))
@@ -38,7 +36,7 @@ def derive_loop_construct_desugaring(c: EffectExpr) -> tuple[EffectExpr, str]:
             "for_range -> iterator; while has_next do body; advance"
         )
     if isinstance(c, ForC):
-        return c, "for_c retained as a Stage-2 construct; desugared by D84"
+        return c, "for_c retained for the ForC-desugaring stage"
     if isinstance(c, DoWhile):
         return Sequence((c.body, While(c.cond, c.body))), "do_while -> body; while guard do body"
     if isinstance(c, Iterator):
@@ -49,7 +47,7 @@ def derive_loop_construct_desugaring(c: EffectExpr) -> tuple[EffectExpr, str]:
 
 
 def progressive_lower(e: EffectExpr) -> EffectExpr:
-    """Recursively lower non-``ForC`` loops (ProgressiveLoweringPass, Stage 1)."""
+    """Recursively lower non-``ForC`` loops (ProgressiveLoweringPass)."""
     lowered, _ = derive_loop_construct_desugaring(e)
     if lowered is not e:
         return progressive_lower(lowered)
@@ -57,7 +55,7 @@ def progressive_lower(e: EffectExpr) -> EffectExpr:
         return Sequence(tuple(progressive_lower(c) for c in e.items))
     if isinstance(e, While):
         return While(e.cond, progressive_lower(e.body))
-    from litespec.lir.effect_expr_ast import Conditional, Let, Quantified
+    from litespec.lir.effect_expr_ast import Choice, Conditional, Let, Quantified
 
     if isinstance(e, Conditional):
         return Conditional(e.cond, progressive_lower(e.then), progressive_lower(e.else_))
@@ -65,6 +63,8 @@ def progressive_lower(e: EffectExpr) -> EffectExpr:
         return Let(e.name, e.type, progressive_lower(e.value), progressive_lower(e.body))
     if isinstance(e, Quantified):
         return Quantified(e.quantifier, e.name, e.type, e.domain, progressive_lower(e.body))
+    if isinstance(e, Choice):
+        return Choice(e.name, e.type, e.domain, progressive_lower(e.body))
     if isinstance(e, ForC):
         return ForC(e.name, e.type, e.init, e.guard, e.step, progressive_lower(e.body))
     return e

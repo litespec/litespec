@@ -1,4 +1,6 @@
-"""Fragment complexity record (§3)."""
+# src/litespec/schema/fragment_complexity.py
+#
+# Implementation module for fragment_complexity.
 
 from __future__ import annotations
 
@@ -8,8 +10,6 @@ from litespec.schema.base import LiteSpecModel
 
 
 class FragmentComplexity(LiteSpecModel):
-    """§3 ``FragmentComplexity``."""
-
     max_depth: int
     max_branch_cardinality: int
     max_disjunct_count: int

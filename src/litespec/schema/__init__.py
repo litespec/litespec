@@ -1,5 +1,3 @@
-"""LiteSpec wire-format schema (§3–§12) as Pydantic v2 models."""
-
 from litespec.schema.abstraction_block import (
     AbstractionBlock,
     AbstractionLayer,

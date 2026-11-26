@@ -1,4 +1,6 @@
-"""frozen EffectExpr AST, scope model, and the effect parser (§7.5)."""
+# tests/unit/test_effect_expr_ast.py
+#
+# frozen EffectExpr AST, scope model, and the effect parser.
 
 from litespec.lir.effect_expr_ast import (
     Assign,

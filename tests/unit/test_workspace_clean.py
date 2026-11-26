@@ -1,4 +1,6 @@
-"""Workspace cleanliness: .gitignore coverage + run.sh --clean."""
+# tests/unit/test_workspace_clean.py
+#
+# Workspace cleanliness: .gitignore coverage + run.sh --clean.
 
 from pathlib import Path
 

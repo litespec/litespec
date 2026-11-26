@@ -1,5 +1,3 @@
-"""LIR→ISIR abstraction (α relation, RankWitness, layers A1–A8)."""
-
 from litespec.abstraction.abstraction_layer_derivation import abstraction_layer, abstraction_layers
 from litespec.abstraction.map_expr_synthesis import synthesize_map_expr, synthesize_signal_scope
 from litespec.abstraction.observable_preservation_check import observable_preservation_check

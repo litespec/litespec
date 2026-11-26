@@ -1,4 +1,6 @@
-"""Kani unwind-bound derivation (Phase 5)."""
+# src/litespec/annotation/kani_unwind_bound_derivation.py
+#
+# Kani unwind-bound derivation.
 
 from __future__ import annotations
 

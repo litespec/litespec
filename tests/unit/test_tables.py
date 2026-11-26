@@ -1,4 +1,6 @@
-"""Table modules: size table, global table, struct field offsets."""
+# tests/unit/test_tables.py
+#
+# Table modules: size table, global table, struct field offsets.
 
 from litespec.extraction import parse_c
 from litespec.extraction.global_table import GlobalTable

@@ -1,4 +1,6 @@
-"""§18.1 runs end-to-end through Stage 5 → a valid PathDagOp."""
+# tests/integration/test_lir_pipeline.py
+#
+# Implementation module for test_lir_pipeline.
 
 from litespec.lir.parser import parse_effect
 from litespec.pathdag.indicator_naming import INDICATOR_NAMING_LITERAL
@@ -22,7 +24,6 @@ def test_mm_search_typed_binder_produces_path_dag_op(mm_search_typed_binder_path
     assert op.root == "n_root"
     assert op.indicator_naming == INDICATOR_NAMING_LITERAL
 
-    # Five nodes, matching §18.1: entry, seq(init), seq(loop), loop_body, loop_exit.
     assert len(op.nodes) == 5
     assert [str(n.kind) for n in op.nodes] == ["entry", "seq", "seq", "loop_body", "loop_exit"]
     assert [n.indicator for n in op.nodes] == [

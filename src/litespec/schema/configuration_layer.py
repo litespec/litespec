@@ -1,4 +1,6 @@
-"""Configuration layer schema (§10)."""
+# src/litespec/schema/configuration_layer.py
+#
+# Configuration layer schema.
 
 from __future__ import annotations
 
@@ -10,31 +12,23 @@ from litespec.schema.primitives import Identifier
 
 
 class Range(LiteSpecModel):
-    """§10.1 ``Range ::= { min, max, unit? }``."""
-
     min: int
     max: int
     unit: Optional[str] = None
 
 
 class ConfigCondition(LiteSpecModel):
-    """§10.1 ``ConfigCondition``."""
-
     parameter: Identifier
     operator: ConfigOperator
     value: Any
 
 
 class RuntimeAPI(LiteSpecModel):
-    """§10.1 ``RuntimeAPI ::= { getter, setter? }``."""
-
     getter: str
     setter: Optional[str] = None
 
 
 class ConfigParameter(LiteSpecModel):
-    """§10.1 ``ConfigParameter``."""
-
     name: Identifier
     display_name: str
     type: ConfigType
@@ -53,8 +47,6 @@ class ConfigParameter(LiteSpecModel):
 
 
 class ConfigGroup(LiteSpecModel):
-    """§10.1 ``ConfigGroup``."""
-
     name: Identifier
     display_name: str
     description: str
@@ -64,8 +56,6 @@ class ConfigGroup(LiteSpecModel):
 
 
 class ConfigConstraint(LiteSpecModel):
-    """§10.1 ``ConfigConstraint``."""
-
     name: Identifier
     description: str
     expression: str
@@ -73,8 +63,6 @@ class ConfigConstraint(LiteSpecModel):
 
 
 class ConfigPreset(LiteSpecModel):
-    """§10.1 ``ConfigPreset``."""
-
     name: Identifier
     display_name: str
     description: str
@@ -83,16 +71,12 @@ class ConfigPreset(LiteSpecModel):
 
 
 class ConfigDefaults(LiteSpecModel):
-    """§10.1 ``ConfigDefaults``."""
-
     base: Optional[Identifier] = None
     overrides: Optional[dict[Identifier, Any]] = None
     profile: Optional[str] = None
 
 
 class ConfigurationLayer(LiteSpecModel):
-    """§10.1 ``ConfigurationLayer``."""
-
     parameters: list[ConfigParameter] = []
     groups: Optional[list[ConfigGroup]] = None
     defaults: Optional[ConfigDefaults] = None

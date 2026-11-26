@@ -1,24 +1,7 @@
 #!/usr/bin/env python3
-"""Generate the single-file "combined" LiteOS-A sources used by the integration tests.
-
-The ``tests/integration/test_liteos_a_*.py`` suite reads hand-curated, single-file
-versions of the real LiteOS-A sources (e.g. ``/tmp/los_memory_a.c``). Those files are
-produced by *include-inlining*: local ``#include "..."`` headers are expanded in place
-(recursively, deduplicated), while system includes (``<...>``) and unresolvable paths are
-dropped. Crucially, ``#define`` / ``#if`` / ``#ifdef`` directives are left intact so the
-extractor's own macro resolver and preprocessor-branch selector can do their job — unlike
-``clang -E -P``, which would erase the ``#define`` lines the tests rely on.
-
-A header contributes *types, macros, and extern declarations* plus the inline helper
-functions that the module actually calls. Header function definitions that are not
-reachable from the module's own ``.c`` file (the scheduler/timer/atomic helpers pulled in
-via the shared ``los_config.h``/arch closure) are stripped, so the ported module does not
-drag the whole kernel's 64-bit timer/atomic code into every combined file.
-
-Usage:
-    ./run.sh generate-combined        # regenerate every module into /tmp
-    ./run.sh generate-combined kernel_mm
-"""
+# scripts/generate_combined_sources.py
+#
+# Generate the single-file "combined" LiteOS-A sources used by the integration tests. The ``tests/integration/test_liteos_a_*.py`` suite reads hand-curated, single-file versions of the real LiteOS-A sources (e.g. ``/tmp/los_memory_a.c``). Those files are produced by *include-inlining*: local ``#include "..."`` headers are expanded in place (recursively, deduplicated), while system includes (``<...>``) and unresolvable paths are dropped. Crucially, ``#define`` / ``#if`` / ``#ifdef`` directives are left intact so the extractor's own macro resolver and preprocessor-branch selector can do their job — unlike ``clang -E -P``, which would erase the ``#define`` lines the tests rely on. A header contributes *types, macros, and extern declarations* plus the inline helper functions that the module actually calls. Header function definitions that are not reachable from the module's own ``.c`` file (the scheduler/timer/atomic helpers pulled in via the shared ``los_config.h``/arch closure) are stripped, so the ported module does not drag the whole kernel's 64-bit timer/atomic code into every combined file. Usage: ./run.sh generate-combined # regenerate every module into /tmp ./run.sh generate-combined kernel_mm
 
 from __future__ import annotations
 
@@ -51,9 +34,7 @@ INCLUDE_RE = re.compile(r'^(\s*)#\s*include\s*([<"])([^>"]+)[>"]\s*$')
 # Empty section/attribute/storage macros (``LITE_OS_SEC_*``, ``WEAK``, ``STATIC``,
 # ``INLINE``, ``EXTERN``) decorate symbols; stripping them keeps tree-sitter from
 # mis-parsing declarations like ``STATIC LOS_DL_LIST g_unusedSemList;``.
-ATTR_MACRO_RE = re.compile(
-    r"\b(?:LITE_OS_SEC_\w+|STATIC_INLINE|STATIC|INLINE|EXTERN|WEAK|USED|NORETURN|DEPRECATED)\b"
-)
+ATTR_MACRO_RE = re.compile(r"\b(?:LITE_OS_SEC_\w+|STATIC_INLINE|STATIC|INLINE|EXTERN|WEAK|USED|NORETURN|DEPRECATED)\b")
 
 _DEFINE_RE = re.compile(r"^#\s*define\s+([A-Za-z_]\w*)\b\s*(.*)$")
 _UNDEF_RE = re.compile(r"^#\s*undef\s+([A-Za-z_]\w*)")
@@ -133,6 +114,7 @@ def _pp_config():
         except (ValueError, TypeError):
             pass
     return Config(defined=defined, values=values)
+
 
 # module -> (output basename, [source files])  (source files relative to KERNEL)
 MODULES: dict[str, tuple[str, list[str]]] = {

@@ -1,4 +1,6 @@
-"""Integration tests for the ported LiteOS-A doubly-linked list (los_list.h)."""
+# tests/integration/test_liteos_a_list.py
+#
+# Integration tests for the ported LiteOS-A doubly-linked list (los_list.h).
 
 import subprocess
 import tempfile

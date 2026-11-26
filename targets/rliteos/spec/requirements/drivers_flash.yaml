@@ -1,0 +1,83 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_flash
+  display_name: drivers_flash
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_flash_erase_001
+  title: erase one aligned block
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_flash.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Erase is block-aligned and idempotent: erasing an erased block
+      succeeds and leaves it erased.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: block_aligned = true
+      description: block_aligned = true
+    postconditions:
+    - expression: block in erased
+      description: block in erased
+    invariants:
+    - expression: erased ⊆ blocks
+      description: erased ⊆ blocks
+    performance: []
+  state_machine:
+    state_variables:
+    - name: erased
+      type: Set<Nat>
+      description: erased block numbers
+    - name: blocks
+      type: Nat
+      description: total block count
+    init:
+      description: Initial state
+      expression: erased = {}
+    actions:
+    - name: REQ_flash_erase_001
+      trigger: event
+      guard: 'true'
+      effect: seq { erased' = (erased \ {block}) ∪ {block} }
+      context: thread
+- id: REQ_flash_write_001
+  title: program a page within an erased block
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_flash.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Programming requires the target block to be erased first (flash
+      physics); the requirement makes that ordering explicit.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: block in erased
+      description: block in erased
+    - expression: page_aligned = true
+      description: page_aligned = true
+    postconditions:
+    - expression: page_written = true
+      description: page_written = true
+    invariants:
+    - expression: page_written implies block in erased
+      description: page_written implies block in erased
+    loop_invariants:
+    - family: rank
+      expr: writes_before_erase = 0
+      scope: driver
+    performance: []

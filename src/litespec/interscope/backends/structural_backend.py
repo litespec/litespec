@@ -1,11 +1,6 @@
-"""In-repo α-coherence check for the LIR→ISIR abstraction seam (Phase 8, EC-side).
-
-This is **not** an InterScope backend and is **not** for EC discharge via
-InterScope. InterScope verifies generic *properties* on the abstracted transition
-system (see ``verify-isir``) — a separate, post-abstraction stage. This module is
-LiteSpec's own EC-side check that the α relation is derived and coherent (total,
-type-coherent, observably preserving) against the emitted transition system.
-"""
+# src/litespec/interscope/backends/structural_backend.py
+#
+# In-repo α-coherence check for the LIR→ISIR abstraction seam. This is **not** an InterScope backend and is **not** for EC discharge via InterScope. InterScope verifies generic *properties* on the abstracted transition system (see ``verify-isir``) — a separate, post-abstraction stage. This module is LiteSpec's own EC-side check that the α relation is derived and coherent (total, type-coherent, observably preserving) against the emitted transition system.
 
 from __future__ import annotations
 
@@ -15,7 +10,9 @@ BACKEND_NAME = "structural"
 
 
 def _state_vars(module: dict) -> list[tuple[str, str]]:
-    return [(s.get("name", ""), s.get("type", "Nat")) for s in module.get("state", [])]
+    # The α relation covers registers; the flat `mem` memory (kind: memory) is
+    # the address space, not an abstraction-visible state variable.
+    return [(s.get("name", ""), s.get("type", "Nat")) for s in module.get("state", []) if s.get("kind") != "memory"]
 
 
 def discharge(isir: dict) -> CheckResult:
@@ -38,7 +35,7 @@ def discharge(isir: dict) -> CheckResult:
     if not relation or not map_expr:
         errors.append("structural backend: abstraction relation α (map_expr) not emitted")
 
-    # 2. totality / type-coherence / observable-preservation (Rules R91 / 9.15a).
+    # 2. totality / type-coherence / observable-preservation checks.
     from litespec.abstraction import observable_preservation_check, totality_check, type_coherence_check
 
     for check, label in (
@@ -65,7 +62,7 @@ def discharge(isir: dict) -> CheckResult:
             if "action" not in rule:
                 errors.append(f"structural backend: rule {rule.get('name', '?')!r} missing action")
 
-    # 4. totality flag on the relation record must be true (Rule 9.15a).
+    # 4. totality flag on the relation record must be true.
     if relation.get("totality") is not True:
         errors.append("structural backend: relation.totality is not true")
 

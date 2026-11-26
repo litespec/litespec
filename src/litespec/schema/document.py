@@ -1,4 +1,6 @@
-"""Document-level schema (§3, §4): ``LiteSpecDocument`` and friends."""
+# src/litespec/schema/document.py
+#
+# Document-level schema: ``LiteSpecDocument`` and friends.
 
 from __future__ import annotations
 
@@ -41,31 +43,23 @@ from litespec.schema.verification_layer import VerificationLayer
 
 
 class ProfileRef(LiteSpecModel):
-    """§3 ``ProfileRef ::= { name, version }``."""
-
     name: Identifier
     version: SemVer
 
 
 class SizeBudget(LiteSpecModel):
-    """§3 ``SizeBudget``."""
-
     max_bytes: int
     rationale: Optional[str] = None
     enforced_at: EnforcedAt
 
 
 class DependencyBudget(LiteSpecModel):
-    """§3 ``DependencyBudget``."""
-
     max_count: int
     rationale: Optional[str] = None
     enforced_at: EnforcedAt
 
 
 class ModuleHeader(LiteSpecModel):
-    """§3/§4.4 ``ModuleHeader``."""
-
     name: Identifier
     display_name: str
     phase: ModulePhase
@@ -81,12 +75,6 @@ class ModuleHeader(LiteSpecModel):
 
 
 class SpecRecord(LiteSpecModel):
-    """§3 ``SpecRecord``.
-
-    Note (Phase 0): ``lowering`` and ``verification`` are mandatory in §3, but the
-    §18.1 worked example omits them; they are therefore modeled optional here.
-    """
-
     id: SpecId
     title: str
     category: SpecCategory
@@ -112,8 +100,6 @@ class SpecRecord(LiteSpecModel):
 
 
 class BoundingMetadata(LiteSpecModel):
-    """§4.6 ``BoundingMetadata``."""
-
     bound: Optional[int] = None
     bound_kind: BoundKind
     timeout: Optional[str] = None
@@ -121,8 +107,6 @@ class BoundingMetadata(LiteSpecModel):
 
 
 class LLMPolicy(LiteSpecModel):
-    """§4.6 ``LLMPolicy``."""
-
     allow_llm_generated: bool
     require_validation: bool
     approved_tools: list[str] = []
@@ -130,8 +114,6 @@ class LLMPolicy(LiteSpecModel):
 
 
 class ProfileValidation(LiteSpecModel):
-    """§4.6 ``ProfileValidation``."""
-
     preserved_properties: list[PropertyKind] = []
     excluded_properties: list[PropertyKind] = []
     verification_targets: list[VerifyTool] = []
@@ -141,8 +123,6 @@ class ProfileValidation(LiteSpecModel):
 
 
 class VerificationBudget(LiteSpecModel):
-    """§4.6 ``VerificationBudget``."""
-
     max_checks: int
     max_discharge_time: str
     priority_classes: list[ExtendedBehaviorClass] = []
@@ -150,8 +130,6 @@ class VerificationBudget(LiteSpecModel):
 
 
 class BuildProfile(LiteSpecModel):
-    """§4.6 ``BuildProfile``."""
-
     name: Identifier
     included_modules: list[Identifier] = []
     excluded_modules: list[Identifier] = []
@@ -164,8 +142,6 @@ class BuildProfile(LiteSpecModel):
 
 
 class LLMProvenanceRecord(LiteSpecModel):
-    """§17.11 ``LLMProvenanceRecord`` (permissive placeholder in Phase 0)."""
-
     model_config = ConfigDict(extra="allow")
 
     tool: Optional[str] = None
@@ -175,12 +151,6 @@ class LLMProvenanceRecord(LiteSpecModel):
 
 
 class LiteSpecDocument(LiteSpecModel):
-    """§3 ``LiteSpecDocument``.
-
-    ``lir_specs`` and ``hash_bindings`` are top-level keys used by the §18.1
-    worked example (LIRSpec list and HashBindingsBlock respectively).
-    """
-
     litespec_version: SemVer
     profile: ProfileRef
     module: ModuleHeader

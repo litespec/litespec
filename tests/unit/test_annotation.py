@@ -1,4 +1,6 @@
-"""Verus + Kani annotation synthesis."""
+# tests/unit/test_annotation.py
+#
+# Verus + Kani annotation synthesis.
 
 from litespec.annotation import (
     derive_unwind_bound,

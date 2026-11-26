@@ -1,4 +1,6 @@
-"""Seam Safe↔ISIR equivalence via α (Track 2)."""
+# src/litespec/equivalence/seam_safe_to_isir_equivalence.py
+#
+# Seam Safe↔ISIR equivalence via α.
 
 from __future__ import annotations
 
@@ -9,5 +11,7 @@ SEAM = "safe_to_isir"
 RELATION = "refinement_only"
 
 
-def check(safe: object | None = None, isir: object | None = None) -> CheckResult:
-    return check_seam(SEAM, RELATION, (safe, isir))
+def check(
+    safe: object | None = None, isir: object | None = None, lir: object | None = None, name: str | None = None
+) -> CheckResult:
+    return check_seam(SEAM, RELATION, (safe, isir, (lir, name)))

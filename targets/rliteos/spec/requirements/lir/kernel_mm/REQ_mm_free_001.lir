@@ -1,0 +1,47 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_mm_free_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "ptr",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "null",
+            "node": "Var"
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ptr",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "kernel_mm",
+  "requirement": "REQ_mm_free_001",
+  "source": {
+    "file": "kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_variables": [],
+  "title": "free returns a block to its pool"
+}

@@ -1,4 +1,6 @@
-"""Property template library records (§9.10)."""
+# src/litespec/schema/property_templates.py
+#
+# Implementation module for property_templates.
 
 from __future__ import annotations
 
@@ -18,16 +20,12 @@ from litespec.schema.primitives import SemVer
 
 
 class InstantiationRule(LiteSpecModel):
-    """§9.10 ``InstantiationRule``."""
-
     cardinality: InstantiationCardinality
     element_kind: Optional[str] = None
     id_pattern: str
 
 
 class PropertyTemplate(LiteSpecModel):
-    """§9.10 ``PropertyTemplate``."""
-
     id: str
     tier: TemplateTier
     version: SemVer

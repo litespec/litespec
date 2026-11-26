@@ -1,4 +1,6 @@
-"""Counterexample record (Phase 6/8 placeholder)."""
+# src/litespec/schema/counterexample.py
+#
+# Counterexample record.
 
 from __future__ import annotations
 
@@ -10,8 +12,6 @@ from litespec.schema.base import LiteSpecModel
 
 
 class Counterexample(LiteSpecModel):
-    """A counterexample trace. Phase 6/8 placeholder."""
-
     model_config = ConfigDict(extra="allow")
 
     kind: Optional[str] = None

@@ -1,8 +1,6 @@
-"""Deep tests for the LiteOS-A memory-module port.
-
-Verifies *semantic* correctness (not just compilation): differential testing of
-pure arithmetic paths against C semantics, and structural checks.
-"""
+# tests/integration/test_liteos_a_port.py
+#
+# Deep tests for the LiteOS-A memory-module port. Verifies *semantic* correctness (not just compilation): differential testing of pure arithmetic paths against C semantics, and structural checks.
 
 from __future__ import annotations
 
@@ -59,9 +57,6 @@ _ALL_FNS = [
     "LOS_MemPoolSizeGet",
     "LOS_MemTotalUsedGet",
 ]
-
-
-# --- pure LIR interpreter (with return short-circuit) -----------------------
 
 
 class _Return(Exception):
@@ -131,9 +126,6 @@ def _const_value(name):
     macros = MacroTable.from_translation_unit(parse_c(SRC))
     expr = _resolve_expr(_expr_from_text(macros.constants[name]), macros, 0)
     return eval_expr(expr, {})
-
-
-# --- tests -------------------------------------------------------------------
 
 
 @pytest.mark.skipif(SRC is None, reason="real LiteOS-A source not present at /tmp/los_memory_a.c")

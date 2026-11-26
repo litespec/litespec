@@ -1,0 +1,38 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_pt_sched_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "next_ready",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "running",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "process_thread",
+  "requirement": "REQ_pt_sched_001",
+  "source": {
+    "file": "requirements/process_thread.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "the running task id",
+      "name": "running",
+      "type": "Nat"
+    }
+  ],
+  "title": "Scheduling is priority-based and preemptive"
+}

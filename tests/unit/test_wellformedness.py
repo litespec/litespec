@@ -1,4 +1,6 @@
-"""LIR well-formedness checks (WF1–WF92 subset)."""
+# tests/unit/test_wellformedness.py
+#
+# LIR well-formedness checks (WF1–WF92 subset).
 
 from litespec.lir.wellformedness import check_wellformedness
 from litespec.schema.global_property_block import (

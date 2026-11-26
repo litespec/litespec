@@ -9,11 +9,22 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_QueueWrite
-    action:
-    - (write bufferSize 1)
+    action: []
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-register: read of ''LOS_ERRNO_QUEUE_WRITE_PTR_NULL''
+      (not a module register/input); write-to-input: ''bufferSize'' (C params are
+      mutable; ISIR inputs are not); unknown-operator: call ''LOS_QueueWriteCopy''
+      (no uninterpreted functions in the InterScope DSL); field-offset-unknown: no
+      word address for &Var'
   inputs:
   - name: queueID
     direction: input
@@ -45,4 +56,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

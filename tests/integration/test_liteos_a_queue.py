@@ -1,7 +1,6 @@
-"""Integration tests for the ported LiteOS-A message queue (los_queue.c).
-
-Verifies the array-index scaling and array-element offsetof that the queue needs.
-"""
+# tests/integration/test_liteos_a_queue.py
+#
+# Integration tests for the ported LiteOS-A message queue (los_queue.c). Verifies the array-index scaling and array-element offsetof that the queue needs.
 
 from pathlib import Path
 

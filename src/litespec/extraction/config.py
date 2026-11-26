@@ -1,10 +1,6 @@
-"""Compile-time configuration model (Phase 2).
-
-LiteOS-A's Kconfig generates ``LOSCFG_*`` macros (plus ``__LP64__``) that control
-``#if`` / ``#ifdef`` / ``#ifndef`` conditional compilation. This module models that
-configuration so the extractor selects the *active* branch instead of silently
-dropping both branches.
-"""
+# src/litespec/extraction/config.py
+#
+# Compile-time configuration model. LiteOS-A's Kconfig generates ``LOSCFG_*`` macros (plus ``__LP64__``) that control ``#if`` / ``#ifdef`` / ``#ifndef`` conditional compilation. This module models that configuration so the extractor selects the *active* branch instead of silently dropping both branches.
 
 from __future__ import annotations
 

@@ -22,18 +22,35 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_Schedule
     action:
     - (write runTask (OsCurrTaskGet ))
     - (write rq (OsSchedRunqueue ))
     - (OsSchedRunqueuePendingSet )
-    - (LOS_SpinLockSave AddrOf(target=Var(name='g_taskSpin')) AddrOf(target=Var(name='intSave')))
+    - (SCHEDULER_LOCK (read intSave))
     - (runTask_ops_timeSliceUpdate (read rq) (read runTask) (OsGetCurrSchedTimeCycle
       ))
     - (runTask_ops_enqueue (read rq) (read runTask))
     - (OsSchedResched )
-    - (LOS_SpinUnlockRestore AddrOf(target=Var(name='g_taskSpin')) (read intSave))
+    - (SCHEDULER_UNLOCK (read intSave))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsCurrTaskGet'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''OsSchedRunqueue''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsSchedRunqueuePendingSet''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''SCHEDULER_LOCK''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''runTask_ops_timeSliceUpdate''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsGetCurrSchedTimeCycle''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''runTask_ops_enqueue''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsSchedResched''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''SCHEDULER_UNLOCK''
+      (no uninterpreted functions in the InterScope DSL)'
   abstraction:
     relation:
       name: alpha
@@ -56,4 +73,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

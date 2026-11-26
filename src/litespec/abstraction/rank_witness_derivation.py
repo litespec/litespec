@@ -1,4 +1,6 @@
-"""D45 ``DeriveRankWitness`` (Phase 3)."""
+# src/litespec/abstraction/rank_witness_derivation.py
+#
+# DeriveRankWitness.
 
 from __future__ import annotations
 
@@ -10,7 +12,7 @@ from litespec.schema.primitives import WitnessArtifact
 
 
 def requires_rank(loops: list[LoopAnalysis]) -> bool:
-    """D45 ``requires_rank``: recursion or a bounded loop."""
+    """requires_rank: recursion or a bounded loop."""
     return bool(loops) and any(str(l.loop_kind) == "recursion" or l.bound is not None for l in loops)
 
 
@@ -19,7 +21,7 @@ def _evidence() -> WitnessArtifact:
 
 
 def derive_rank_witness(loops: list[LoopAnalysis]) -> Optional[RankWitness]:
-    """D45: derive a ``RankWitness`` when ``requires_rank`` holds.
+    """Derive a ``RankWitness`` when ``requires_rank`` holds.
 
     Uses the first loop's ``variant`` when present, else a synthesized
     ``remaining_iterations`` measure.

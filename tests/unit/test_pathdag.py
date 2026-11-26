@@ -1,4 +1,6 @@
-"""path-DAG stable topological sort, indicator naming, SMT-LIB2, PathDagOp."""
+# tests/unit/test_pathdag.py
+#
+# path-DAG stable topological sort, indicator naming, SMT-LIB2, PathDagOp.
 
 from litespec.pathdag.indicator_naming import INDICATOR_NAMING_LITERAL, indicator_for
 from litespec.pathdag.path_dag_op_model import derive_path_dag_op

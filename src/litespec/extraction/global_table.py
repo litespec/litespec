@@ -1,4 +1,6 @@
-"""File-scope (global) variable extraction (Phase 2)."""
+# src/litespec/extraction/global_table.py
+#
+# File-scope (global) variable extraction.
 
 from __future__ import annotations
 

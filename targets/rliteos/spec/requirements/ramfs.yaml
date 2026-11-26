@@ -1,0 +1,237 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: ramfs
+  display_name: rliteos ramfs (volatile in-memory file system)
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_ramfs_placement_001
+  title: ramfs lives in kernel space
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Placement decision (RAMFS-ORDER-AND-PLACEMENT.md): rliteos has
+      no user space (no process model, no syscall dispatch), the VFS stack is in-kernel,
+      and LiteOS-A implements its filesystems in-kernel. A user-space ramfs would
+      require a FUSE-style transport with no consumer. Revisit only if multi-process
+      user mode plus a FUSE-like layer lands.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: kernel_space = true
+      description: the implementation is a kernel crate, not a userspace service
+    performance: []
+- id: REQ_ramfs_trait_001
+  title: ramfs is a standard FileSystem implementation
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: ramfs implements the FileSystem trait from requirements/vfs.yaml
+      (REQ_vfs_fs_trait_001) and passes the rliteos-vfs-test contract suite — as the
+      SECOND implementation after MockFs, validating that the VFS contract is not
+      mock-shaped.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: vfs_contract_compliant = true
+      description: implements FileSystem per the VFS contract
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: passes the complete rliteos-vfs-test contract suite (vfs-core host
+        tests)
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_ramfs_write_001
+  title: write appends bytes and accounts the file size
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'In-memory store semantics: writing n bytes at the offset grows
+      the file and the size advances accordingly; the store cap invariant holds.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: fd in fds
+      description: the descriptor is open
+    postconditions:
+    - expression: size' = max(size, offset + n)
+      description: the size accounts the written range
+    invariants:
+    - expression: total_size <= max_size
+      description: the store cap is never exceeded (ENOSPC otherwise)
+    performance: []
+  state_machine:
+    state_variables:
+    - name: size
+      type: Nat
+      description: file size in bytes
+    - name: total_size
+      type: Nat
+      description: sum of all file sizes in the store
+    init:
+      description: Initial state
+      expression: size = 0
+    actions:
+    - name: REQ_ramfs_write_001
+      trigger: call
+      guard: 'true'
+      effect: seq { size' = size + n; total_size' = total_size + n }
+      context: thread
+- id: REQ_ramfs_unlink_001
+  title: unlink removes the entry and reclaims its bytes
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Set-removal semantics: the entry leaves the in-memory tree and
+      its bytes are returned to the store cap.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: path in entries
+      description: the entry exists
+    postconditions:
+    - expression: path not in entries
+      description: the entry is removed
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: entries
+      type: Set<Nat>
+      description: in-memory vnode entries (by id)
+    - name: total_size
+      type: Nat
+      description: sum of all file sizes in the store
+    init:
+      description: Initial state
+      expression: entries = {}
+    actions:
+    - name: REQ_ramfs_unlink_001
+      trigger: call
+      guard: 'true'
+      effect: seq { entries' = (entries \ {path}) ∪ {0}; total_size' = total_size
+        - size }
+      context: thread
+- id: REQ_ramfs_volatile_001
+  title: ramfs data is volatile — no persistence contract
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: By design ramfs makes no crash-consistency or durability promises;
+      it is the Tier::VolatileFast provider of REQ_rhfs_tier_001. Persistent semantics
+      belong to RHFS's PersistentSlow tier.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: data_volatile = true
+      description: no data survives reset; no fsync contract exists
+    performance: []
+- id: REQ_ramfs_mount_001
+  title: ramfs mounts at /tmp and /dev for early boot
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Boot rootfs role: a writable volatile store for early-boot state
+      before any persistent filesystem exists (LiteOS-A mounts ramfs/rootfs at boot).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: mounted_at = "/tmp"
+      description: the volatile store is mounted
+    invariants: []
+    performance: []
+- id: REQ_ramfs_source_001
+  title: ramfs requirements are traceable to the LiteOS-A VFS framework
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Provenance: third_party/liteos/fs/ramfs (build config present in
+      this checkout; the ramfs C source is not), with third_party/liteos/fs/proc/os_adapt/proc_vfs.c
+      as the in-tree file_operations_vfs implementation template. Function-linked
+      extraction can enrich these records if a fuller LiteOS checkout is pinned later.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: extraction_source_pinned = true
+      description: third_party/liteos @ 1b5d3de is the pinned reference
+    performance: []
+- id: REQ_ramfs_impl_001
+  title: ramfs is implemented as a kernel-space crate on top of vfs-core
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ramfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/ramfs (no_std + alloc)
+      — RamFs implements the vfs_core FileSystem trait over an in-memory vnode tree
+      (entries); write accounts size'' = size + n with total_size <= max_size (ENOSPC
+      otherwise); unlink reclaims total_size'' = total_size - size; no persistence
+      by construction; mounted at /tmp through the VFS layer. Contract tests drive
+      it through vfs_core''s Vfs.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: ramfs_kernel_crate = true
+      description: ramfs_kernel_crate = true
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'ramfs contract suite through the VFS layer: 3 tests (cap accounting
+        + ENOSPC, unlink reclaim, trait contract)'
+      verification_status: approximate
+    properties: []
+    refinement: []

@@ -1,8 +1,6 @@
-"""C preprocessing via ``clang -E -P`` (Phase 2).
-
-Resolves ``#if``/``#ifdef``/``#define`` and inlines headers before extraction.
-Configured by the target's ``preprocess`` section (defines + include dirs).
-"""
+# src/litespec/extraction/preprocessor.py
+#
+# C preprocessing via ``clang -E -P``. Resolves ``#if``/``#ifdef``/``#define`` and inlines headers before extraction. Configured by the target's ``preprocess`` section (defines + include dirs).
 
 from __future__ import annotations
 

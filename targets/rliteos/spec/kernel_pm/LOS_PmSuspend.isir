@@ -9,11 +9,19 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_PmSuspend
-    action:
-    - (read wakeCount)
+    action: []
+    notes: 'unsupported-op: unknown-operator: call ''OsPmSuspendSleep'' (no uninterpreted
+      functions in the InterScope DSL); field-offset-unknown: no word address for
+      &Var; unknown-register: read of ''g_pmCB'' (not a module register/input)'
   inputs:
   - name: wakeCount
     direction: input
@@ -36,4 +44,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

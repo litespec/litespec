@@ -1,26 +1,16 @@
-"""Shared enumerations for the LiteSpec wire format (Volume 1 §3–§12).
-
-Every enum value equals its member name. Pydantic coerces YAML strings into these
-members on load; ``model_dump(mode="json")`` emits plain strings on dump.
-"""
+# src/litespec/schema/enums.py
+#
+# Shared enumerations for the LiteSpec wire format. Every enum value equals its member name. Pydantic coerces YAML strings into these members on load; ``model_dump(mode="json")`` emits plain strings on dump.
 
 from __future__ import annotations
 
 import enum
 from typing import Literal
 
-# --------------------------------------------------------------------------- #
-# factory
-# --------------------------------------------------------------------------- #
-
 
 def _enum(name: str, *members: str) -> type[enum.Enum]:
     return enum.StrEnum(name, {m: m for m in members})  # type: ignore[return-value]
 
-
-# --------------------------------------------------------------------------- #
-# §3–§4
-# --------------------------------------------------------------------------- #
 
 ModulePhase = _enum("ModulePhase", "lightweight", "extended", "standard")
 ModuleType = _enum("ModuleType", "kernel", "user_space_service", "library")
@@ -46,11 +36,6 @@ ExitTargetKind = _enum("ExitTargetKind", "return", "break", "continue")
 EnforcedAt = _enum("EnforcedAt", "compile_time", "runtime", "both")
 BudgetPolicy = _enum("BudgetPolicy", "warn", "strict")
 BoundKind = _enum("BoundKind", "cycles", "steps", "states", "depth", "none", "unbounded")
-
-# --------------------------------------------------------------------------- #
-# §6 contract
-# --------------------------------------------------------------------------- #
-
 VerificationMethod = _enum(
     "VerificationMethod",
     "manual_review",
@@ -71,29 +56,13 @@ PriorityProtocol = _enum("PriorityProtocol", "basic", "immediate_ceiling", "orig
 WcetMethod = _enum("WcetMethod", "abstract_interpretation", "measurement_based", "hybrid")
 CacheModel = _enum("CacheModel", "none", "always_hit", "always_miss", "precise")
 PipelineModel = _enum("PipelineModel", "none", "in_order", "out_of_order")
-
-# --------------------------------------------------------------------------- #
-# §7 state machine
-# --------------------------------------------------------------------------- #
-
 ActionContext = _enum("ActionContext", "thread", "isr", "both")
-
-# --------------------------------------------------------------------------- #
-# §8 hardware encoding
-# --------------------------------------------------------------------------- #
-
 TimingKind = _enum("TimingKind", "bounded_latency", "unbounded", "invariant")
 AssertionFormat = _enum("AssertionFormat", "LTL", "SVA", "PSL")
 OverflowBehavior = _enum("OverflowBehavior", "none", "assert", "saturate")
 EncodingStrategy = _enum("EncodingStrategy", "bounded", "symbolic", "approximated")
-
-# --------------------------------------------------------------------------- #
-# §9 layers
-# --------------------------------------------------------------------------- #
-
 VerifyLevel = _enum("VerifyLevel", "primary", "bounded", "model_check", "supplementary")
 VerificationStatus = _enum("VerificationStatus", "verified", "approximate")
-
 VerifyTool = _enum(
     "VerifyTool",
     "verus",
@@ -124,7 +93,6 @@ VerifyTool = _enum(
     "symbiyosys",
     "verilator",
 )
-
 PropertyKind = _enum(
     "PropertyKind",
     "safety",
@@ -147,7 +115,6 @@ PropertyKind = _enum(
     "deadlock_freedom",
     "throughput",
 )
-
 ObligationKind = _enum(
     "ObligationKind",
     "hoare_seq",
@@ -158,7 +125,6 @@ ObligationKind = _enum(
     "invariant",
     "termination",
 )
-
 ChannelKind = _enum("ChannelKind", "ring_buffer", "message_queue", "shared_memory")
 ChannelOrdering = _enum("ChannelOrdering", "fifo", "priority", "unordered")
 OverflowPolicy = _enum("OverflowPolicy", "block", "drop", "overwrite")
@@ -168,7 +134,6 @@ SupervisorImpl = _enum("SupervisorImpl", "task", "thread", "process")
 RestartPolicy = _enum("RestartPolicy", "always", "on_failure", "never")
 IsolationLevel = _enum("IsolationLevel", "none", "process", "sandbox")
 CapabilityKind = _enum("CapabilityKind", "hardware", "software", "privilege")
-
 EquivalenceRelation = _enum(
     "EquivalenceRelation",
     "exact",
@@ -201,6 +166,7 @@ HoareRuleKind = _enum(
     "skip",
     "consequence",
     "return",
+    "choice",
 )
 TripleRefRole = _enum("TripleRefRole", "premise", "conclusion", "parent")
 PredicateRefOwner = _enum("PredicateRefOwner", "sub_part", "interface", "loop", "parent")
@@ -216,7 +182,6 @@ PredicateRefKind = _enum(
     "normal_post",
 )
 ContextSplitKind = _enum("ContextSplitKind", "partition", "cover", "custom")
-
 ExtendedBehaviorClass = _enum(
     "ExtendedBehaviorClass",
     "safety",
@@ -249,10 +214,8 @@ TemplateTrigger = _enum(
     "abstraction_present",
 )
 InstantiationCardinality = _enum("InstantiationCardinality", "single", "per_element")
-
 ContextGeneratorKind = _enum("ContextGeneratorKind", "enumerative", "random", "symbolic", "hybrid")
 SealingMechanism = _enum("SealingMechanism", "fresh_init", "fork_from_clean_snapshot", "checkpoint_restore")
-
 AbstractionLayerId = _enum("AbstractionLayerId", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8")
 FunctionTechnique = _enum(
     "FunctionTechnique",
@@ -263,7 +226,6 @@ FunctionTechnique = _enum(
     "selective_symbolization",
     "hierarchical_ila",
 )
-
 SubPartKind = _enum(
     "SubPartKind",
     "seq_segment",
@@ -309,18 +271,10 @@ BoundedIterationKind = _enum("BoundedIterationKind", "loop", "recursion", "alloc
 BoundSource = _enum("BoundSource", "size_budget", "config_param", "wcet_model", "explicit")
 OnExceed = _enum("OnExceed", "assert", "stutter", "fail")
 
-# --------------------------------------------------------------------------- #
-# §10–§12 configuration / board / profile
-# --------------------------------------------------------------------------- #
-
 ConfigType = _enum("ConfigType", "bool", "int", "string", "enum", "list")
 ConfigScope = _enum("ConfigScope", "compile_time", "runtime", "both")
 ConfigSeverity = _enum("ConfigSeverity", "error", "warning")
 ClockSource = _enum("ClockSource", "pll", "osc", "external")
-
-# --------------------------------------------------------------------------- #
-# §9.1 lowering sub-records
-# --------------------------------------------------------------------------- #
 
 RustStrategy = _enum("RustStrategy", "best_fit", "first_fit", "worst_fit", "segregated_fit", "llm_assisted")
 UnsafePolicy = _enum("UnsafePolicy", "minimal", "allowed", "forbidden")
@@ -340,10 +294,6 @@ ExitStatePolicy = _enum("ExitStatePolicy", "disabled", "explicit", "cps_normaliz
 SeqCompositionPolicy = _enum("SeqCompositionPolicy", "normal_post", "legacy")
 PromotionPolicy = _enum("PromotionPolicy", "off", "threshold")
 DagSerialization = _enum("DagSerialization", "inline", "embedded", "external")
-
-# --------------------------------------------------------------------------- #
-# literals for compact inline sets (operators etc.)
-# --------------------------------------------------------------------------- #
 
 ConfigOperator = Literal["==", "!=", ">", "<", ">=", "<=", "in"]
 Relation = Literal["eq", "le", "ge", "subset", "refines", "protocol"]

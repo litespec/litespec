@@ -1,4 +1,6 @@
-"""Canonical YAML serialization (stable, sorted-key) for hashing and reproducibility."""
+# src/litespec/serialization/canonical_yaml.py
+#
+# Canonical YAML serialization (stable, sorted-key) for hashing and reproducibility.
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""Base Pydantic model shared by all LiteSpec schema records."""
+# src/litespec/schema/base.py
+#
+# Base Pydantic model shared by all LiteSpec schema records.
 
 from __future__ import annotations
 

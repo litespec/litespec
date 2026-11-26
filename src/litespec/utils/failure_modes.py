@@ -1,10 +1,6 @@
-"""Appendix X failure-mode catalogue.
-
-The ``FailureMode`` enum enumerates every normative failure-mode identifier
-declared across Volume 1 (Rules 0.1–9.22, 14.1–14.4, and the Phase 1 scope) and
-Volume 2 Appendix X (negative-test catalogue). Values equal their names, so
-``FailureMode["abi_entry_unbound"].value == "abi_entry_unbound"``.
-"""
+# src/litespec/utils/failure_modes.py
+#
+# Implementation module for failure_modes.
 
 from __future__ import annotations
 

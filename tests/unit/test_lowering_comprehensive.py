@@ -1,4 +1,6 @@
-"""Comprehensive Rust-lowering tests: all compound effect constructors."""
+# tests/unit/test_lowering_comprehensive.py
+#
+# Comprehensive Rust-lowering tests: all compound effect constructors.
 
 from litespec.lir.parser import parse_effect
 from litespec.lowering import render_effect_rust

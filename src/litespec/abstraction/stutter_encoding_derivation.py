@@ -1,4 +1,6 @@
-"""D71 ``DeriveStutterEncoding`` (Phase 3)."""
+# src/litespec/abstraction/stutter_encoding_derivation.py
+#
+# Implementation module for stutter_encoding_derivation.
 
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ from litespec.schema.loop_analysis import LoopAnalysis
 
 
 def derive_stutter_encoding(loop: LoopAnalysis) -> Optional[dict]:
-    """D71: derive the stutter encoding for a loop's variant.
+    """Derive the stutter encoding for a loop's variant.
 
     Returns ``None`` for ``iteration``-mode variants; a tagged union otherwise.
     """

@@ -1,4 +1,6 @@
-"""Comprehensive parser tests: every EffectExpr constructor (§7.5)."""
+# tests/unit/test_parser_comprehensive.py
+#
+# Implementation module for test_parser_comprehensive.
 
 from litespec.lir.effect_expr_ast import (
     Assign,

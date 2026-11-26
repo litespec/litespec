@@ -1,4 +1,6 @@
-"""Rust porting fixes: NULL, param reassignment, break, stub scaffold."""
+# tests/unit/test_rust_porting.py
+#
+# Rust porting fixes: NULL, param reassignment, break, stub scaffold.
 
 from litespec.extraction import extract_function
 from litespec.extraction.type_modeling import c_param_to_type_expr

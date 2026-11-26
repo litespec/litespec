@@ -1,4 +1,6 @@
-"""Source layer schema (§5)."""
+# src/litespec/schema/source_layer.py
+#
+# Implementation module for source_layer.
 
 from __future__ import annotations
 
@@ -8,8 +10,6 @@ from litespec.schema.base import LiteSpecModel
 
 
 class SourceLayer(LiteSpecModel):
-    """§5.1 ``SourceLayer ::= { file, function?, functions?, line_range, excerpt, ... }``."""
-
     file: str
     function: Optional[str] = None
     functions: Optional[list[str]] = None

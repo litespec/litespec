@@ -1,4 +1,6 @@
-"""type-expression parser (§7.2)."""
+# tests/unit/test_type_expressions.py
+#
+# Implementation module for test_type_expressions.
 
 from litespec.schema.type_expressions import parse_type_expr
 

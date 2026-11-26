@@ -1,4 +1,6 @@
-"""Abstraction totality check (Rule 9.15a / Rule R91)."""
+# src/litespec/abstraction/totality_check.py
+#
+# Abstraction totality check.
 
 from __future__ import annotations
 

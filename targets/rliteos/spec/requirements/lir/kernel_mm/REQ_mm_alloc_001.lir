@@ -1,0 +1,57 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_mm_alloc_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "pool",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "null",
+            "node": "Var"
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "name": "size",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemAlloc",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "result",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "kernel_mm",
+  "requirement": "REQ_mm_alloc_001",
+  "source": {
+    "file": "kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_variables": [],
+  "title": "allocate a block larger than the request"
+}

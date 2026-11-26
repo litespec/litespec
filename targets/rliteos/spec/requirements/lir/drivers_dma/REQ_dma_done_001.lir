@@ -1,0 +1,53 @@
+{
+  "action": {
+    "context": "isr",
+    "name": "REQ_dma_done_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "transferred",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "len",
+            "node": "Var"
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "DMA_IRQ_CLEAR",
+              "node": "Var"
+            },
+            {
+              "node": "IntLit",
+              "value": 1
+            }
+          ],
+          "name": "mmio_write",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_dma",
+  "requirement": "REQ_dma_done_001",
+  "source": {
+    "file": "requirements/drivers_dma.yaml"
+  },
+  "state_variables": [],
+  "title": "completion raises exactly one interrupt"
+}

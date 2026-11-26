@@ -1,4 +1,6 @@
-"""Rust source writing (Phase 4)."""
+# src/litespec/lowering/rust_source_writer.py
+#
+# Rust source writing.
 
 from __future__ import annotations
 

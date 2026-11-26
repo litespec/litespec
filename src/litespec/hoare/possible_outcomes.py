@@ -1,4 +1,6 @@
-"""Possible-outcome computation (§9.21.3 ``possible_outcomes`` family)."""
+# src/litespec/hoare/possible_outcomes.py
+#
+# Implementation module for possible_outcomes.
 
 from __future__ import annotations
 
@@ -49,7 +51,7 @@ def possible_outcomes_of_subpart(sp: SubPart, lookup: SubPartLookup) -> set[str]
         return out or {"normal"}
     if rule == "while":
         return {"normal"} | (exit_kinds(t.exit_state) - {"normal"})
-    if rule in ("let", "quant_forall", "quant_exists_finite"):
+    if rule in ("let", "quant_forall", "quant_exists_finite", "choice"):
         inner = _inner_body(lookup, sp)
         return possible_outcomes_of_subpart(inner, lookup) if inner is not None else {"normal"}
     return (exit_kinds(t.exit_state) - {"normal"}) | {"normal"}

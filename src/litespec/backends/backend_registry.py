@@ -1,4 +1,6 @@
-"""Backend registry (Phase 6)."""
+# src/litespec/backends/backend_registry.py
+#
+# Backend registry.
 
 from __future__ import annotations
 

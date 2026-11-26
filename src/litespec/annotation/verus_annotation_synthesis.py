@@ -1,4 +1,6 @@
-"""Verus annotation synthesis — top-level assembly (Phase 5)."""
+# src/litespec/annotation/verus_annotation_synthesis.py
+#
+# Verus annotation synthesis — top-level assembly.
 
 from __future__ import annotations
 

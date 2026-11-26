@@ -1,4 +1,6 @@
-"""ACSL contract attachment, D85 type declarations, translation validation."""
+# tests/unit/test_contract_and_types.py
+#
+# ACSL contract attachment, type declarations, translation validation.
 
 from litespec.derivation import derive_type_declarations
 from litespec.extraction import attach_contract, extract_function, parse_acsl, validate_translation

@@ -1,4 +1,4 @@
-"""InterScope integration (Phase 7)."""
+"""InterScope integration: ISIR emission, validation, client invocation, and proof-result parsing."""
 
 from litespec.interscope.client import run_interscope
 from litespec.interscope.isir import emit_isir_module, validate_isir

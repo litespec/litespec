@@ -1,4 +1,6 @@
-"""layered EC verification (five seams + refinement chain)."""
+# tests/unit/test_equivalence.py
+#
+# layered EC verification (five seams + refinement chain).
 
 from litespec.equivalence import generate_obligations, observe, run_layered_ec, stronger_or_equal
 

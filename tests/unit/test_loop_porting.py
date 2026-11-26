@@ -1,4 +1,6 @@
-"""Loop porting refinements: for-loop init/step, goto/label, struct types, field access."""
+# tests/unit/test_loop_porting.py
+#
+# Loop porting refinements: for-loop init/step, goto/label, struct types, field access.
 
 from litespec.extraction import extract_function
 from litespec.extraction.type_modeling import c_return_to_type_expr

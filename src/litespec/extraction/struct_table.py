@@ -1,4 +1,6 @@
-"""Struct definition extraction from a translation unit (Phase 2)."""
+# src/litespec/extraction/struct_table.py
+#
+# Struct definition extraction from a translation unit.
 
 from __future__ import annotations
 
@@ -33,8 +35,8 @@ class StructTable:
     """``name → tuple[StructField, …]`` for structs defined in a translation unit."""
 
     structs: dict[str, tuple[StructField, ...]] = field(default_factory=dict)
-    #: Field names that are members of an anonymous ``union { … }`` — they overlap
-    #: at the union's offset (e.g. ``node->ptr.prev``/``node->ptr.next``).
+    # Field names that are members of an anonymous ``union { … }`` — they overlap
+    # at the union's offset (e.g. ``node->ptr.prev``/``node->ptr.next``).
     union_members: set[str] = field(default_factory=set)
 
     @classmethod

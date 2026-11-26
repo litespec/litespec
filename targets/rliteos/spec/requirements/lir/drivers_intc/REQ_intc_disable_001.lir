@@ -1,0 +1,34 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_intc_disable_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "irq",
+          "node": "Var"
+        },
+        "source": "enabled",
+        "target": "enabled"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_intc",
+  "requirement": "REQ_intc_disable_001",
+  "source": {
+    "file": "requirements/drivers_intc.yaml"
+  },
+  "state_variables": [],
+  "title": "disable an interrupt source"
+}

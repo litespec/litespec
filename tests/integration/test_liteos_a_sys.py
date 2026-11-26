@@ -1,4 +1,6 @@
-"""Integration tests for the ported LiteOS-A sys module (los_sys.c)."""
+# tests/integration/test_liteos_a_sys.py
+#
+# Integration tests for the ported LiteOS-A sys module (los_sys.c).
 
 from pathlib import Path
 

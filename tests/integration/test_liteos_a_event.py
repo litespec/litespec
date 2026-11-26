@@ -1,7 +1,6 @@
-"""Integration tests for the ported LiteOS-A event (los_event.c).
-
-Verifies the pointer-dereference (`*ptr`) support that the event poll logic needs.
-"""
+# tests/integration/test_liteos_a_event.py
+#
+# Integration tests for the ported LiteOS-A event (los_event.c). Verifies the pointer-dereference (`*ptr`) support that the event poll logic needs.
 
 import subprocess
 import tempfile

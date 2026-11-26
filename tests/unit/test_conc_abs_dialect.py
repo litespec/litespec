@@ -1,4 +1,6 @@
-"""ConcAbsDialect derivation (concurrency — rely-guarantee)."""
+# tests/unit/test_conc_abs_dialect.py
+#
+# ConcAbsDialect derivation (concurrency — rely-guarantee).
 
 from __future__ import annotations
 

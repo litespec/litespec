@@ -1,4 +1,6 @@
-"""ISIR emission, validation, client, and result parsing."""
+# tests/unit/test_isir_emission.py
+#
+# ISIR emission, validation, client, and result parsing.
 
 from litespec.interscope.config import interscope_root
 from litespec.interscope.isir import effect_to_actions, emit_isir_module, render_isir_expr, validate_isir
@@ -24,7 +26,10 @@ def test_emit_and_validate_isir():
     assert isir["module"]["name"] == "sum_to"
     assert len(isir["module"]["clocks"]) == 1
     assert len(isir["module"]["resets"]) == 1
-    assert [s["name"] for s in isir["module"]["state"]] == ["acc", "i"]
+    # registers plus the flat word-model memory (kind: memory)
+    assert [s["name"] for s in isir["module"]["state"] if s["kind"] == "register"] == ["acc", "i"]
+    assert isir["module"]["state"][-1]["name"] == "mem"
+    assert isir["module"]["state"][-1]["kind"] == "memory"
     assert len(isir["module"]["rules"]) == 1
     assert validate_isir(isir).ok
 

@@ -1,4 +1,6 @@
-"""LIR→Rust lowering (structural)."""
+# tests/unit/test_lowering.py
+#
+# LIR→Rust lowering (structural).
 
 from litespec.extraction import extract_function
 from litespec.lir.effect_expr_ast import BinOp, Compare, Var

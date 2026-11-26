@@ -1,4 +1,6 @@
-"""Rem backend adapter (Phase 6)."""
+# src/litespec/backends/rem_backend.py
+#
+# Rem backend adapter.
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""Lowering metadata schema (§9.1)."""
+# src/litespec/schema/lowering_metadata.py
+#
+# Implementation module for lowering_metadata.
 
 from __future__ import annotations
 
@@ -128,8 +130,6 @@ class PathConditionLowering(LiteSpecModel):
 
 
 class LoweringMetadata(LiteSpecModel):
-    """§9.1 ``LoweringMetadata`` (all sub-fields mandatory per Rule 9.2b)."""
-
     rust: RustLowering
     isir: ISIRLowering
     tla: TLALowering

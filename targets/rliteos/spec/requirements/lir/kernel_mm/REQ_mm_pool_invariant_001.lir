@@ -1,0 +1,49 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_mm_pool_invariant_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "cursor",
+              "node": "Var"
+            }
+          ],
+          "name": "advance_cursor",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "cursor",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "kernel_mm",
+  "requirement": "REQ_mm_pool_invariant_001",
+  "source": {
+    "file": "requirements/kernel_mm.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "ordered free list",
+      "name": "free_list",
+      "type": "List<Block>"
+    },
+    {
+      "description": "search cursor",
+      "name": "cursor",
+      "type": "Block"
+    }
+  ],
+  "title": "pool free-list stays ordered (design-level)"
+}

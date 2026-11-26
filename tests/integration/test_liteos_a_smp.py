@@ -1,9 +1,6 @@
-"""Integration tests for the SMP primitives (atomics + current-CPU cell).
-
-Exercises the ``LOS_Atomic*`` and ``ArchCurrCpuid`` intrinsics end-to-end through
-the full pipeline (extract → lower → Rust → run), while the main target config
-keeps ``LOSCFG_KERNEL_SMP`` off — this is the "single-core SMP" baseline.
-"""
+# tests/integration/test_liteos_a_smp.py
+#
+# Integration tests for the SMP primitives (atomics + current-CPU cell). Exercises the ``LOS_Atomic*`` and ``ArchCurrCpuid`` intrinsics end-to-end through the full pipeline (extract → lower → Rust → run), while the main target config keeps ``LOSCFG_KERNEL_SMP`` off — this is the "single-core SMP" baseline.
 
 import subprocess
 import tempfile

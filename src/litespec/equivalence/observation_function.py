@@ -1,4 +1,6 @@
-"""Observation function (§9.8 ``ObservableProjection``, per port)."""
+# src/litespec/equivalence/observation_function.py
+#
+# Observation function.
 
 from __future__ import annotations
 

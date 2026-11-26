@@ -1,4 +1,6 @@
-"""Comprehensive scope-model tests (§7.5.1): fv / bound / substitute across constructors."""
+# tests/unit/test_scope_model_comprehensive.py
+#
+# Comprehensive scope-model tests: fv / bound / substitute across constructors.
 
 from litespec.lir.effect_expr_ast import (
     Assign,

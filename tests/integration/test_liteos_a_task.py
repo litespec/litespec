@@ -1,8 +1,6 @@
-"""Integration tests for the ported LiteOS-A task core (los_task.c).
-
-Verifies the self-contained task-management paths (param check) and the struct
-handling that the scheduler/task core needs.
-"""
+# tests/integration/test_liteos_a_task.py
+#
+# Integration tests for the ported LiteOS-A task core (los_task.c). Verifies the self-contained task-management paths (param check) and the struct handling that the scheduler/task core needs.
 
 import subprocess
 import tempfile

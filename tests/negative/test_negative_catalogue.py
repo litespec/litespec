@@ -1,10 +1,6 @@
-"""Negative-test catalogue (conformance tests; Volume 2 Appendix X).
-
-Each negative test is a conformance test: the toolchain must produce the declared
-failure mode on the declared input. These tests (a) verify the ``FailureMode``
-enum covers the normative catalogue identifiers, and (b) exercise a representative
-subset of the well-formedness negative tests end-to-end.
-"""
+# tests/negative/test_negative_catalogue.py
+#
+# Negative-test catalogue (conformance tests). Each negative test is a conformance test: the toolchain must produce the declared failure mode on the declared input. These tests (a) verify the ``FailureMode`` enum covers the normative catalogue identifiers, and (b) exercise a representative subset of the well-formedness negative tests end-to-end.
 
 from __future__ import annotations
 
@@ -12,8 +8,6 @@ from litespec.lir.wellformedness import check_wellformedness
 from litespec.serialization import loads_litespec
 from litespec.utils.failure_modes import FailureMode
 
-#: Normative failure-mode identifiers from the negative-test catalogue that the
-#: ``FailureMode`` enum must cover.
 _CATALOGUE_FAILURE_MODES = [
     "duplicate_rule_definition",
     "loop_optimization_schema_mismatch",

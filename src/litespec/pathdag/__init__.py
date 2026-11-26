@@ -1,5 +1,3 @@
-"""Path-DAG construction and ``PathDagOp`` derivation (§9.22, D78–D81)."""
-
 from litespec.pathdag.dag_builder import build_path_dag
 from litespec.pathdag.indicator_naming import INDICATOR_NAMING_LITERAL, indicator_for
 from litespec.pathdag.path_dag_op_model import derive_path_dag_op

@@ -1,10 +1,6 @@
-"""LIR well-formedness checks (WF1–WF92, §14.4).
-
-A well-formedness report is a set of ``(rule, failure_mode, message)`` failures.
-Schema-level discipline (mandatory/optional fields, enums, binder annotations)
-is already enforced by the Pydantic models; this module checks the cross-field,
-referential, and canonical-form rules that Pydantic cannot express.
-"""
+# src/litespec/lir/wellformedness.py
+#
+# LIR well-formedness checks. A well-formedness report is a set of ``(rule, failure_mode, message)`` failures. Schema-level discipline (mandatory/optional fields, enums, binder annotations) is already enforced by the Pydantic models; this module checks the cross-field, referential, and canonical-form rules that Pydantic cannot express.
 
 from __future__ import annotations
 
@@ -41,11 +37,6 @@ class WellformednessReport:
 
     def error_lines(self) -> list[str]:
         return [f"[{f.rule}] {f.failure_mode}: {f.message}" for f in self.failures]
-
-
-# --------------------------------------------------------------------------- #
-# checks
-# --------------------------------------------------------------------------- #
 
 
 def _wf32_path_dag_op_indicator_naming(spec: SpecRecord, report: WellformednessReport) -> None:

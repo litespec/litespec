@@ -1,15 +1,6 @@
-"""Arch-neutral interface contracts for cross-arch equivalence checking.
-
-A contract declares the *observable* behavior of an arch entry point (e.g. the MMU
-page-table walk) independently of the descriptor format. Each arch is checked against
-the same contract; two archs are "equivalent" when they both pass the same contract,
-rather than by comparing their (necessarily different) C bodies.
-
-Each spec is a function ``(c_source: bytes, fn_name: str, tm) -> ContractResult`` that
-ports the function and its callee closure, drives it with bounded scenarios, and
-reports pass/fail. The check logic lives here once; archs only *declare conformance*
-in their target config (``interface.contracts``).
-"""
+# src/litespec/equivalence/contracts.py
+#
+# Arch-neutral interface contracts for cross-arch equivalence checking. A contract declares the *observable* behavior of an arch entry point (e.g. the MMU page-table walk) independently of the descriptor format. Each arch is checked against the same contract; two archs are "equivalent" when they both pass the same contract, rather than by comparing their (necessarily different) C bodies. Each spec is a function ``(c_source: bytes, fn_name: str, tm) -> ContractResult`` that ports the function and its callee closure, drives it with bounded scenarios, and reports pass/fail. The check logic lives here once; archs only *declare conformance* in their target config (``interface.contracts``).
 
 from __future__ import annotations
 
@@ -30,7 +21,7 @@ class ContractResult:
         return {"contract": self.contract, "fn": self.fn, "status": self.status, "reports": self.reports}
 
 
-#: spec name → check(c_source, fn_name, tm) -> ContractResult
+# spec name → check(c_source, fn_name, tm) -> ContractResult
 _CONTRACTS: dict[str, callable] = {}
 
 

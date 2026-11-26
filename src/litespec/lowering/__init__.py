@@ -1,5 +1,3 @@
-"""LIR→Rust lowering (Phase 4)."""
-
 from litespec.lowering.effect_expr_to_rust import RustEmitter, render_effect_rust, render_expr_rust
 from litespec.lowering.port_module import emit_baremetal, port_module
 from litespec.lowering.rust_source_writer import write_rust_source

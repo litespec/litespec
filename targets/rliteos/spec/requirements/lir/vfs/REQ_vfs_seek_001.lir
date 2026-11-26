@@ -1,0 +1,38 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_vfs_seek_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "pos",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "offset",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "vfs",
+  "requirement": "REQ_vfs_seek_001",
+  "source": {
+    "file": "requirements/vfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "current file offset",
+      "name": "offset",
+      "type": "Nat"
+    }
+  ],
+  "title": "seek sets the file offset"
+}

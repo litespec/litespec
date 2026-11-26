@@ -1,4 +1,4 @@
-# Target requirements for the LiteOS target (Phase 1 POC).
+# Target requirements for the LiteOS target.
 #
 # This is the single source of truth for what the pipeline extracts, emits, and
 # completeness-checks. It supersedes the module→function lists previously

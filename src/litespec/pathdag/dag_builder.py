@@ -1,9 +1,6 @@
-"""Path-condition DAG construction (D78 ``DerivePathConditionDAG``).
-
-Applies to a desugared ``EffectExpr`` (post Stage-1/Stage-2): ``ForCExpr`` must
-already be desugared by D84. Produces the node structure whose top-level
-``seq``-nodes match §18.1 (one per segment of the desugared ``ForCExpr``).
-"""
+# src/litespec/pathdag/dag_builder.py
+#
+# Path-condition DAG construction.
 
 from __future__ import annotations
 
@@ -32,7 +29,7 @@ FallthroughFn = Callable[[EffectExpr, int], str]
 def _mk_node(node_id: str, parent: Optional[str], kind: str, expr: str, desc: str) -> PathNode:
     return PathNode(
         node_id=node_id,
-        indicator="",  # placeholder; D81 assigns the canonical indicator
+        indicator="",  # placeholder; assigned by the PathDagOp derivation
         parent=parent,
         guard=Predicate(expression=expr, description=desc),
         kind=PathNodeKind(kind),
@@ -41,7 +38,7 @@ def _mk_node(node_id: str, parent: Optional[str], kind: str, expr: str, desc: st
 
 def _scan_returns(effect: EffectExpr, parent: str, nodes: list[PathNode], gen) -> None:
     """Collect ``return`` nodes reachable inside a loop body (break/continue are
-    desugared into exit-state disjuncts by D76 and are out of scope here)."""
+    desugared into exit-state disjuncts and are out of scope here)."""
     if isinstance(effect, Return):
         nodes.append(_mk_node(next(gen), parent, "return", "true", "Return path"))
         return
@@ -110,7 +107,7 @@ def _walk(
         return
 
     if isinstance(effect, (DoWhile, ForRange, Iterator)):
-        # These are desugared by ProgressiveLoweringPass (Stage 1) before D78.
+        # These are desugared by ProgressiveLoweringPass.
         cond = render_expr(effect.cond) if isinstance(effect, DoWhile) else "true"
         body = _mk_node(next(gen), parent, "loop_body", cond, "Loop body guard")
         exit_ = _mk_node(next(gen), parent, "loop_exit", f"not ({cond})", "Loop exit")
@@ -125,8 +122,8 @@ def _walk(
         nodes.append(_mk_node(next(gen), parent, "return", "true", "Return path"))
         return
 
-    # Leaf: Assignment / ExprStmt / Skip / Let / Quantified / CallEffect / Guard / SetUpdate
-    # (D78 produces no node for these).
+    # Leaf: Assignment / ExprStmt / Skip / Let / Quantified / Choice / CallEffect / Guard / SetUpdate
+    # (the DAG derivation produces no node for these).
 
 
 def _walk_leaves(
@@ -151,7 +148,7 @@ def build_path_dag(
     root_id: str = "n_root",
     fallthrough: Optional[FallthroughFn] = None,
 ) -> PathConditionDAG:
-    """Derive a ``PathConditionDAG`` from a desugared ``EffectExpr`` (D78)."""
+    """Derive a ``PathConditionDAG`` from a desugared ``EffectExpr``."""
     nodes: list[PathNode] = []
     gen = (f"n{i}" for i in itertools.count())
     entry = PathNode(

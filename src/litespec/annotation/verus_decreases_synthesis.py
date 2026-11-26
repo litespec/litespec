@@ -1,4 +1,6 @@
-"""Verus ``decreases`` synthesis from loop variants (Phase 5)."""
+# src/litespec/annotation/verus_decreases_synthesis.py
+#
+# Verus ``decreases`` synthesis from loop variants.
 
 from __future__ import annotations
 

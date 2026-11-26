@@ -1,8 +1,7 @@
-# kernel_sched — the LiteOS scheduler (Phase 10 expansion, v0.28.3).
+# kernel_sched — the LiteOS scheduler.
 #
 # Minimal conformance surface: declares the module + the in-scope function with its
-# contract. The full decomposition/state-machine detail is elaborated as the spec
-# matures; this document is the §2 conformance target.
+# contract. The full decomposition/state-machine detail is elaborated as the spec matures.
 litespec_version: "0.28.3"
 
 profile:

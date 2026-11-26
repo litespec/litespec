@@ -1,0 +1,46 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_rhfs_block_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "left": {
+            "name": "version",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "version",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "rhfs",
+  "requirement": "REQ_rhfs_block_001",
+  "source": {
+    "file": "requirements/rhfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "block version",
+      "name": "version",
+      "type": "Nat"
+    }
+  ],
+  "title": "Block versions are monotone: a write raises the version"
+}

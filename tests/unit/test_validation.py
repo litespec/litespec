@@ -1,4 +1,6 @@
-"""conformance criteria and completeness checks."""
+# tests/unit/test_validation.py
+#
+# conformance criteria and completeness checks.
 
 from pathlib import Path
 
@@ -15,7 +17,7 @@ from litespec.validation import (
 def test_conformance_criteria_count():
     assert len(CONFORMANCE_CRITERIA) == 84
     assert CONFORMANCE_CRITERIA[1].startswith("Supports every")
-    assert CONFORMANCE_CRITERIA[84].startswith("Enforces the D74")
+    assert CONFORMANCE_CRITERIA[84].startswith("Enforces the mode-preservation discipline")
 
 
 def test_example_passes_conformance(mm_search_typed_binder_path):

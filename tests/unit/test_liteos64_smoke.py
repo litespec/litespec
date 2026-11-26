@@ -1,9 +1,6 @@
-"""Smoke test for the ``liteos64`` 64-bit target (the word-width abstraction).
-
-Verifies that a target config with ``word_bits: 64`` drives ``u64`` through the
-type model, memory model, interpreter mask, and an end-to-end port — with the same
-kernel source as the 32-bit target.
-"""
+# tests/unit/test_liteos64_smoke.py
+#
+# Smoke test for the ``liteos64`` 64-bit target (the word-width abstraction). Verifies that a target config with ``word_bits: 64`` drives ``u64`` through the type model, memory model, interpreter mask, and an end-to-end port — with the same kernel source as the 32-bit target.
 
 import subprocess
 import tempfile

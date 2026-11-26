@@ -1,5 +1,3 @@
-"""Target requirements configuration (config/targets/)."""
-
 from litespec.targets.loader import (
     TargetRequirements,
     available_targets,

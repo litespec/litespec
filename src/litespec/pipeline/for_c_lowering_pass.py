@@ -1,4 +1,6 @@
-"""ForCLoweringPass (Stage 2, §15.10.1): desugar every ``ForCExpr`` (D84)."""
+# src/litespec/pipeline/for_c_lowering_pass.py
+#
+# ForCLoweringPass: desugar every ``ForCExpr``.
 
 from __future__ import annotations
 
@@ -8,12 +10,12 @@ from litespec.pipeline.pipeline_state import PipelineState
 
 
 def ForCLoweringPass(state: PipelineState) -> PipelineState:
-    """Rewrite each LIR action's effect via D84; a second pass is a no-op."""
+    """Rewrite each LIR action's effect via the ForC-desugaring derivation; a second pass is a no-op."""
     state.lir = {sid: desugar_for_c_in(effect) for sid, effect in state.lir.items()}
-    state.stage = "Stage 2"
+    state.stage = "forc-desugared"
     return state
 
 
 def lower_effect(effect: EffectExpr) -> EffectExpr:
-    """Stage-2 lowering of a single effect (D84)."""
+    """ForC-desugaring stage: lower a single effect."""
     return desugar_for_c_in(effect)

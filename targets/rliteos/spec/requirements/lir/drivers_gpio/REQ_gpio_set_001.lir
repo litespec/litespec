@@ -1,0 +1,55 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_gpio_set_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "GPIO_DATA",
+              "node": "Var"
+            },
+            {
+              "name": "val",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_write",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "val",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pin_state",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_gpio",
+  "requirement": "REQ_gpio_set_001",
+  "source": {
+    "file": "requirements/drivers_gpio.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "latched output state of the selected pin",
+      "name": "pin_state",
+      "type": "Nat"
+    }
+  ],
+  "title": "set a pin's output value"
+}

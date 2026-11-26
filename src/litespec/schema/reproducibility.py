@@ -1,4 +1,6 @@
-"""Reproducibility records (§17). Phase 1 placeholder."""
+# src/litespec/schema/reproducibility.py
+#
+# Implementation module for reproducibility.
 
 from __future__ import annotations
 
@@ -8,6 +10,4 @@ from litespec.schema.base import LiteSpecModel
 
 
 class PipelineReproducibility(LiteSpecModel):
-    """§17.16 ``PipelineReproducibility`` (permissive placeholder)."""
-
     model_config = ConfigDict(extra="allow")

@@ -1,8 +1,6 @@
-"""Integration tests for the ported LiteOS-A bitmap module (los_bitmap.c).
-
-Uses the real source (fetched to /tmp/los_bitmap_combined.c) when present, and
-checks the builtins (CTZ / __builtin_ffsl) that the ported module relies on.
-"""
+# tests/integration/test_liteos_a_bitmap.py
+#
+# Integration tests for the ported LiteOS-A bitmap module (los_bitmap.c). Uses the real source (fetched to /tmp/los_bitmap_combined.c) when present, and checks the builtins (CTZ / __builtin_ffsl) that the ported module relies on.
 
 from pathlib import Path
 

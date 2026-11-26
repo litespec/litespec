@@ -1,4 +1,6 @@
-"""SMT-LIB2 serialization of a path DAG (D80 ``SerializePathDAG``)."""
+# src/litespec/pathdag/smt_lib2_serialization.py
+#
+# SMT-LIB2 serialization of a path DAG.
 
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ def _ordered_indicators(dag: Any) -> list[tuple[Any, str]]:
 
 
 def derive_smt2_form(dag: Any) -> str:
-    """Derive the SMT-LIB2 body for ``dag`` (§9.22.2)."""
+    """Derive the SMT-LIB2 body for ``dag``."""
     pairs = _ordered_indicators(dag)
     indicator_of = {n.node_id: ind for n, ind in pairs}
     lines: list[str] = []
@@ -36,5 +38,5 @@ def derive_smt2_form(dag: Any) -> str:
 
 
 def smt2_form_hash(dag: Any) -> str:
-    """SHA-256 over the derived SMT-LIB2 form (D80 ``SerializePathDAGForHash``)."""
+    """SHA-256 over the derived SMT-LIB2 form."""
     return hashlib.sha256(derive_smt2_form(dag).encode("utf-8")).hexdigest()

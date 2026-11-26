@@ -1,8 +1,10 @@
-"""Equivalence-relation lattice (§9.8.1)."""
+# src/litespec/equivalence/relations.py
+#
+# Equivalence-relation lattice.
 
 from __future__ import annotations
 
-#: The pre-order ``exact ⊑ bisimulation ⊑ weak_bisimulation ⊑ observational ⊑ refinement_only``.
+# The pre-order ``exact ⊑ bisimulation ⊑ weak_bisimulation ⊑ observational ⊑ refinement_only``.
 RELATION_LATTICE = ("exact", "bisimulation", "weak_bisimulation", "observational", "refinement_only")
 
 

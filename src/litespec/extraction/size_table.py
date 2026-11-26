@@ -1,10 +1,6 @@
-"""C type size table (Phase 2).
-
-The port's memory model is *word-addressable* (``MEM[word]``, one word per field), so
-``sizeof`` returns **word counts**, not bytes: every primitive/pointer is 1 word, and
-a struct is the sum of its fields' word counts. This keeps ``sizeof`` consistent with
-the word-indexed field offsets used by the memory model.
-"""
+# src/litespec/extraction/size_table.py
+#
+# C type size table. The port's memory model is *word-addressable* (``MEM[word]``, one word per field), so ``sizeof`` returns **word counts**, not bytes: every primitive/pointer is 1 word, and a struct is the sum of its fields' word counts. This keeps ``sizeof`` consistent with the word-indexed field offsets used by the memory model.
 
 from __future__ import annotations
 

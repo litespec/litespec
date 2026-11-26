@@ -1,10 +1,6 @@
-"""Generate the OpenHarmony ``BUILD.gn`` for a target's ported Rust crate.
-
-The generator is config-driven: it reads ``TargetRequirements`` (``port_name``,
-``asm_files``, ``target_triple``, ``linker_script``, ``qemu_cpu``) and emits a
-``static_library`` target that links the arch ``.S`` files with the Rust static
-library produced by the target's ``run.sh build`` entry point.
-"""
+# src/litespec/build_gn/build_gn.py
+#
+# Generate the OpenHarmony ``BUILD.gn`` for a target's ported Rust crate. The generator is config-driven: it reads ``TargetRequirements`` (``port_name``, ``asm_files``, ``target_triple``, ``linker_script``, ``qemu_cpu``) and emits a ``static_library`` target that links the arch ``.S`` files with the Rust static library produced by the target's ``run.sh build`` entry point.
 
 from __future__ import annotations
 

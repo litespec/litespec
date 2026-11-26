@@ -13,5 +13,5 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
-      - run: ./install.sh --interscope-only
+      - run: ./install.sh --interscope
       - run: ./run.sh pin

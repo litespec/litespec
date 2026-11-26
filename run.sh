@@ -1,19 +1,11 @@
 #!/usr/bin/env bash
-# run.sh — the sole command-dispatch entry point for LiteSpec (post-install).
-#
-# Usage: ./run.sh <command> [options]
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
-# The host's ~/.cache is read-only; use the workspace uv cache (dev-env.sh also
-# relies on this). Respect an explicit UV_CACHE_DIR if already set.
 export UV_CACHE_DIR="${UV_CACHE_DIR:-$ROOT/../.uv-cache}"
 
-# Resolve uv robustly: PATH first, then common non-interactive-PATH locations
-# (conda, cargo, ~/.local, /usr/local). SSH non-interactive shells often lack
-# these on PATH, which otherwise yields "uv: command not found".
 UV_BIN=""
 if command -v uv >/dev/null 2>&1; then
   UV_BIN="uv"
@@ -36,7 +28,8 @@ Pipeline commands:
   validate, extract, lower, lower-to-rust, decompose, emit-isir, verify
   verify-ec, verify-isir, verify-contracts, lift, check, schema, conformance
   coverage, generate-tests, generate-combined, pipeline
-  isir-completeness, ec-completeness, build-gn, repo-init, pin, update-pin
+  isir-completeness, ec-completeness, build-gn, repo-init
+  requirements-lir
   fetch-source, test, format, shell
 
 Target commands (delegate to targets/<port>/run.sh):
@@ -51,9 +44,6 @@ EOF
 CMD="${1:-}"
 shift 2>/dev/null || true
 
-# Full test run: activate the portable toolchain (clang/ld.lld/qemu), generate the
-# combined-source fan-out (so the 56 combined-source integration tests execute
-# rather than skip), then run pytest.
 run_full_tests() {
   source scripts/dev-env.sh
   for m in kernel_mm bitmap list mux event queue sem sys task sched swtmr arch_mmu pm; do
@@ -86,28 +76,17 @@ case "$CMD" in
   generate-combined) $UV python scripts/generate_combined_sources.py "$@" ;;
   isir-completeness) $UV python -m litespec isir-completeness "$@" ;;
   ec-completeness)   $UV python -m litespec ec-completeness "$@" ;;
+  requirements-lir)  $UV python -m litespec requirements-lir "$@" ;;
   test)           run_full_tests "$@" ;;
   format)         $UV ruff format src tests && $UV ruff check src tests ;;
   build-gn)       $UV python -m litespec build-gn "$@" ;;
   repo-init)      $UV python -m litespec repo-init "$@" ;;
   pipeline)       $UV python -m litespec pipeline "$@" ;;
-  pin)            $UV python -m litespec pin "$@" ;;
-  update-pin)     $UV python -m litespec update-pin "$@" ;;
   shell)          $UV bash "$@" ;;
   clean|--clean)
-    # Repo-local clean: caches, generated artifacts, and the whole re-fetchable
-    # third_party/ tree. Keeps .venv + .tools by default (expensive to rebuild);
-    # pass --all to drop those too. Workspace-root artifacts that live OUTSIDE
-    # the repo (.rustsysroot, .uv-cache) are left alone — run.sh only cleans
-    # within litespec/.
-    # Re-fetch with ./install.sh (Interscope) + fetch-source / repo sync.
     rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage htmlcov
     rm -rf librust_out.rlib kernel_mm
     rm -rf output tmp* temp*
-    # Delegate the target-local clean (removes targets/<port>/build) so each
-    # target owns its own build artifacts rather than hardcoding them here.
-    # PYTHONDONTWRITEBYTECODE=1 so resolving the entry point below doesn't
-    # re-create .pyc files mid-clean.
     entry="$(PYTHONDONTWRITEBYTECODE=1 $UV python -c "from litespec.targets import target_entrypoint; p=target_entrypoint(); print(p if p else '')")"
     if [ -n "$entry" ] && [ -x "$entry" ]; then
       "$entry" clean
@@ -117,17 +96,13 @@ case "$CMD" in
       rm -rf .venv .python-version
       rm -rf .tools
       echo "cleaned workspace (--all): caches, artifacts, third_party/, .venv, .tools"
-      echo "  recreate the toolchain with: ./install.sh --toolchain-install"
+      echo "  recreate the toolchain with: ./install.sh --toolchain"
     else
       echo "cleaned workspace: caches, artifacts, third_party/ (kept .venv/.tools; use --all to drop them)"
     fi
-    # Remove __pycache__ LAST — any Python above (entry resolution) may have
-    # re-created .pyc files, so sweep them after all Python has run.
     find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
     ;;
   build|qemu|asm)
-    # Delegate target-specific commands to the target's unique entry point
-    # (targets/<port_name>/run.sh), resolved from config/targets/*.yaml.
     entry="$($UV python -c "from litespec.targets import target_entrypoint; p=target_entrypoint(); print(p if p else '')")"
     if [ -z "$entry" ] || [ ! -x "$entry" ]; then
       echo "run.sh: no target entry point configured (targets/<port>/run.sh)" >&2

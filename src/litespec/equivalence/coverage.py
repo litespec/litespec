@@ -1,13 +1,6 @@
-"""Verification-coverage classification and reporting (Phase 8).
-
-Classifies each ported function by the *strongest* check that currently discharges
-for it, so the coverage of a ported target is measurable rather than assumed:
-
-- ``differential`` — pure function, C compiled and observed to agree with the LIR.
-- ``concrete``    — pure function, LIR concretely evaluated (no C comparison).
-- ``structural``  — impure (calls/memory/loops): non-trivial LIR + Rust compiles + ISIR validates.
-- ``mismatch``    — a differential check disagreed (verification failure).
-"""
+# src/litespec/equivalence/coverage.py
+#
+# Verification-coverage classification and reporting. Classifies each ported function by the *strongest* check that currently discharges for it, so the coverage of a ported target is measurable rather than assumed: - ``differential`` — pure function, C compiled and observed to agree with the LIR. - ``concrete`` — pure function, LIR concretely evaluated (no C comparison). - ``structural`` — impure (calls/memory/loops): non-trivial LIR + Rust compiles + ISIR validates. - ``mismatch`` — a differential check disagreed (verification failure).
 
 from __future__ import annotations
 

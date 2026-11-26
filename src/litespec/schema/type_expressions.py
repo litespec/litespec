@@ -1,4 +1,6 @@
-"""Type expressions (§7.2) and type declarations (§7.2 / §14.1)."""
+# src/litespec/schema/type_expressions.py
+#
+# Implementation module for type_expressions.
 
 from __future__ import annotations
 
@@ -8,7 +10,6 @@ from typing import Optional
 from litespec.schema.base import LiteSpecModel
 from litespec.schema.primitives import Identifier
 
-# §7.2 primitive type names.
 PRIMITIVE_TYPES = frozenset(
     {
         "Bool",
@@ -29,7 +30,7 @@ _TYPE_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 class TypeExpr(LiteSpecModel):
-    """A structured type expression (§7.2 grammar).
+    """A structured type expression.
 
     ``TypeExpr ::= primitive | Identifier | List<TypeExpr> | Set<TypeExpr>
     | Map<TypeExpr, TypeExpr> | RecordType``.
@@ -50,8 +51,6 @@ class TypeExpr(LiteSpecModel):
 
 
 class TypeDeclaration(LiteSpecModel):
-    """§7.2 ``TypeDeclaration ::= { name, definition }``."""
-
     name: Identifier
     definition: str
 
@@ -125,7 +124,6 @@ def _parse_type(s: str, i: int) -> tuple[TypeExpr, int]:
 
 
 def parse_type_expr(text: str) -> TypeExpr:
-    """Parse a §7.2 type-expression string into a structured ``TypeExpr``."""
     if text is None:
         raise ValueError("type expression is None")
     expr, i = _parse_type(text, 0)

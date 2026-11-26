@@ -1,0 +1,32 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_timer_set_002",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ticks",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_timer",
+  "requirement": "REQ_timer_set_002",
+  "source": {
+    "file": "requirements/drivers_timer.yaml"
+  },
+  "state_variables": [],
+  "title": "cancel the timer (one-shot disarm)"
+}

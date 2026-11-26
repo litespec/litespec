@@ -1,8 +1,6 @@
-# kernel_ipc — the LiteOS IPC queue (Phase 10 expansion, v0.28.3).
+# kernel_ipc — the LiteOS IPC queue.
 #
-# Minimal conformance surface: declares the module + the in-scope function with its
-# contract. The full decomposition/state-machine detail is elaborated as the spec
-# matures; this document is the §2 conformance target.
+# Minimal conformance surface: declares the module + the in-scope function with its contract. 
 litespec_version: "0.28.3"
 
 profile:

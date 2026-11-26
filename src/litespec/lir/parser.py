@@ -1,8 +1,6 @@
-"""Hand-written recursive-descent parser for the EffectExpr grammar (§7.5).
-
-Produces the frozen :mod:`litespec.lir.effect_expr_ast` nodes. The normative
-grammar is documented in :file:`grammar.lark`.
-"""
+# src/litespec/lir/parser.py
+#
+# Hand-written recursive-descent parser for the EffectExpr grammar. Produces the frozen :mod:`litespec.lir.effect_expr_ast` nodes. The normative grammar is documented in :file:`grammar.lark`.
 
 from __future__ import annotations
 
@@ -14,6 +12,7 @@ from litespec.lir.effect_expr_ast import (
     BoolLit,
     Call,
     CallEffect,
+    Choice,
     Compare,
     Conditional,
     DoWhile,
@@ -146,8 +145,6 @@ class _Parser:
         self.advance()
         return t.value
 
-    # ---- expressions --------------------------------------------------- #
-
     def parse_expr(self) -> Expr:
         return self._parse_implies()
 
@@ -225,8 +222,6 @@ class _Parser:
             return e
         raise ValueError(f"unexpected token {t.value!r} at position {t.pos}")
 
-    # ---- effects ------------------------------------------------------- #
-
     def parse_effect(self) -> EffectExpr:
         t = self.peek()
         if t.kind == "ident":
@@ -237,6 +232,8 @@ class _Parser:
                 return self._parse_let()
             if kw in ("exists", "forall"):
                 return self._parse_quantified()
+            if kw == "choose":
+                return self._parse_choice()
             if kw == "seq":
                 return self._parse_seq()
             if kw == "while":
@@ -288,6 +285,24 @@ class _Parser:
         self.expect_sym(",")
         body = self.parse_effect()
         return Quantified(q, name, typ, domain, body)
+
+    def _parse_choice(self) -> Choice:
+        self.advance()  # "choose"
+        name = self.expect_ident()
+        self.expect_sym(":")
+        typ = self.expect_ident()
+        self.expect_kw("in")
+        # The domain is an opaque span (e.g. ``0..fifo_depth``) — collect raw
+        # tokens up to the top-level comma, like the set-update source text.
+        domain_tokens: list[str] = []
+        while not (self.peek().kind == "sym" and self.peek().value == ","):
+            domain_tokens.append(self.advance().value)
+        if not domain_tokens:
+            raise ValueError("expected a choice domain before ','")
+        domain = "".join(domain_tokens)
+        self.expect_sym(",")
+        body = self.parse_effect()
+        return Choice(name, typ, domain, body)
 
     def _parse_seq(self) -> Sequence:
         self.expect_kw("seq")

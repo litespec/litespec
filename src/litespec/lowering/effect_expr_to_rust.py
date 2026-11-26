@@ -1,4 +1,6 @@
-"""``EffectExpr`` → Rust emission (Phase 4)."""
+# src/litespec/lowering/effect_expr_to_rust.py
+#
+# Implementation module for effect_expr_to_rust.
 
 from __future__ import annotations
 
@@ -11,6 +13,7 @@ from litespec.lir.effect_expr_ast import (
     BreakLabel,
     Call,
     CallEffect,
+    Choice,
     Compare,
     Conditional,
     Deref,
@@ -49,9 +52,9 @@ _BINARY_OPS = {
     "or": "||",
 }
 
-#: C unsigned arithmetic wraps; these ops lower to wrapping methods so the emitted
-#: Rust does not panic on overflow in debug builds. (Shift is handled separately
-#: because its RHS is a ``u32`` amount.)
+# C unsigned arithmetic wraps; these ops lower to wrapping methods so the emitted
+# Rust does not panic on overflow in debug builds. (Shift is handled separately
+# because its RHS is a ``u32`` amount.)
 _WRAPPING_METHODS = {"+": "wrapping_add", "-": "wrapping_sub", "*": "wrapping_mul"}
 
 _RUST_KEYWORDS = {
@@ -147,12 +150,12 @@ _CASTS: dict[str, str] = {}
 _FIELD_ELEM_SIZES: dict[str, int] = {}
 _ADDR_TAKEN: dict[str, int] = {}
 _ADDR_SLOT_NEXT = 0x8000
-#: union member names that overlap at the union's offset (e.g. ``ptr.prev``/``ptr.next``);
-#: derived from the struct table via ``set_union_members``.
+# union member names that overlap at the union's offset (e.g. ``ptr.prev``/``ptr.next``);
+# derived from the struct table via ``set_union_members``.
 _UNION_MEMBERS: frozenset[str] = frozenset()
-#: variable name → struct type name (from params/locals), for struct-scoped field offsets.
+# variable name → struct type name (from params/locals), for struct-scoped field offsets.
 _VAR_STRUCT_TYPES: dict[str, str] = {}
-#: ``struct.field`` → field base type name (for resolving nested ``a->b->c``).
+# ``struct.field`` → field base type name (for resolving nested ``a->b->c``).
 _FIELD_TYPES: dict[str, str] = {}
 
 
@@ -226,6 +229,36 @@ def set_addr_taken(addr_taken: dict[str, int]) -> None:
     """Register address-taken locals → MEM slot (for ``&local`` output params)."""
     global _ADDR_TAKEN
     _ADDR_TAKEN = dict(addr_taken)
+
+
+def field_offsets() -> dict[str, int]:
+    """Snapshot of the field-name → word-offset table (for ISIR memory lowering)."""
+    return dict(_OFFSETS)
+
+
+def scoped_field_offsets() -> dict[str, int]:
+    """Snapshot of the ``struct.field`` → word-offset table."""
+    return dict(_SCOPED_OFFSETS)
+
+
+def var_struct_types() -> dict[str, str]:
+    """Snapshot of variable-name → struct-type-name mapping."""
+    return dict(_VAR_STRUCT_TYPES)
+
+
+def field_types() -> dict[str, str]:
+    """Snapshot of ``struct.field`` → field base type name."""
+    return dict(_FIELD_TYPES)
+
+
+def field_elem_sizes() -> dict[str, int]:
+    """Snapshot of array-field-name → element word size."""
+    return dict(_FIELD_ELEM_SIZES)
+
+
+def addr_taken_slots() -> dict[str, int]:
+    """Snapshot of address-taken variable → MEM slot."""
+    return dict(_ADDR_TAKEN)
 
 
 def reset_addr_slots() -> None:
@@ -322,7 +355,7 @@ def _render_intrinsic(op: Op, args: list[str]) -> str:
     return f"0{int_type()}"
 
 
-#: Base address of the flat word model's deterministic bump allocator (word offset).
+# Base address of the flat word model's deterministic bump allocator (word offset).
 MEM_POOL_BASE = 0x3000
 
 
@@ -550,7 +583,11 @@ class RustEmitter:
                 # Field/Index/Deref lvalue → memory write
                 lines.append(f"{ind}__write({_lvalue(target)}, {render_expr_rust(effect.expr)});")
         elif isinstance(effect, SetUpdate):
-            lines.append(f"{ind}// set update {effect.target} (lowering TODO)")
+            # Set updates have no flat word-model lowering; emitting a comment
+            # silently dropped the semantics. Fail the compile instead so the
+            # seam reports it (C extraction never produces SetUpdate — this
+            # only fires for hand-written LIR that the lowering can't honor).
+            lines.append(f'{ind}compile_error!("SetUpdate lowering not supported (target {effect.target})");')
         elif isinstance(effect, Conditional):
             lines.append(f"{ind}if {_render_condition(effect.cond)} {{")
             lines.extend(self.render(effect.then, depth + 1))
@@ -570,7 +607,14 @@ class RustEmitter:
             lines.extend(self.render(effect.body, depth + 1))
             lines.append(f"{ind}}}")
         elif isinstance(effect, Quantified):
-            lines.append(f"{ind}// quantified {effect.quantifier} {effect.name} (lowering TODO)")
+            lines.append(
+                f'{ind}compile_error!("Quantified lowering not supported ({effect.quantifier} {effect.name})");'
+            )
+            lines.extend(self.render(effect.body, depth))
+        elif isinstance(effect, Choice):
+            lines.append(
+                f'{ind}compile_error!("Choice lowering not supported (spec-only nondeterminism, {effect.name} in {effect.domain})");'
+            )
             lines.extend(self.render(effect.body, depth))
         elif isinstance(effect, Sequence):
             for item in effect.items:
@@ -652,7 +696,7 @@ def assigned_targets(effect: EffectExpr) -> set[str]:
         elif isinstance(e, Let):
             walk(e.value)
             walk(e.body)
-        elif isinstance(e, Quantified) or isinstance(e, LabeledBlock):
+        elif isinstance(e, (Quantified, Choice, LabeledBlock)):
             walk(e.body)
 
     walk(effect)

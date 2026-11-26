@@ -15,5 +15,14 @@ jobs:
           python-version: "3.12"
       - run: ./install.sh --python-only
       - run: ./run.sh fetch-source liteos
+      # Re-emit every in-scope .isir artifact with the current emitter, then fail
+      # on any drift from the committed files (catches emitter/backend changes
+      # that would otherwise ship silently with stale artifacts).
       - run: ./run.sh emit-isir third_party/liteos/kernel/base/mem/tlsf/los_memory.c LOS_MemAlloc
-      - run: test -f targets/rliteos/spec/kernel_mm/LOS_MemAlloc.isir
+      - run: ./run.sh emit-isir third_party/liteos/kernel/base/mem/tlsf/los_memory.c LOS_MemFree
+      - run: ./run.sh emit-isir third_party/liteos/kernel/base/mem/tlsf/los_memory.c LOS_MemAllocAlign
+      - run: ./run.sh emit-isir third_party/liteos/kernel/base/sched/los_sched.c LOS_Schedule
+      - run: ./run.sh emit-isir third_party/liteos/kernel/base/ipc/los_queue.c LOS_QueueWrite
+      - run: ./run.sh emit-isir third_party/liteos/kernel/extended/power/los_pm.c LOS_PmSuspend
+      - run: ./run.sh emit-isir third_party/liteos/arch/arm/arm/src/los_arch_mmu.c LOS_ArchMmuQuery
+      - run: git diff --exit-code -- targets/rliteos/spec/

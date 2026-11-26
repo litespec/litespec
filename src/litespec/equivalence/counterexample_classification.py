@@ -1,4 +1,6 @@
-"""Counterexample classification (Phase 8)."""
+# src/litespec/equivalence/counterexample_classification.py
+#
+# Counterexample classification.
 
 from __future__ import annotations
 

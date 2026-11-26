@@ -1,4 +1,6 @@
-"""C→LIR extraction (tree-sitter-c)."""
+# tests/unit/test_extraction.py
+#
+# C→LIR extraction (tree-sitter-c).
 
 from litespec.extraction import collect_loop_analyses, extract_function
 from litespec.lir.effect_expr_ast import (

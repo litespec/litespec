@@ -1,4 +1,6 @@
-"""Unit tests for MMIO (memory-mapped I/O) support in the emitted Rust."""
+# tests/unit/test_mmio.py
+#
+# Unit tests for MMIO (memory-mapped I/O) support in the emitted Rust.
 
 import subprocess
 import tempfile

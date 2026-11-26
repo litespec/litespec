@@ -1,4 +1,6 @@
-"""Counterexample records (§9.8, schema ``counterexample``)."""
+# src/litespec/equivalence/counterexample.py
+#
+# Counterexample records.
 
 from __future__ import annotations
 

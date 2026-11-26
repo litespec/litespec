@@ -1,4 +1,6 @@
-"""Sub-part / Hoare-triple construction helpers (D67 ``mk_sub``, ``synthetic_node``)."""
+# src/litespec/hoare/triple_construction.py
+#
+# Sub-part / Hoare-triple construction helpers.
 
 from __future__ import annotations
 
@@ -16,7 +18,6 @@ from litespec.schema.primitives import LIRNodeRef, Predicate
 
 
 def synthetic_node(parent: LIRNodeRef, role: str) -> LIRNodeRef:
-    """§9.21.3 ``synthetic_node(parent_node, role)``."""
     return LIRNodeRef(function=parent.function, node_id=f"{parent.node_id}::{role}")
 
 
@@ -45,7 +46,6 @@ def mk_sub(
     callee: Optional[str] = None,
     arguments: Optional[list[str]] = None,
 ) -> SubPart:
-    """§9.21.3 ``mk_sub``."""
     triple = HoareTriple(
         sub_part_ref=name,
         command_ref=node,

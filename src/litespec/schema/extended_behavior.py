@@ -1,4 +1,6 @@
-"""Extended-behavior layer records (§9.9, §9.10)."""
+# src/litespec/schema/extended_behavior.py
+#
+# Extended-behavior layer records.
 
 from __future__ import annotations
 
@@ -18,8 +20,6 @@ from litespec.schema.primitives import Identifier
 
 
 class ExtendedBehaviorCheck(LiteSpecModel):
-    """§9.9 ``ExtendedBehaviorCheck``."""
-
     id: str
     class_: ExtendedBehaviorClass = Field(alias="class")
     target: Identifier
@@ -35,8 +35,6 @@ class ExtendedBehaviorCheck(LiteSpecModel):
 
 
 class ExtendedBehaviorModel(LiteSpecModel):
-    """§9.9 ``ExtendedBehaviorModel``."""
-
     injection_policy: InjectionPolicy
     injection_overrides: Optional[dict[str, bool]] = None
     checks: list[ExtendedBehaviorCheck] = []
@@ -45,8 +43,6 @@ class ExtendedBehaviorModel(LiteSpecModel):
 
 
 class InjectionReportProjection(LiteSpecModel):
-    """§3 ``InjectionReportProjection``."""
-
     sub_part_assignments: dict[Identifier, list[str]] = {}
     parent_level_checks: list[str] = []
     unassigned_checks: list[str] = []

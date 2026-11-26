@@ -1,4 +1,6 @@
-"""Comprehensive extraction tests: more C constructs mapped to LIR."""
+# tests/unit/test_extraction_comprehensive.py
+#
+# Comprehensive extraction tests: more C constructs mapped to LIR.
 
 from litespec.extraction import extract_function
 from litespec.lir.effect_expr_ast import (

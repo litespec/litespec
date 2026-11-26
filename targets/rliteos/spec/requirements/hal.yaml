@@ -1,0 +1,405 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: hal
+  display_name: rliteos HAL trait layer
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_hal_crate_safety_001
+  title: hal-core forbids unsafe code at the crate level
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 "Crate-Level Safety Contract": #![no_std] + #![forbid(unsafe_code)]
+      + #![deny(missing_docs)]; trait definitions cannot contain unsafe by construction.
+      All fallible operations return Result; borrowed slices over owned buffers.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: unsafe_forbidden = true
+      description: no unsafe block appears in hal-core
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: crate-level lints forbid(unsafe_code) and deny(missing_docs) enforced
+        by rustc at build time
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_hal_console_001
+  title: Console writes a byte stream and flushes it
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 HAL Subsystems: Console provides write_str and flush
+      for early-boot logging without a full driver stack.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: s not empty
+      description: stream has at least one byte
+    postconditions:
+    - expression: tx_count' = tx_count + len(s)
+      description: every byte accepted
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: tx_count
+      type: Nat
+      description: bytes accepted by the console
+    init:
+      description: Initial state
+      expression: tx_count = 0
+    actions:
+    - name: REQ_hal_console_001
+      trigger: call
+      guard: 'true'
+      effect: seq { tx_count' = tx_count + len(s); flush() }
+      context: thread
+- id: REQ_hal_console_002
+  title: flush completes only when the transmit FIFO is empty
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Blocking semantics of the Console HAL: flush is a synchronous barrier
+      over the device FIFO.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: fifo_empty = true
+      description: all buffered bytes have been transmitted
+    invariants: []
+    loop_invariants:
+    - family: rank
+      expr: fifo_used >= 0
+      scope: driver
+    performance: []
+- id: REQ_hal_intc_001
+  title: Interrupt controller exposes the IRQ lifecycle
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 HAL Subsystems: enable, disable, set-priority, claim/complete.
+      ARM GIC / x86 APIC / RISC-V PLIC differ structurally; the trait exposes the
+      IRQ lifecycle rather than raw register access.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: irq in 0..255
+      description: valid interrupt number
+    postconditions:
+    - expression: enabled = enabled ∪ {irq}
+      description: enable adds the source
+    invariants:
+    - expression: pending ⊆ enabled
+      description: only enabled sources are dispatched
+    performance: []
+  state_machine:
+    state_variables:
+    - name: enabled
+      type: Set<Nat>
+      description: enabled interrupt sources
+    - name: pending
+      type: Set<Nat>
+      description: pending interrupt sources
+    init:
+      description: Initial state
+      expression: enabled = {}
+    actions:
+    - name: REQ_hal_intc_001
+      trigger: call
+      guard: 'true'
+      effect: seq { enabled' = (enabled \ {irq}) ∪ {irq} }
+      context: thread
+- id: REQ_hal_intc_guard_001
+  title: RAII masking guard expresses non-interruptible regions
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1: a RAII interrupt-masking guard lets a driver express
+      "these operations must not be interrupted" through the type system rather than
+      manual enable/disable calls.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: masking_guard_dropped = true
+      description: interrupts are re-enabled when the guard drops
+    invariants:
+    - expression: masked_region implies not delivered
+      description: no interrupt is delivered while masked
+    performance: []
+- id: REQ_hal_timer_001
+  title: Timer now is monotonic
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 HAL Subsystems: monotonic now and set-deadline.
+      Generic Timer vs TSC/HPET vs RISC-V timer are not interchangeable; the trait
+      hides the source.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: now' >= now
+      description: time never runs backwards
+    invariants:
+    - expression: now' >= now
+      description: monotonicity invariant
+    performance: []
+- id: REQ_hal_timer_002
+  title: set-deadline arms a one-shot deadline
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Deadline semantics of the Timer HAL; the interrupt fires once at
+      the deadline.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: t > now
+      description: deadline lies in the future
+    postconditions:
+    - expression: deadline = t
+      description: deadline armed
+    invariants: []
+    performance: []
+- id: REQ_hal_mmu_001
+  title: Device ranges must be mapped before access
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 HAL Subsystems: MMU map/unmap of device physical
+      ranges; MMIO regions must be mapped before any resource access is valid.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: region_aligned = true
+      description: region is page-aligned
+    postconditions:
+    - expression: region in mapped
+      description: range is mapped
+    invariants:
+    - expression: accessed implies mapped
+      description: no resource access to an unmapped region
+    performance: []
+- id: REQ_hal_resources_001
+  title: MmioOp and PortIoOp are driver-facing access primitives
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 Resource-Access Traits: MmioOp (volatile reads/writes
+      over a mapped region), PortIoOp (x86 in/out), IrqOp (mask/ack). These are not
+      HAL subsystems; they are deliberately separate driver-facing primitives.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: region in mapped
+      description: MMIO access requires a mapped region
+    postconditions:
+    - expression: device_value = read(addr)
+      description: a volatile read observes the device value
+    invariants: []
+    performance: []
+- id: REQ_hal_exec_model_001
+  title: Execution models are separated into distinct traits
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 Execution-Model Separation: inherent (init/status),
+      blocking, non-blocking (WouldBlock), and async traits are separate, following
+      embedded-hal 1.0.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: would_block_returned
+      description: non-blocking ops report WouldBlock instead of waiting
+    invariants:
+    - expression: blocking_ops_not_in_inherent_trait
+      description: the inherent trait contains no blocking operation
+    performance: []
+- id: REQ_hal_wrapper_001
+  title: Non-Copy wrappers provide a free method reclaiming resource handles
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 Wrapper-Type Interoperability Contract: free consumes
+      the wrapper, resets the peripheral if necessary, and returns the raw resource
+      handles it was created from.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: wrapper_alive = true
+      description: the wrapper owns its resources
+    postconditions:
+    - expression: handles_returned = true
+      description: MMIO/IRQ/port handles reclaimed by the caller
+    invariants: []
+    performance: []
+- id: REQ_hal_wrapper_002
+  title: Wrappers re-export their register-access crate as pac
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1: the wrapper re-exports the register-access crate
+      under the name pac as a stable escape hatch for device-specific operations.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: pac_reexport_present = true
+      description: the pac re-export exists on every wrapper type
+    performance: []
+- id: REQ_hal_intc_mask_001
+  title: mask_all and unmask_all are first-class controller primitives
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation extension of REQ_hal_intc_guard_001: the RAII guard
+      is built on explicit mask_all/unmask_all primitives of the InterruptController
+      trait.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: masked_region implies not delivered
+      description: masked_region implies not delivered
+    performance: []
+  state_machine:
+    state_variables:
+    - name: masked
+      type: Bool
+      description: global delivery masking state
+    init:
+      description: Initial state
+      expression: masked = false
+    actions:
+    - name: REQ_hal_intc_mask_001
+      trigger: call
+      guard: 'true'
+      effect: seq { masked' = true }
+      context: thread
+- id: REQ_hal_mocks_001
+  title: One host-side mock implementation per HAL trait
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 1 deliverable: mocks encode the requirement-level
+      state transitions so the crate test suite discharges the hal.yaml postconditions
+      (mock.rs: MockConsole, MockIntc, MockTimer, MockMmu, MockMmio, MockPortIo, MockUart
+      wrapper).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants: []
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'targets/rliteos/hal-core/src/lib.rs mock tests: 5 tests discharge
+        console/intc/guard/timer requirements'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_hal_impl_001
+  title: hal-core crate and hal-arch skeletons exist and compile under the crate-level
+    lints
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/hal-core (no_std + forbid(unsafe_code)
+      + deny(missing_docs)) and hal-arch-{arm,riscv,x86} Phase 1 skeletons; compilation
+      enforces REQ_hal_crate_safety_001 by construction.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants: []
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: rustc --crate-type lib -D warnings on hal-core and each hal-arch
+        skeleton
+      verification_status: approximate
+    properties: []
+    refinement: []

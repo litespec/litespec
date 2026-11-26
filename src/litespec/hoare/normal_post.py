@@ -1,4 +1,6 @@
-"""Normal post and halt conditions (§9.21.4 ``normal_post_of`` / ``halt_of``)."""
+# src/litespec/hoare/normal_post.py
+#
+# Normal post and halt conditions (``normal_post_of`` / ``halt_of``).
 
 from __future__ import annotations
 

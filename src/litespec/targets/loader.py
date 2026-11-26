@@ -1,8 +1,6 @@
-"""Target requirements configuration.
-
-Loads per-target requirements from ``config/targets/<name>.yaml`` and drives
-source retrieval, extraction, ISIR emission, and completeness checks.
-"""
+# src/litespec/targets/loader.py
+#
+# Target requirements configuration. Loads per-target requirements from ``config/targets/<name>.yaml`` and drives source retrieval, extraction, ISIR emission, and completeness checks.
 
 from __future__ import annotations
 

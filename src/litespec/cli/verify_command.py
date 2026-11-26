@@ -1,8 +1,6 @@
-"""``verify`` command: one-shot final verification of a ported target (Phase 8).
-
-Compiles the full ported module once, classifies every function by coverage level,
-and reports a summary. Returns 0 iff the module compiles and there are no mismatches.
-"""
+# src/litespec/cli/verify_command.py
+#
+# ``verify`` command: one-shot final verification of a ported target. Compiles the full ported module once, classifies every function by coverage level, and reports a summary. Returns 0 iff the module compiles and there are no mismatches.
 
 from __future__ import annotations
 

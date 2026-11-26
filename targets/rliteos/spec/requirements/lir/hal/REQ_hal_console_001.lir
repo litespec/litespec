@@ -1,0 +1,60 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_hal_console_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "left": {
+            "name": "tx_count",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "args": [
+              {
+                "name": "s",
+                "node": "Var"
+              }
+            ],
+            "name": "len",
+            "node": "Call"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tx_count",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "flush",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "hal",
+  "requirement": "REQ_hal_console_001",
+  "source": {
+    "file": "requirements/hal.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "bytes accepted by the console",
+      "name": "tx_count",
+      "type": "Nat"
+    }
+  ],
+  "title": "Console writes a byte stream and flushes it"
+}

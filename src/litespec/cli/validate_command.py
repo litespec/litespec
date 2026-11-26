@@ -1,4 +1,6 @@
-"""``validate`` command: load and dump a ``.litespec.yaml`` document."""
+# src/litespec/cli/validate_command.py
+#
+# ``validate`` command: load and dump a ``.litespec.yaml`` document.
 
 from __future__ import annotations
 

@@ -1,12 +1,6 @@
-"""``verify-isir``: emit ISIR → InterScope property verification (Phase 7, post-α).
-
-This is **not** equivalence checking. After the LIR→ISIR transition-system
-abstraction, InterScope verifies generic *properties* (safety/invariants) carried
-by the emitted proof obligations. Given a ``.c`` file (and optional function) it
-emits a ``.isir`` module and hands it to InterScope's ``run.sh --verify``; given a
-``.isir`` file it verifies directly. ``--backend structural`` runs LiteSpec's
-EC-side α-coherence check (no InterScope toolchain needed).
-"""
+# src/litespec/cli/verify_isir_command.py
+#
+# ``verify-isir``: emit ISIR → InterScope property verification. This is **not** equivalence checking. After the LIR→ISIR transition-system abstraction, InterScope verifies generic *properties* (safety/invariants) carried by the emitted proof obligations. Given a ``.c`` file (and optional function) it emits a ``.isir`` module and hands it to InterScope's ``run.sh --verify``; given a ``.isir`` file it verifies directly. ``--backend structural`` runs LiteSpec's EC-side α-coherence check (no InterScope toolchain needed).
 
 from __future__ import annotations
 
@@ -30,6 +24,14 @@ def _emit(source: bytes, name: str, backend: str = "acl2") -> str:
 
         contract = synthesize_contract(fn.return_type, name)
     params = [(n, c_param_to_type_expr(t, n)) for n, t in fn.parameters]
+    # Register struct word offsets so field accesses lower to mem_read/mem_write.
+    from litespec.lowering.effect_expr_to_rust import set_var_struct_types
+    from litespec.lowering.port_module import register_struct_layout
+
+    register_struct_layout(source)
+    set_var_struct_types(
+        {n: t for n, t in params + fn.state_vars if t not in ("Nat", "Int", "Bool", "Rat", "Unit", "String")}
+    )
     isir = emit_isir_module(name, fn.state_vars, fn.effect, contract, params=params, backend=backend)
     check = validate_isir(isir)
     if not check.ok:
@@ -47,6 +49,16 @@ def verify_isir_command(argv: list[str]) -> int:
         "--backend",
         default=None,
         help="InterScope backend name (e.g. symbiyosys), or 'structural' for the in-repo backend",
+    )
+    parser.add_argument(
+        "--no-llm",
+        action="store_true",
+        help="pass --no-llm to InterScope (template-only proof generation)",
+    )
+    parser.add_argument(
+        "--allow-degraded",
+        action="store_true",
+        help="do not fail when InterScope reports skipped/unknown actions",
     )
     args = parser.parse_args(argv)
 
@@ -79,7 +91,7 @@ def verify_isir_command(argv: list[str]) -> int:
         return 0 if result.status == "pass" else 1
 
     if not interscope_available():
-        print("verify-isir: InterScope not installed (run ./install.sh --interscope-only)", file=sys.stderr)
+        print("verify-isir: InterScope not installed (run ./install.sh --interscope)", file=sys.stderr)
         print("verify-isir: use --backend structural for the in-repo backend", file=sys.stderr)
         return 2
 
@@ -105,12 +117,40 @@ def verify_isir_command(argv: list[str]) -> int:
             tmp.write(_emit(source, name, backend=backend))
             isir_file = Path(tmp.name)
 
+        # Pre-flight: warn about constructs InterScope's DSL cannot lower.
+        fn = extract_function(source, name)
+        from litespec.interscope.isir import set_emission_context, unsupported_constructs
+
+        set_emission_context([n for n, _ in fn.state_vars], [n for n, _ in fn.parameters])
+        problems = unsupported_constructs(fn.effect)
+        if problems:
+            print(f"verify-isir: warning: {len(problems)} construct(s) InterScope cannot lower:", file=sys.stderr)
+            for p in problems:
+                print(f"    {p}", file=sys.stderr)
+            print(
+                "    InterScope will skip the affected actions — the emitted design is not faithful.", file=sys.stderr
+            )
+
     cmd = ["--verify", str(isir_file)]
     if args.backend:
         cmd += ["--backend", args.backend]
+    if args.no_llm:
+        cmd += ["--no-llm"]
     result = run_interscope(cmd)
     if result.stdout:
         print(result.stdout)
     if result.stderr:
         print(result.stderr, file=sys.stderr)
+
+    # InterScope silently skips actions it cannot lower ("Unknown operator …
+    # Skipping action"). A proof over a design with skipped actions is vacuous,
+    # so treat it as a failure unless explicitly allowed.
+    skipped = "Skipping action" in result.stderr or "Unknown operator" in result.stderr
+    if skipped and not args.allow_degraded:
+        print(
+            "verify-isir: FAILED — InterScope skipped actions it cannot lower; the proof (if any) "
+            "does not cover the emitted design. See warnings above; re-run with --allow-degraded to override.",
+            file=sys.stderr,
+        )
+        return 1
     return 0 if result.ok else 1

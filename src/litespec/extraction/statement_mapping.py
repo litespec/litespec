@@ -1,4 +1,6 @@
-"""C statement → LIR ``EffectExpr`` mapping (Phase 2)."""
+# src/litespec/extraction/statement_mapping.py
+#
+# C statement → LIR ``EffectExpr`` mapping.
 
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ from litespec.lir.effect_expr_ast import (
     While,
 )
 
-#: Active macro table (set by ``extract_function``) for for-loop statement-macro detection.
+# Active macro table (set by ``extract_function``) for for-loop statement-macro detection.
 _MACROS = None
 
 
@@ -125,6 +127,58 @@ def _map_step(node: Node) -> EffectExpr:
     return ExprStmt(map_expression(node))
 
 
+def _map_decl_init(target: EffectExpr, value: Node) -> list[EffectExpr]:
+    """Map an initializer to assignments; designated initializers become field writes.
+
+    ``{ .f = e, .g = f2 }`` → ``target.f = e; target.g = f2`` (the old behavior for
+    non-list initializers was ``target = <first element>``, which leaked raw
+    designator text as a variable name for ``{ .f = e }``).
+    """
+    if value.type != "initializer_list":
+        return [Assign(target, map_expression(value))]
+
+    def _designated_pairs(lst: Node) -> list[tuple[str, Node]]:
+        out: list[tuple[str, Node]] = []
+        for c in lst.named_children:
+            if c.type != "initializer_pair":
+                return []
+            # tree-sitter exposes the designator as a plain named child (no
+            # field name), so find it positionally alongside the value child.
+            field = None
+            val = None
+            for k in c.named_children:
+                if k.type == "field_designator":
+                    # field_identifier may have no named children in some
+                    # tree-sitter versions — take its text, minus the dot.
+                    ident = _find_identifier(k)
+                    field = _text(ident) if ident is not None else k.text.decode().lstrip(".").strip()
+                elif k.type not in ("subscript_designator", "subscript_range_designator"):
+                    val = k
+            if field is None or val is None:
+                return []
+            out.append((field, val))
+        return out
+
+    # Struct designated initializer: all children are `.field = value` pairs.
+    pairs = _designated_pairs(value)
+    if pairs and len(pairs) == len(value.named_children):
+        return [Assign(Field(target, f), map_expression(v)) for f, v in pairs]
+
+    # Array-of-struct initializer: { { .f = e, … }, … } → target[i].f = e; …
+    array_effects: list[EffectExpr] = []
+    for i, elem in enumerate(value.named_children):
+        if elem.type != "initializer_list":
+            return [Assign(target, map_expression(value))]  # unsupported shape: keep old behavior
+        sub = _designated_pairs(elem)
+        if not sub or len(sub) != len(elem.named_children):
+            return [Assign(target, map_expression(value))]
+        array_effects.extend(Assign(Field(Index(target, IntLit(i)), f), map_expression(v)) for f, v in sub)
+    if array_effects:
+        return array_effects
+
+    return [Assign(target, map_expression(value))]
+
+
 def map_declaration(node: Node) -> list[EffectExpr]:
     """Map a C declaration (with optional initializers) to assignments."""
     effects: list[EffectExpr] = []
@@ -134,7 +188,7 @@ def map_declaration(node: Node) -> list[EffectExpr]:
             value = _child(child, "value")
             name = _find_identifier(declarator)
             if name is not None and value is not None:
-                effects.append(Assign(Var(_text(name)), map_expression(value)))
+                effects.extend(_map_decl_init(Var(_text(name)), value))
     return effects
 
 
@@ -303,6 +357,35 @@ def _expand_for_macro_at_map(call, macros, body: EffectExpr) -> EffectExpr:
     return for_effect
 
 
+def _unwrap_paren(node: Node | None) -> Node | None:
+    while node is not None and node.type == "parenthesized_expression":
+        node = node.named_children[0] if node.named_children else None
+    return node
+
+
+_SIDE_EFFECT_EXPR = ("assignment_expression", "update_expression")
+
+
+def _map_ternary_statement(node: Node) -> EffectExpr | None:
+    """Map ``(cond) ? (x = …) : (x++)`` statements to a ``Conditional`` effect.
+
+    Expression mapping keeps only the *value* of assignment/update expressions,
+    so ternary branches with side effects would silently lose their writes as an
+    ``ExprStmt``. Hoist them into real effects instead; return ``None`` when the
+    branches are pure (caller keeps the plain ``ExprStmt`` mapping).
+    """
+    cond_node = _child(node, "condition")
+    cons = _unwrap_paren(_child(node, "consequence"))
+    alt = _unwrap_paren(_child(node, "alternative"))
+    if cond_node is None or cons is None or alt is None:
+        return None
+    if cons.type not in _SIDE_EFFECT_EXPR and alt.type not in _SIDE_EFFECT_EXPR:
+        return None
+    then_effect = _map_step(cons) if cons.type in _SIDE_EFFECT_EXPR else ExprStmt(map_expression(cons))
+    else_effect = _map_step(alt) if alt.type in _SIDE_EFFECT_EXPR else ExprStmt(map_expression(alt))
+    return Conditional(map_expression(cond_node), then_effect, else_effect)
+
+
 def map_statement(node: Node | None, config=None) -> list[EffectExpr]:
     """Map a C statement node to a list of ``EffectExpr`` (a statement may desugar)."""
     if node is None:
@@ -336,6 +419,11 @@ def map_statement(node: Node | None, config=None) -> list[EffectExpr]:
         inner = node.named_children[0] if node.named_children else None
         if inner is not None and inner.type in ("assignment_expression", "update_expression"):
             return [_map_step(inner)]  # x = …, x += …, ++x, x-- → Assign
+        if inner is not None and inner.type == "conditional_expression":
+            # ``(cond) ? (x = …) : (x++)`` — preserve branch side effects.
+            ternary = _map_ternary_statement(inner)
+            if ternary is not None:
+                return [ternary]
         return [ExprStmt(map_expression(inner))]
 
     if t == "declaration":
@@ -374,7 +462,7 @@ def map_statement(node: Node | None, config=None) -> list[EffectExpr]:
         return _map_switch(node, config)
 
     if t == "break_statement":
-        return [ExprStmt(Var("__break__"))]  # desugared into exit-state by D76 (follow-up)
+        return [ExprStmt(Var("__break__"))]  # desugared into exit-state (follow-up)
 
     if t == "continue_statement":
         return [ExprStmt(Var("__continue__"))]

@@ -1,4 +1,6 @@
-"""Property decomposition layer records (§9.16, §3)."""
+# src/litespec/schema/decomposition_block.py
+#
+# Property decomposition layer records.
 
 from __future__ import annotations
 
@@ -24,23 +26,17 @@ from litespec.schema.verification_layer import RefinementObligation
 
 
 class PropertyLattice(LiteSpecModel):
-    """§9.16 ``PropertyLattice ::= { order, notes? }``."""
-
     order: list[list[str]] = []
     notes: Optional[str] = None
 
 
 class NestedSharedPost(LiteSpecModel):
-    """§9.16 ``NestedSharedPost``."""
-
     branches: list[Identifier] = []
     recursive_post: Predicate
     evidence: WitnessArtifact
 
 
 class InterfacePropertyCheck(LiteSpecModel):
-    """§9.16 ``InterfacePropertyCheck``."""
-
     id: Identifier
     caller: Identifier
     callee: Identifier
@@ -54,8 +50,6 @@ class InterfacePropertyCheck(LiteSpecModel):
 
 
 class RecombinationRule(LiteSpecModel):
-    """§9.8 ``RecombinationRule``."""
-
     kind: RecombinationKind
     hoare_rule: Optional[HoareRuleKind] = None
     glue_expr: Optional[str] = None
@@ -63,8 +57,6 @@ class RecombinationRule(LiteSpecModel):
 
 
 class SubPart(LiteSpecModel):
-    """§9.16 ``SubPart``."""
-
     name: Identifier
     lir_fragment: LIRNodeRef
     kind: SubPartKind
@@ -76,8 +68,6 @@ class SubPart(LiteSpecModel):
 
 
 class DecompositionBlock(LiteSpecModel):
-    """§9.16 ``DecompositionBlock``."""
-
     should_decompose: bool
     parent_triple: Optional[ParentHoareTriple] = None
     sub_parts: list[SubPart] = []

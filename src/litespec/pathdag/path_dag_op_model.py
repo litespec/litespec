@@ -1,4 +1,6 @@
-"""``PathDagOp`` derivation (D81 ``DerivePathDagOp``)."""
+# src/litespec/pathdag/path_dag_op_model.py
+#
+# ``PathDagOp`` derivation.
 
 from __future__ import annotations
 
@@ -13,13 +15,13 @@ from litespec.serialization.canonical_yaml import canonical_yaml
 
 
 def canonical_hash_of_nodes(nodes: list[Any]) -> str:
-    """SHA-256 over the canonical YAML of the node list (D81)."""
+    """SHA-256 over the canonical YAML of the node list."""
     data = [n.model_dump(mode="json", exclude_none=True) for n in nodes]
     return hashlib.sha256(canonical_yaml(data).encode("utf-8")).hexdigest()
 
 
 def derive_path_dag_op(dag: Any) -> PathDagOp:
-    """Derive a ``PathDagOp`` from a ``PathConditionDAG`` (D81)."""
+    """Derive a ``PathDagOp`` from a ``PathConditionDAG``."""
     ordered = stable_topological_sort(dag.nodes)
     canonical_nodes = [n.model_copy(update={"indicator": indicator_for(dag.dag_id, i)}) for i, n in enumerate(ordered)]
     return PathDagOp(

@@ -1,8 +1,6 @@
-"""LIR ``TypeExpr`` → Rust type mapping (Phase 4).
-
-Primitive mapping is delegated to the *active* type model (set per target); only
-the generic ``List``/``Set``/``Map`` containers are handled here.
-"""
+# src/litespec/lowering/rust_type_mapping.py
+#
+# LIR ``TypeExpr`` → Rust type mapping. Primitive mapping is delegated to the *active* type model (set per target); only the generic ``List``/``Set``/``Map`` containers are handled here.
 
 from __future__ import annotations
 
@@ -28,7 +26,6 @@ def int_type() -> str:
 
 
 def rust_type(type_expr: str) -> str:
-    """Map a §7.2 ``TypeExpr`` string to a Rust type."""
     t = type_expr.strip()
     if t.startswith("List<"):
         return f"Vec<{rust_type(t[5:-1])}>"

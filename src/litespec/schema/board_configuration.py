@@ -1,4 +1,6 @@
-"""Board configuration schema (§11)."""
+# src/litespec/schema/board_configuration.py
+#
+# Board configuration schema.
 
 from __future__ import annotations
 
@@ -48,8 +50,6 @@ class ClockDomainConfig(LiteSpecModel):
 
 
 class BoardConfiguration(LiteSpecModel):
-    """§11 ``BoardConfiguration``."""
-
     name: Identifier
     cpu: CPUConfig
     memory: MemoryConfig

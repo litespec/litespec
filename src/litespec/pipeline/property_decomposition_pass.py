@@ -1,4 +1,6 @@
-"""PropertyDecompositionPass (Stage 5, §15.11): path-DAG + PathDagOp derivation."""
+# src/litespec/pipeline/property_decomposition_pass.py
+#
+# Implementation module for property_decomposition_pass.
 
 from __future__ import annotations
 
@@ -15,6 +17,6 @@ def PropertyDecompositionPass(
     *,
     fallthrough: Optional[Callable[[EffectExpr, int], str]] = None,
 ) -> PathDagOp:
-    """Derive the ``PathDagOp`` for a desugared ``EffectExpr`` (D78 + D81)."""
+    """Derive the ``PathDagOp`` for a desugared ``EffectExpr``."""
     dag = build_path_dag(effect, dag_id, fallthrough=fallthrough)
     return derive_path_dag_op(dag)

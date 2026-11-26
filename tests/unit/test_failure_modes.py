@@ -1,4 +1,6 @@
-"""Appendix X failure-mode catalogue."""
+# tests/unit/test_failure_modes.py
+#
+# Failure-mode catalogue.
 
 from litespec.utils.failure_modes import FailureMode, all_failure_modes, failure_mode
 

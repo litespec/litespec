@@ -1,4 +1,6 @@
-"""D44 ``DeriveAbstractionRelation`` (Phase 3)."""
+# src/litespec/abstraction/relation_derivation.py
+#
+# DeriveAbstractionRelation.
 
 from __future__ import annotations
 
@@ -11,13 +13,13 @@ from litespec.schema.loop_analysis import LoopAnalysis
 def derive_abstraction_relation(
     state_vars: list[tuple[str, str]], signals: list[str], name: str = "alpha"
 ) -> AbstractionRelation:
-    """D44: derive the abstraction relation from LIR state vars to ISIR signals."""
+    """Derive the abstraction relation from LIR state vars to ISIR signals."""
     return AbstractionRelation(
         name=name,
         source="LIR",
         target="ISIR",
         map_expr=synthesize_map_expr(state_vars, signals),
-        totality=True,  # Rule 9.15a: relation.totality MUST be true
+        totality=True,  # relation.totality MUST be true
     )
 
 

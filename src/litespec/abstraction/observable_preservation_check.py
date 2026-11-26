@@ -1,4 +1,6 @@
-"""Abstraction observable-preservation check (Rule R91)."""
+# src/litespec/abstraction/observable_preservation_check.py
+#
+# Abstraction observable-preservation check.
 
 from __future__ import annotations
 

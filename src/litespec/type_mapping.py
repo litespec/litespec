@@ -1,9 +1,6 @@
-"""Type-model configuration: C ↔ LIR ↔ ISIR ↔ Rust type mappings.
-
-Loads a type model from ``config/type-models/<name>.yaml``. This removes
-target-specific type/width assumptions from the core pipeline; specialized
-targets add their own type model and reference it from their requirements config.
-"""
+# src/litespec/type_mapping.py
+#
+# Type-model configuration: C ↔ LIR ↔ ISIR ↔ Rust type mappings. Loads a type model from ``config/type-models/<name>.yaml``. This removes target-specific type/width assumptions from the core pipeline; specialized targets add their own type model and reference it from their requirements config.
 
 from __future__ import annotations
 
@@ -27,7 +24,7 @@ class TypeModel:
     c_to_lir: dict[str, str] = field(default_factory=dict)
     lir_to_isir: dict[str, str] = field(default_factory=dict)
     lir_to_rust: dict[str, str] = field(default_factory=dict)
-    #: C typedef name → underlying C type text (for the reference-C preamble).
+    # C typedef name → underlying C type text (for the reference-C preamble).
     c_typedefs: dict[str, str] = field(default_factory=dict)
 
     def c_type_to_lir(self, c_text: str, *, pointer: bool = False) -> str:

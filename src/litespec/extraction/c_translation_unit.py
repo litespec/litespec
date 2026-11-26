@@ -1,4 +1,6 @@
-"""C translation unit and function selection (Phase 2)."""
+# src/litespec/extraction/c_translation_unit.py
+#
+# C translation unit and function selection.
 
 from __future__ import annotations
 

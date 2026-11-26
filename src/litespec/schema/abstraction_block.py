@@ -1,4 +1,6 @@
-"""Abstraction layer records (§3, §9.15)."""
+# src/litespec/schema/abstraction_block.py
+#
+# Abstraction layer records.
 
 from __future__ import annotations
 
@@ -10,8 +12,6 @@ from litespec.schema.primitives import Identifier, SpecId, WitnessArtifact
 
 
 class AbstractionRelation(LiteSpecModel):
-    """§9.15 ``AbstractionRelation``."""
-
     name: Identifier
     source: str  # "LIR" | Identifier
     target: str  # "ISIR" | Identifier
@@ -21,8 +21,6 @@ class AbstractionRelation(LiteSpecModel):
 
 
 class AbstractionLayer(LiteSpecModel):
-    """§9.15 ``AbstractionLayer``."""
-
     id: AbstractionLayerId
     name: str
     derived: bool
@@ -31,32 +29,24 @@ class AbstractionLayer(LiteSpecModel):
 
 
 class ISIRTarget(LiteSpecModel):
-    """§9.15 ``ISIRTarget``."""
-
     isir_id: SpecId
     transition_ref: Identifier
     signal_scope: list[Identifier] = []
 
 
 class RankWitness(LiteSpecModel):
-    """§9.15 ``RankWitness``."""
-
     function: str
     decreases_on: DecreaseMode
     evidence: WitnessArtifact
 
 
 class DialectStack(LiteSpecModel):
-    """§9.15 ``DialectStack``."""
-
     dialects: list[str] = []
     passes: list[str] = []
     pipeline_ref: str
 
 
 class AbstractionBlock(LiteSpecModel):
-    """§3 ``AbstractionBlock``."""
-
     relation: AbstractionRelation
     layers: list[AbstractionLayerId] = []
     refinement_target: ISIRTarget

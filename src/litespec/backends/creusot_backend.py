@@ -1,4 +1,6 @@
-"""Creusot backend adapter (Phase 6)."""
+# src/litespec/backends/creusot_backend.py
+#
+# Creusot backend adapter.
 
 from __future__ import annotations
 

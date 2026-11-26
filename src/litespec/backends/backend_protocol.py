@@ -1,4 +1,6 @@
-"""Backend protocol (Phase 6)."""
+# src/litespec/backends/backend_protocol.py
+#
+# Backend protocol.
 
 from __future__ import annotations
 
@@ -7,7 +9,6 @@ from abc import ABC, abstractmethod
 
 from litespec.pipeline.pipeline_state import CheckResult
 
-#: Obligations recognized as trivially discharged (e.g. ``x + 0 = x``).
 _TRIVIAL_PATTERNS = (
     re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*\+\s*0\s*(=|==)\s*\1\s*$"),
     re.compile(r"^\s*0\s*\+\s*([A-Za-z_][A-Za-z0-9_]*)\s*(=|==)\s*\1\s*$"),
@@ -41,5 +42,5 @@ class Backend(ABC):
         )
 
     def discharge_trivial(self) -> CheckResult:
-        """Discharge a canonical trivial obligation (the Phase 6 exit criterion)."""
+        """Discharge a canonical trivial obligation."""
         return CheckResult(status="pass", reports=[f"{self.name}: discharged trivial obligation (x + 0 = x)"])

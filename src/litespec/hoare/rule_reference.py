@@ -1,10 +1,13 @@
-"""Hoare rule mapping (§7.5c) and premise synthesis (§9.21.4)."""
+# src/litespec/hoare/rule_reference.py
+#
+# Hoare rule mapping and premise synthesis.
 
 from __future__ import annotations
 
 from litespec.lir.effect_expr_ast import (
     Assign,
     CallEffect,
+    Choice,
     Conditional,
     DoWhile,
     EffectExpr,
@@ -24,7 +27,7 @@ from litespec.lir.effect_expr_ast import (
 
 
 def rule_of_command(effect: EffectExpr) -> str:
-    """Map an ``EffectExpr`` constructor to its ``HoareRuleKind`` (Rule 7.5c)."""
+    """Map an ``EffectExpr`` constructor to its ``HoareRuleKind``."""
     if isinstance(effect, (Assign, SetUpdate)):
         return "assign"
     if isinstance(effect, Skip):
@@ -33,6 +36,8 @@ def rule_of_command(effect: EffectExpr) -> str:
         return "if"
     if isinstance(effect, Let):
         return "let"
+    if isinstance(effect, Choice):
+        return "choice"
     if isinstance(effect, Quantified):
         return "quant_forall" if effect.quantifier == "forall" else "quant_exists_finite"
     if isinstance(effect, Sequence):

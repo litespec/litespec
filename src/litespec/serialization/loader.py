@@ -1,4 +1,6 @@
-"""YAML loading of ``.litespec.yaml`` documents into schema models."""
+# src/litespec/serialization/loader.py
+#
+# YAML loading of ``.litespec.yaml`` documents into schema models.
 
 from __future__ import annotations
 

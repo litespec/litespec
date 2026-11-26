@@ -1,4 +1,6 @@
-"""Placeholder-discipline check (Rule 0.6tt, Phase 9)."""
+# src/litespec/validation/placeholder_check.py
+#
+# Placeholder-discipline check.
 
 from __future__ import annotations
 

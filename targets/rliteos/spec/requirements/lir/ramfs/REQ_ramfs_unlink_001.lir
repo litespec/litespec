@@ -1,0 +1,64 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_ramfs_unlink_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "path",
+          "node": "Var"
+        },
+        "source": "entries",
+        "target": "entries"
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "total_size",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "size",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "total_size",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "ramfs",
+  "requirement": "REQ_ramfs_unlink_001",
+  "source": {
+    "file": "requirements/ramfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "in-memory vnode entries (by id)",
+      "name": "entries",
+      "type": "Set<Nat>"
+    },
+    {
+      "description": "sum of all file sizes in the store",
+      "name": "total_size",
+      "type": "Nat"
+    }
+  ],
+  "title": "unlink removes the entry and reclaims its bytes"
+}

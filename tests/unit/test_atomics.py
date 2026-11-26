@@ -1,9 +1,6 @@
-"""Atomic read-modify-write intrinsics (single-threaded SMP model).
-
-Verifies the ``LOS_Atomic*`` operations — which the extractor maps to LIR atomic
-intrinsics instead of the inline ``ldrex``/``strex`` ARM asm — behave with the
-correct fetch/exchange semantics over the flat memory model.
-"""
+# tests/unit/test_atomics.py
+#
+# Atomic read-modify-write intrinsics (single-threaded SMP model). Verifies the ``LOS_Atomic*`` operations — which the extractor maps to LIR atomic intrinsics instead of the inline ``ldrex``/``strex`` ARM asm — behave with the correct fetch/exchange semantics over the flat memory model.
 
 from litespec.equivalence.lir_interp import _eval_intrinsic
 from litespec.intrinsics import Op

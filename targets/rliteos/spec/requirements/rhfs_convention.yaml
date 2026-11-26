@@ -1,0 +1,71 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: rhfs_convention
+  display_name: RHFS repository and test layout
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_rhfs_layout_001
+  title: RHFS follows the fs/rhfs folder layout with crate name rliteos-rhfs
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs_convention.yaml
+    context_note: "RHFS.md Section 4 Repository and Directory Structure: fs/rhfs with src/lib.rs (impl FileSystem), meta/, placement/, tiering/, recovery/, backend.rs (BlockBackend integration), tests/vfs_contract.rs, crash-tests/; crate name rliteos-rhfs."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: "layout_matches_spec"
+      description: "meta/, placement/, tiering/, recovery/, backend.rs, tests/, crash-tests/ all present"
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: "static directory-structure check over fs/rhfs"
+      verification_status: approximate
+    properties: []
+- id: REQ_block_bridge_001
+  title: block-bridge provides the BlockBackend abstraction with crate name rliteos-fs-block-bridge
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs_convention.yaml
+    context_note: "RHFS.md Section 4: fs/block-bridge converts driver-domain handles into the BlockBackend abstraction; crate name rliteos-fs-block-bridge."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: "block_backend_trait_defined"
+      description: "BlockBackend is the single handle abstraction for Mem and SSD"
+    performance: []
+- id: REQ_rhfs_tests_001
+  title: VFS-contract and crash-injection test suites live beside the crate
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs_convention.yaml
+    context_note: "RHFS.md Section 4: tests/vfs_contract.rs integrates with rliteos-vfs-test; crash-tests/ hosts the rhfs-test crash-injection and quorum-failure suites."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: "vfs_contract_tests_present"
+      description: "the rliteos-vfs-test integration suite is wired"
+    - expression: "crash_tests_present"
+      description: "the crash-injection suite is wired"
+    performance: []

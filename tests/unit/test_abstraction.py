@@ -1,4 +1,6 @@
-"""LIR→ISIR abstraction (α relation, RankWitness, layers A1–A8)."""
+# tests/unit/test_abstraction.py
+#
+# LIR→ISIR abstraction checks and derivation.
 
 from litespec.abstraction import (
     abstraction_layers,

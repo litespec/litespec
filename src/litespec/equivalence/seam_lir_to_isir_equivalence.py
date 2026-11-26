@@ -1,4 +1,6 @@
-"""Seam LIR↔ISIR equivalence via α (Track 2)."""
+# src/litespec/equivalence/seam_lir_to_isir_equivalence.py
+#
+# Seam LIR↔ISIR equivalence via α.
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""``generate-tests`` command: emit an auto-generated pytest module (Phase 8)."""
+# src/litespec/cli/generate_tests_command.py
+#
+# ``generate-tests`` command: emit an auto-generated pytest module.
 
 from __future__ import annotations
 

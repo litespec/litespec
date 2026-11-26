@@ -1,8 +1,6 @@
-"""Word-width masking in the LIR interpreter (the 32/64-bit abstraction).
-
-Verifies the cell/atomic/pool/MMIO/CLZ helpers mask to the target's ``word_bits``
-rather than a hardcoded 32 bits.
-"""
+# tests/unit/test_word_mask.py
+#
+# Word-width masking in the LIR interpreter (the 32/64-bit abstraction). Verifies the cell/atomic/pool/MMIO/CLZ helpers mask to the target's ``word_bits`` rather than a hardcoded 32 bits.
 
 import pytest
 

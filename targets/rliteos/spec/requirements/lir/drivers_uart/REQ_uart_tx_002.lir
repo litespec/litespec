@@ -1,0 +1,53 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_uart_tx_002",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "byte",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<=",
+          "right": {
+            "node": "IntLit",
+            "value": 255
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "UART_DR",
+              "node": "Var"
+            },
+            {
+              "name": "byte",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_write",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_uart",
+  "requirement": "REQ_uart_tx_002",
+  "source": {
+    "file": "requirements/drivers_uart.yaml"
+  },
+  "state_variables": [],
+  "title": "the data register is written with data octets only"
+}

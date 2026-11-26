@@ -1,0 +1,593 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: rhfs
+  display_name: RHFS replicated hierarchical file system
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_rhfs_vfs_001
+  title: RHFS is a standard FileSystem implementation; the VFS stays agnostic
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2 Architectural Positioning: RHFS adheres strictly
+      to the rliteos-vfs trait contracts; path resolution, fd management and syscall
+      dispatch remain unchanged; complexity is encapsulated in the rhfs crate. The
+      VFS contract layer itself is specified in requirements/vfs.yaml.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: vfs_contract_compliant = true
+      description: the upper VFS layer observes no RHFS-internal behavior
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: passes the complete rliteos-vfs-test contract suite (RHFS.md Phase
+        R1)
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_rhfs_meta_001
+  title: Metadata is a stateless service separated from data payloads
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2.1 Metadata Layer: stateless metadata service
+      (inodes, directory trees, block-to-replica mappings) separated from data payloads;
+      metadata resides in fixed regions of the Mem/SSD tiers; primary battleground
+      for crash consistency.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: metadata_separated_from_payload = true
+      description: no data payload is stored in metadata regions
+    - expression: metadata_in_fixed_regions = true
+      description: metadata resides in fixed Mem/SSD tier regions
+    performance: []
+- id: REQ_rhfs_repl_001
+  title: Blocks are replicated with configurable K, K >= 3 by default
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2.2: files are segmented into fixed-size blocks;
+      each block has a configurable replication factor K with K >= 3 by default; the
+      system tolerates failure of any individual block copy.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: K >= 3
+      description: default replication factor is at least three
+    - expression: replicas = K
+      description: every block has K live replicas after repair
+    performance: []
+- id: REQ_rhfs_quorum_001
+  title: A write is acknowledged only after W replicas persist it
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2.2 Quorum Voting: write ack only after W replicas
+      successfully persist the block; W and R satisfy W + R > K.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: W + R > K
+      description: quorum inequality holds
+    postconditions:
+    - expression: acked implies w_persisted >= W
+      description: acknowledgement requires W persistent copies
+    invariants:
+    - expression: W + R > K
+      description: quorum inequality invariant
+    performance: []
+  state_machine:
+    state_variables:
+    - name: w_persisted
+      type: Nat
+      description: replicas that persisted the write
+    - name: acked
+      type: Bool
+      description: write acknowledged to the VFS layer
+    init:
+      description: Initial state
+      expression: acked = false
+    actions:
+    - name: REQ_rhfs_quorum_001
+      trigger: call
+      guard: 'true'
+      effect: seq { guard w_persisted >= W; acked' = true }
+      context: thread
+- id: REQ_rhfs_quorum_002
+  title: Reads wait for R responses and resolve conflicts by highest version
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2.2 Read Voting: a read waits for R responses;
+      conflicting version numbers trigger Data Voting (Read-Repair) which returns
+      the highest version and asynchronously restores the K-copy invariant.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: returned = max_version(replicas)
+      description: the winning vote is the highest version
+    - expression: replicas = K
+      description: stale replicas are eventually restored to K copies
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: r_acks
+      type: Nat
+      description: replica responses received
+    - name: repair_pending
+      type: Bool
+      description: background read-repair in flight
+    init:
+      description: Initial state
+      expression: repair_pending = false
+    actions:
+    - name: REQ_rhfs_quorum_002
+      trigger: call
+      guard: 'true'
+      effect: seq { guard r_acks >= R; returned' = max_version(replicas); repair_pending'
+        = true }
+      context: thread
+- id: REQ_rhfs_anti_entropy_001
+  title: Background anti-entropy restores K copies after replica failure
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2.2 Background Anti-Entropy: a permanently failed
+      replica is detected by background health-checks and a new replica is provisioned
+      on a healthy node to restore K.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: replicas < K
+      description: a replica was lost
+    postconditions:
+    - expression: replicas = K
+      description: the K-copy invariant is restored
+    invariants: []
+    performance: []
+- id: REQ_rhfs_tier_001
+  title: The block bridge wraps Mem and SSD handles behind BlockBackend with tier
+    tags
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2.3 Block Device Adaptation Layer: reuses the block-bridge
+      crate; wraps driver-domain Mem and SSD handles into BlockBackend, tagged with
+      tier identifiers (Tier::VolatileFast, Tier::PersistentSlow). The VolatileFast
+      provider is ramfs (requirements/ramfs.yaml, REQ_ramfs_volatile_001) — named
+      for LiteOS-A alignment.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: tier_tagged = true
+      description: every BlockBackend handle carries a tier identifier
+    performance: []
+- id: REQ_rhfs_typestate_001
+  title: A block is marked Committed only after W persistent replicas acknowledge
+  category: requirement
+  priority: high
+  record_phase: phase_2
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 3 Tier 1 Typestate: the Typestate machine must
+      ensure a block is only marked Committed in the metadata after the Quorum (W)
+      of persistent replicas has acknowledged the write; compilation success guarantees
+      the ordering.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: w_persisted >= W
+      description: quorum of persistent replicas acknowledged
+    postconditions:
+    - expression: committed = true
+      description: metadata marks the block Committed
+    invariants:
+    - expression: committed implies w_persisted >= W
+      description: no Committed mark precedes quorum persistence
+    performance: []
+  state_machine:
+    state_variables:
+    - name: w_persisted
+      type: Nat
+      description: persistent replicas that acknowledged
+    - name: committed
+      type: Bool
+      description: block committed in metadata
+    init:
+      description: Initial state
+      expression: committed = false
+    actions:
+    - name: REQ_rhfs_typestate_001
+      trigger: call
+      guard: 'true'
+      effect: seq { guard w_persisted >= W; committed' = true }
+      context: thread
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: typestate encoded in Rust types (WriteState<PendingQuorum> to WriteState<QuorumMet>);
+        compilation enforces the ordering
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_rhfs_cow_001
+  title: Copy-on-write and atomic commits leave only valid old or new states
+  category: requirement
+  priority: high
+  record_phase: phase_3
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 3 Tier 2 COW: block allocations and metadata modifications
+      use COW; commits are atomic pointer flips or small transactional logs; recovery
+      encounters only a valid old state or a valid new state.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: state in {old, new}
+      description: recovery never observes a half-written state
+    invariants:
+    - expression: half_written_state_unreachable
+      description: no intermediate state is reachable
+    performance: []
+- id: REQ_rhfs_crash_001
+  title: 'Post-recovery invariants: no committed loss, no uncommitted exposure, K
+    convergence'
+  category: requirement
+  priority: high
+  record_phase: phase_3
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 3 Tier 3 rhfs-test: crash injection asserts post-recovery
+      invariants - no loss of committed data, no exposure of uncommitted data, and
+      successful convergence of the K replicas.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: committed_preserved = true
+      description: no committed data is lost
+    - expression: uncommitted_hidden = true
+      description: no uncommitted data becomes visible
+    - expression: replicas = K
+      description: replicas converge to K
+    invariants: []
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'rhfs-test crash-injection suite: 100% pass rate on crash recovery
+        and arbitrary replica failure (RHFS.md Phase R3)'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_rhfs_persist_001
+  title: Only PersistentTier acknowledgements count toward W
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 6.2 (critical): volatile DRAM cannot count toward
+      the persistent Write Quorum; BlockBackend must distinguish VolatileCache from
+      PersistentTier; for fsync/VFS persistence contracts only PersistentTier ACKs
+      count; volatile replicas are read-cache or write-back buffers only.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: acked implies persistent_acks >= W
+      description: W quorum counts persistent replicas only
+    invariants:
+    - expression: persistent_acks <= w_persisted
+      description: volatile acknowledgements never satisfy the quorum
+    performance: []
+- id: REQ_rhfs_config_001
+  title: W and R are configurable per file or mount point, with W+R>K enforced
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 6.1 mitigation: W and R are exposed as configurable
+      parameters per file or mount point while strictly enforcing W + R > K at compile/runtime.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: W + R > K
+      description: any configured quorum pair satisfies the inequality
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: compile-time or runtime rejection of W + R <= K configurations
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_rhfs_readrepair_async_001
+  title: Read-repair is asynchronous; reads return the winning version immediately
+  category: requirement
+  priority: high
+  record_phase: phase_3
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 6.3 mitigation: the read returns the winning version
+      immediately while stale-replica synchronization runs in a background thread.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: read_returns_immediately = true
+      description: read latency is unaffected by repair
+    invariants:
+    - expression: stale_replicas_converge
+      description: background synchronization eventually restores K
+    performance: []
+- id: REQ_rhfs_typestate_scope_001
+  title: Typestate is limited to transaction boundaries and journal append paths
+  category: requirement
+  priority: high
+  record_phase: phase_2
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 6.4 mitigation: strictly limit Typestate to transaction
+      boundaries or journal append paths; standard data block writes rely on runtime
+      quorum voting and COW.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: typestate_scope_limited
+      description: no typestate encoding of the entire file system state machine
+    performance: []
+- id: REQ_rhfs_litespec_001
+  title: Quorum, COW and typestate logic are extracted to LIR with ISIR verification
+    targets
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 7 Synergy with LiteSpec: COW metadata updates,
+      Quorum Voting state transitions and Typestate constraints are extracted into
+      LIR; crash recovery and quorum invariants (post-recovery, any committed transaction
+      has W persistent replicas and consistent metadata pointers) are discharged by
+      InterScope.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: post_recovery_committed_has_W_persistent = true
+      description: any committed transaction has W persistent replicas after recovery
+    invariants:
+    - expression: metadata_pointers_consistent
+      description: metadata pointers are consistent after recovery
+    performance: []
+  verification:
+    targets:
+    - tool: isir_itp
+      level: primary
+      description: ISIR specifications discharged by InterScope via model checking
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_rhfs_progressive_001
+  title: Verification starts at the block-bridge to placement quorum layer
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 7 Progressive Verification: initially target the
+      block-bridge to placement layer quorum logic for the highest verification return
+      on investment.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: placement_quorum_verified_first
+      description: block-bridge to placement is the initial verification scope
+    performance: []
+- id: REQ_rhfs_placement_001
+  title: 'RHFS is two-phase: kernel-space core now, user-space distributed service
+    at R4'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Placement decision (RHFS-PLACEMENT.md): Phases R1-R3 (quorum, typestate,
+      COW, tiering, crash consistency) implement in kernel space now — the FileSystem
+      trait, fd/mount/path machinery and errno ABI are kernel-side (vfs-core), the
+      block-bridge wraps kernel driver handles, the VolatileFast tier is ramfs, and
+      no user space exists. Phase R4 (multi-host/distributed) is re-evaluated as a
+      user-space storage service above the VFS, following the OpenHarmony distributed-file-service
+      pattern; the seam is the reserved syscall/ABI layers plus a future FUSE-like
+      FS proxy (kernel_user_boundary.yaml). Revisit trigger: multi-process user mode
+      + FUSE-like VFS seam — the multi-process condition is defined by requirements/process_thread.yaml
+      (REQ_pt_revisit_001).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: rhfs_core_kernel_side = true
+      description: rhfs_core_kernel_side = true
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: 'kernel-side placement guard: the rhfs crate lives in the kernel
+        tree, no user-space/service artifacts exist, and R4 machinery stays absent
+        until the revisit trigger (multi-process user mode + FUSE-like VFS seam)'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_rhfs_tiering_001
+  title: At least W replica slots are persistent
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation extension (gap-analysis tiering gap): the tier assignment
+      must reserve at least W persistent slots, otherwise the write quorum is unsatisfiable
+      (REQ_rhfs_persist_001); RhFs::new rejects configurations with fewer than W PersistentSlow
+      backends (tiering.rs).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: persistent_count >= W
+      description: persistent_count >= W
+    performance: []
+- id: REQ_rhfs_block_001
+  title: 'Block versions are monotone: a write raises the version'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation extension (gap-analysis version-semantics gap):
+      every committed write bumps the block version; the version is the read-repair
+      winner selector (REQ_rhfs_quorum_002''s max_version).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: version' > version
+      description: the version strictly increases
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: version
+      type: Nat
+      description: block version
+    init:
+      description: Initial state
+      expression: version = 0
+    actions:
+    - name: REQ_rhfs_block_001
+      trigger: call
+      guard: 'true'
+      effect: seq { version' = version + 1 }
+      context: thread
+- id: REQ_rhfs_impl_001
+  title: RHFS kernel-space core and block-bridge are implemented
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/rhfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifacts: targets/rliteos/block-bridge (crate rliteos-fs-block-bridge:
+      BlockBackend trait + Tier + MemBackend) and targets/rliteos/rhfs (crate rliteos-rhfs:
+      config with W+R>K enforcement, placement engine discharging the quorum/typestate
+      LIR, tiering constraint, COW metadata store, read-repair/anti-entropy recovery,
+      FileSystem integration through vfs-core). Phase mapping per REQ_rhfs_placement_001:
+      R1 (quorum foundation + block versioning) discharged; R2 (typestate core) discharged;
+      R3 partial — COW metadata, read-repair, anti-entropy discharged, the rhfs-test
+      crash-injection suite remains pending (roadmap remainder). R4 (user-space distributed
+      service) deliberately not implemented — revisit trigger not reached.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: rhfs_core_kernel_side = true
+      description: rhfs_core_kernel_side = true
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'rhfs contract suite: 6 tests discharge quorum, typestate, read-repair,
+        anti-entropy and VFS conformance'
+      verification_status: approximate
+    properties: []
+    refinement: []

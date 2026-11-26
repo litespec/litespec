@@ -1,4 +1,6 @@
-"""Verus backend adapter (Phase 6)."""
+# src/litespec/backends/verus_backend.py
+#
+# Verus backend adapter.
 
 from __future__ import annotations
 

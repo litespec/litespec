@@ -1,0 +1,45 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_flash_erase_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "block",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "block",
+          "node": "Var"
+        },
+        "source": "erased",
+        "target": "erased"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_flash",
+  "requirement": "REQ_flash_erase_001",
+  "source": {
+    "file": "requirements/drivers_flash.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "erased block numbers",
+      "name": "erased",
+      "type": "Set<Nat>"
+    },
+    {
+      "description": "total block count",
+      "name": "blocks",
+      "type": "Nat"
+    }
+  ],
+  "title": "erase one aligned block"
+}

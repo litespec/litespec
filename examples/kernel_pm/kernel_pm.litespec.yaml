@@ -1,8 +1,7 @@
-# kernel_pm — the LiteOS power management (Phase 10 expansion, v0.28.3).
+# kernel_pm — the LiteOS power management.
 #
 # Minimal conformance surface: declares the module + the in-scope function with its
-# contract. The full decomposition/state-machine detail is elaborated as the spec
-# matures; this document is the §2 conformance target.
+# contract. The full decomposition/state-machine detail is elaborated as the spec matures.
 litespec_version: "0.28.3"
 
 profile:

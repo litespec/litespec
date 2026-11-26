@@ -1,10 +1,11 @@
-"""Refinement-chain recording (Phase 8)."""
+# src/litespec/equivalence/refinement_chain_recorder.py
+#
+# Refinement-chain recording.
 
 from __future__ import annotations
 
 from litespec.schema.refinement_chain import RefinementChain
 
-#: Seam → refinement-chain link text.
 SEAM_LINKS = {
     "c_to_lir": "T_C ⊑ T_LIR",
     "lir_to_unsafe": "T_LIR ⊑ T_Unsafe",

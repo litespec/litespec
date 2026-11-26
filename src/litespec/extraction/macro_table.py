@@ -1,4 +1,6 @@
-"""Macro table: extract ``#define`` directives from a translation unit (Phase 2)."""
+# src/litespec/extraction/macro_table.py
+#
+# Macro table: extract ``#define`` directives from a translation unit.
 
 from __future__ import annotations
 

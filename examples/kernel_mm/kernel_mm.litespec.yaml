@@ -1,8 +1,6 @@
-# kernel_mm — the LiteOS memory allocator (Phase 1 POC, v0.28.3).
+# kernel_mm — the LiteOS memory allocator.
 #
-# Minimal conformance surface: declares the module + the three in-scope functions
-# with their contracts. The full §18.1-style decomposition/state-machine detail is
-# elaborated as the spec matures; this document is the §2 conformance target.
+# Minimal conformance surface: declares the module + the three in-scope functions with their contracts. 
 litespec_version: "0.28.3"
 
 profile:

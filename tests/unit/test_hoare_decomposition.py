@@ -1,4 +1,6 @@
-"""D67 Hoare decomposition of the desugared §18.1 effect."""
+# tests/unit/test_hoare_decomposition.py
+#
+# Implementation module for test_hoare_decomposition.
 
 from litespec.derivation.for_c_desugaring import desugar_for_c_in
 from litespec.hoare import derive_hoare_decomposition
@@ -11,14 +13,12 @@ od
 """
 
 
-def test_d67_decomposes_for_c_desugar():
+def test_decomposes_for_c_desugar():
     effect = parse_effect(_EFFECT)
     desugared = desugar_for_c_in(effect)
     result = derive_hoare_decomposition(desugared, "LOS_MemSearchBounded")
-
     by_name = {sp.name: sp for sp in result.sub_parts}
 
-    # §18.1: seven path-qualified sub-parts.
     assert [sp.name for sp in result.sub_parts] == [
         "seq_part_1",
         "seq_part_2",
@@ -38,7 +38,7 @@ def test_d67_decomposes_for_c_desugar():
         "while_exit",
     ]
 
-    # Head-rule discipline (Rule R181).
+    # Head-rule discipline.
     assert str(by_name["seq_part_1"].hoare_triple.rule.rule) == "assign"
     assert str(by_name["seq_part_2"].hoare_triple.rule.rule) == "while"
     assert str(by_name["seq_part_2::while_header"].hoare_triple.rule.rule) == "skip"
@@ -47,14 +47,14 @@ def test_d67_decomposes_for_c_desugar():
     assert str(by_name["seq_part_2::while_body::seq_seg_2"].hoare_triple.rule.rule) == "assign"
     assert str(by_name["seq_part_2::while_exit"].hoare_triple.rule.rule) == "skip"
 
-    # Premise refs (Rule R150 / actual_premises).
+    # Premise refs.
     assert [r.sub_part for r in by_name["seq_part_2"].hoare_triple.rule.premise_refs] == ["seq_part_2::while_body"]
     assert [r.sub_part for r in by_name["seq_part_2::while_body"].hoare_triple.rule.premise_refs] == [
         "seq_part_2::while_body::seq_seg_1",
         "seq_part_2::while_body::seq_seg_2",
     ]
 
-    # Head-role discipline (Rule 0.6x): every conclusion_ref is role "conclusion".
+    # Head-role discipline: every conclusion_ref is role "conclusion".
     for sp in result.sub_parts:
         assert str(sp.hoare_triple.rule.conclusion_ref.role) == "conclusion"
         assert sp.hoare_triple.rule.conclusion_ref.sub_part == sp.name

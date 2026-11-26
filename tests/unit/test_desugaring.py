@@ -1,4 +1,6 @@
-"""D84 ForC desugaring and D77 loop-construct desugaring."""
+# tests/unit/test_desugaring.py
+#
+# ForC desugaring and loop-construct desugaring.
 
 from litespec.derivation.for_c_desugaring import derive_for_c_desugaring
 from litespec.derivation.progressive_lowering import derive_loop_construct_desugaring, progressive_lower
@@ -45,7 +47,7 @@ def test_d84_desugars_for_c_to_sequence_while():
 def test_d77_retains_for_c():
     node = parse_effect(_EFFECT)
     lowered = progressive_lower(node)
-    assert isinstance(lowered, ForC)  # retained as a Stage-2 construct
+    assert isinstance(lowered, ForC)  # retained for the ForC-desugaring stage
 
 
 def test_d77_dowhile():

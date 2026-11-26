@@ -1,4 +1,6 @@
-"""Integration tests for the ported LiteOS-A software timer (los_swtmr.c)."""
+# tests/integration/test_liteos_a_swtmr.py
+#
+# Integration tests for the ported LiteOS-A software timer (los_swtmr.c).
 
 import subprocess
 import tempfile

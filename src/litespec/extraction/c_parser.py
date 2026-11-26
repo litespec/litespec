@@ -1,4 +1,6 @@
-"""C parser integration via tree-sitter-c (Phase 2)."""
+# src/litespec/extraction/c_parser.py
+#
+# C parser integration via tree-sitter-c.
 
 from __future__ import annotations
 

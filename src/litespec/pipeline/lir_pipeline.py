@@ -1,4 +1,6 @@
-"""End-to-end LIR pipeline: Stage 1 → Stage 2 → Stage 5 → ``PathDagOp``."""
+# src/litespec/pipeline/lir_pipeline.py
+#
+# End-to-end LIR pipeline: loop-construct desugaring → ForC desugaring → property decomposition → ``PathDagOp``.
 
 from __future__ import annotations
 
@@ -38,7 +40,7 @@ def run_lir_pipeline(
     *,
     fallthrough: Optional[Callable[[EffectExpr, int], str]] = None,
 ) -> tuple[EffectExpr, PathDagOp]:
-    """Run Stages 1, 2, and 5 on a single LIR effect, returning ``(desugared, op)``."""
+    """Run the lowering pipeline (loop desugaring → ForC desugaring → property decomposition) on a single LIR effect, returning ``(desugared, op)``."""
     lowered = desugar_for_c_in(progressive_lower(effect))
     op = derive_path_dag_op(build_path_dag(lowered, dag_id, fallthrough=fallthrough))
     return lowered, op

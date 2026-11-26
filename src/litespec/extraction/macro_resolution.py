@@ -1,4 +1,6 @@
-"""Macro resolution: expand ``#define`` macros in an extracted LIR effect (Phase 2)."""
+# src/litespec/extraction/macro_resolution.py
+#
+# Macro resolution: expand ``#define`` macros in an extracted LIR effect.
 
 from __future__ import annotations
 

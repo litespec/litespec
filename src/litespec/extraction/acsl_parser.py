@@ -1,8 +1,6 @@
-"""ACSL annotation parser (Phase 2).
-
-Parses a minimal ACSL subset from C comments: ``requires``, ``ensures``,
-``loop invariant``, and ``assigns`` clauses.
-"""
+# src/litespec/extraction/acsl_parser.py
+#
+# ACSL annotation parser. Parses a minimal ACSL subset from C comments: ``requires``, ``ensures``, ``loop invariant``, and ``assigns`` clauses.
 
 from __future__ import annotations
 

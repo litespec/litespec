@@ -1,4 +1,6 @@
-"""Loop analysis layer records (§9.19)."""
+# src/litespec/schema/loop_analysis.py
+#
+# Loop analysis layer records.
 
 from __future__ import annotations
 
@@ -22,8 +24,6 @@ from litespec.schema.primitives import Identifier, LIRNodeRef, WitnessArtifact
 
 
 class LoopInvariantClause(LiteSpecModel):
-    """§9.19 ``LoopInvariantClause``."""
-
     family: InvariantFamily
     expr: str
     scope: InvariantScope
@@ -32,8 +32,6 @@ class LoopInvariantClause(LiteSpecModel):
 
 
 class LoopVariant(LiteSpecModel):
-    """§9.19 ``LoopVariant``."""
-
     expr: str
     domain: str
     decreases_on: DecreaseMode
@@ -42,8 +40,6 @@ class LoopVariant(LiteSpecModel):
 
 
 class BoundedIteration(LiteSpecModel):
-    """§9.19 ``BoundedIteration``."""
-
     target: Identifier
     kind: BoundedIterationKind
     bound: int
@@ -52,8 +48,6 @@ class BoundedIteration(LiteSpecModel):
 
 
 class LoopOptimization(LiteSpecModel):
-    """§9.19 ``LoopOptimization``."""
-
     kind: LoopOptimizationKind
     params: Optional[dict[str, object]] = None
     soundness: str
@@ -61,24 +55,18 @@ class LoopOptimization(LiteSpecModel):
 
 
 class TraceabilityStep(LiteSpecModel):
-    """§9.19 ``TraceabilityStep``."""
-
     source_span: str
     opt_span: str
     kind: TraceStepKind
 
 
 class LoopTraceability(LiteSpecModel):
-    """§9.19 ``LoopTraceability``."""
-
     source_to_optimized: list[TraceabilityStep] = []
     source_hash: str
     optimized_hash: str
 
 
 class LoopAnalysis(LiteSpecModel):
-    """§9.19 ``LoopAnalysis``."""
-
     loop_id: Identifier
     function: Identifier
     lir_fragment: LIRNodeRef

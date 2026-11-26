@@ -1,4 +1,6 @@
-"""Hoare-triple records (§3, §9.16)."""
+# src/litespec/schema/hoare_triple.py
+#
+# Implementation module for hoare_triple.
 
 from __future__ import annotations
 
@@ -10,15 +12,11 @@ from litespec.schema.primitives import ConsequenceStep, Identifier, LIRNodeRef, 
 
 
 class HoareTripleRef(LiteSpecModel):
-    """§9.8 ``HoareTripleRef ::= { sub_part, role }``."""
-
     sub_part: Identifier
     role: TripleRefRole
 
 
 class PredicateRef(LiteSpecModel):
-    """§9.8 ``PredicateRef ::= { owner, owner_ref, kind, ref }``."""
-
     owner: PredicateRefOwner
     owner_ref: Identifier
     kind: PredicateRefKind
@@ -26,8 +24,6 @@ class PredicateRef(LiteSpecModel):
 
 
 class HoareRuleRef(LiteSpecModel):
-    """§9.8 ``HoareRuleRef ::= { rule, premise_refs, intermediate_ref?, conclusion_ref }``."""
-
     rule: HoareRuleKind
     premise_refs: list[HoareTripleRef] = []
     intermediate_ref: Optional[PredicateRef] = None
@@ -35,14 +31,10 @@ class HoareRuleRef(LiteSpecModel):
 
 
 class ControlFlowSet(LiteSpecModel):
-    """§3 ``ControlFlowSet ::= { members }``."""
-
     members: list[ControlFlow] = []
 
 
 class HoareTriple(LiteSpecModel):
-    """§9.16 ``HoareTriple``."""
-
     sub_part_ref: Identifier
     command_ref: LIRNodeRef
     pre: Predicate
@@ -56,8 +48,6 @@ class HoareTriple(LiteSpecModel):
 
 
 class ParentHoareTriple(LiteSpecModel):
-    """§3 ``ParentHoareTriple``."""
-
     command_ref: LIRNodeRef
     pre: Predicate
     post: Predicate

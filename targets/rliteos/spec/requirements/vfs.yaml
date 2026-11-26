@@ -1,0 +1,358 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: vfs
+  display_name: rliteos VFS contract layer
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_vfs_fs_trait_001
+  title: RHFS and every file system implement the same FileSystem trait contract
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'RHFS.md Section 2: RHFS adheres strictly to the rliteos-vfs trait
+      contracts; path resolution, fd management and syscall dispatch remain unchanged.
+      The trait set is: open, read, write, close, seek, mkdir, stat, unlink, mount,
+      unmount; all fallible operations return Result with the errno ABI (REQ_vfs_errno_001).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: vfs_implementation_agnostic = true
+      description: the VFS layer observes no implementation-specific behavior
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'rliteos-vfs-test contract suite: every FileSystem implementation
+        (RHFS first) passes it (RHFS.md Phase R1 gate)'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_vfs_open_001
+  title: open resolves a path and allocates a file descriptor
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Path resolution + fd allocation; the allocated descriptor is added
+      to the fd table (REQ_vfs_fd_001) and returned.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: path not empty
+      description: a non-empty path was given
+    postconditions:
+    - expression: fd in fds
+      description: the returned descriptor is registered in the fd table
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: fds
+      type: Set<Nat>
+      description: open file descriptors
+    - name: fd
+      type: Nat
+      description: the allocated descriptor
+    init:
+      description: Initial state
+      expression: fds = {}
+    actions:
+    - name: REQ_vfs_open_001
+      trigger: call
+      guard: 'true'
+      effect: seq { fd' = allocate_fd(path); fds' = (fds \ {fd}) ∪ {fd} }
+      context: thread
+- id: REQ_vfs_read_001
+  title: read advances the file offset by the bytes returned
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Byte-stream semantics: the returned count never exceeds the requested
+      count and the offset advances by exactly the returned count.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: fd in fds
+      description: the descriptor is open
+    postconditions:
+    - expression: bytes_read <= count
+      description: never more than requested
+    - expression: offset' = offset + bytes_read
+      description: offset advances by the returned count
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: offset
+      type: Nat
+      description: current file offset
+    - name: bytes_read
+      type: Nat
+      description: bytes returned by the read
+    init:
+      description: Initial state
+      expression: offset = 0
+    actions:
+    - name: REQ_vfs_read_001
+      trigger: call
+      guard: 'true'
+      effect: seq { bytes_read' = read_bytes(fd, count); offset' = offset + bytes_read
+        }
+      context: thread
+- id: REQ_vfs_close_001
+  title: close frees the file descriptor
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Closing removes the descriptor from the fd table; the descriptor
+      may be reallocated by a later open.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: fd in fds
+      description: the descriptor is open
+    postconditions:
+    - expression: fd not in fds
+      description: the descriptor is freed
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: fds
+      type: Set<Nat>
+      description: open file descriptors
+    init:
+      description: Initial state
+      expression: fds = {}
+    actions:
+    - name: REQ_vfs_close_001
+      trigger: call
+      guard: 'true'
+      effect: seq { fds' = (fds \ {fd}) ∪ {0} }
+      context: thread
+- id: REQ_vfs_fd_001
+  title: The fd table never double-allocates a descriptor
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Descriptor allocation is unique: an fd in use is never returned
+      by open; the table is bounded (LiteOS-A: FD_SETSIZE).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: fd_count <= max_fds
+      description: the fd table stays within its bound
+    - expression: no_double_allocation
+      description: a descriptor is allocated to at most one open at a time
+    performance: []
+- id: REQ_vfs_mount_001
+  title: mount binds a FileSystem implementation to a mount point
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The mount table maps paths to implementations; RHFS registers as
+      a standard FileSystem (REQ_rhfs_vfs_001) and its internal tiering/replication
+      is invisible above this seam.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: mount_point not in mounts
+      description: the mount point is unoccupied
+    postconditions:
+    - expression: mounted_at = mount_point
+      description: the implementation is bound at the mount point
+    invariants: []
+    performance: []
+- id: REQ_vfs_path_001
+  title: Path resolution is normalized and cached
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'LiteOS-A vfs path_cache semantics: resolved paths are cached and
+      consistent with the vnode tree; ''..''/''.'' are normalized before lookup.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: resolved_path_cache_consistent = true
+      description: the path cache never diverges from the vnode tree
+    performance: []
+- id: REQ_vfs_errno_001
+  title: VFS errors use the errno ABI
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Fallible VFS operations return errno codes (ENOENT, EBADF, EINVAL,
+      ENOSPC, ...) — the ABI boundary RHFS must satisfy; ABIEntry records carry the
+      per-operation error mapping when implementations land. Designated the first
+      user/kernel boundary artifact by requirements/kernel_user_boundary.yaml (REQ_boundary_syscall_001).
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: errno_mapping_complete = true
+      description: every fallible VFS operation maps its failures to errno
+    performance: []
+- id: REQ_vfs_source_001
+  title: The VFS requirement corpus is traceable to the LiteOS-A VFS source
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Extraction provenance (Path A of the driver-utilization design):
+      third_party/liteos/fs/vfs/ provides the reference implementation — operation/vfs_read.c,
+      vfs_write.c, vfs_open.c, vfs_close.c, mount.c; include/vnode.h declares file_operations_vfs
+      and the vnode model. Function-linked extraction of these into this document
+      happens when the VFS port starts.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: extraction_source_pinned = true
+      description: third_party/liteos @ 1b5d3de is the pinned reference
+    performance: []
+- id: REQ_vfs_test_001
+  title: rliteos-vfs-test is the contract gate for every file system
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The host-side contract suite all implementations must pass before
+      integration; RHFS's REQ_rhfs_vfs_001 and the rhfs_convention tests/vfs_contract.rs
+      both reference this suite.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: vfs_test_suite_present = true
+      description: rliteos-vfs-test exists and runs on the host
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: rliteos-vfs-test host suite
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_vfs_seek_001
+  title: seek sets the file offset
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation extension: the trait contract lists seek but no
+      behavioral record existed; seek is a VFS-level service setting the per-descriptor
+      offset (lseek semantics).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: fd in fds
+      description: the descriptor is open
+    postconditions:
+    - expression: offset' = pos
+      description: the offset is set
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: offset
+      type: Nat
+      description: current file offset
+    init:
+      description: Initial state
+      expression: offset = 0
+    actions:
+    - name: REQ_vfs_seek_001
+      trigger: call
+      guard: 'true'
+      effect: seq { offset' = pos }
+      context: thread
+- id: REQ_vfs_impl_001
+  title: vfs-core implements the VFS contract layer
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/vfs-core (no_std + alloc)
+      — FileSystem trait (open/read/write/close/mkdir/stat/unlink), FdTable (bounded,
+      unique allocation), Vfs orchestration (mount table, path normalization, per-descriptor
+      offset), errno ABI (VfsError::errno), and the host-side MockFs powering the
+      rliteos-vfs-test contract suite (7 tests: open/read/close/errno/mount/path/contract-gate).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: vfs_layer_implementation_agnostic = true
+      description: vfs_layer_implementation_agnostic = true
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'rliteos-vfs-test host contract suite: 7 tests discharge the open/read/close/fd/errno/mount/path
+        requirements'
+      verification_status: approximate
+    properties: []
+    refinement: []

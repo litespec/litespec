@@ -1,11 +1,6 @@
-"""§14.1 ``ConcAbsDialect`` — the rely-guarantee concurrency abstraction.
-
-The ISIR dialect stack is ``LIRDialect | MemAbsDialect | ConcAbsDialect | ISIRDialect``.
-``ConcAbsDialect`` models the *concurrent* fragment (``Atomic`` / ``Concurrent`` /
-``ISR``) as a rely-guarantee contract: ``rely`` is the environment's allowed
-interference, ``guarantee`` is the component's own interference obligation, and
-``atomic_actions`` are the indivisible transitions exempt from interference.
-"""
+# src/litespec/schema/conc_abs_dialect.py
+#
+# `ConcAbsDialect`` — the rely-guarantee concurrency abstraction. The ISIR dialect stack is ``LIRDialect | MemAbsDialect | ConcAbsDialect | ISIRDialect``. ``ConcAbsDialect`` models the *concurrent* fragment (``Atomic`` / ``Concurrent`` / ``ISR``) as a rely-guarantee contract: ``rely`` is the environment's allowed interference, ``guarantee`` is the component's own interference obligation, and ``atomic_actions`` are the indivisible transitions exempt from interference.
 
 from __future__ import annotations
 

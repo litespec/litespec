@@ -1,4 +1,6 @@
-"""LOS_MemAlloc LIR state maps to a valid ISIR transition system."""
+# tests/integration/test_isir_abstraction.py
+#
+# LOS_MemAlloc LIR state maps to a valid ISIR transition system.
 
 from litespec.abstraction import (
     derive_abstraction_block,

@@ -1,8 +1,6 @@
-"""Integration tests for the ported LiteOS-A mutex (los_mux.c).
-
-Verifies the features the mutex exercises: Rust-keyword identifiers, forward
-struct references (fixpoint sizes), and the switch statement.
-"""
+# tests/integration/test_liteos_a_mux.py
+#
+# Integration tests for the ported LiteOS-A mutex (los_mux.c). Verifies the features the mutex exercises: Rust-keyword identifiers, forward struct references (fixpoint sizes), and the switch statement.
 
 import subprocess
 import tempfile

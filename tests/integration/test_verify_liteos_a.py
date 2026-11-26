@@ -1,8 +1,6 @@
-"""Formal verification of the ported LiteOS-A functions.
-
-Runs the full layered equivalence chain (T_C ⊑ T_LIR ⊑ T_Unsafe ⊑ T_Safe ⊑_α T_ISIR)
-with real artifacts per seam: LIR is non-trivial, Rust compiles, ISIR validates.
-"""
+# tests/integration/test_verify_liteos_a.py
+#
+# Formal verification of the ported LiteOS-A functions. Runs the full layered equivalence chain (T_C ⊑ T_LIR ⊑ T_Unsafe ⊑ T_Safe ⊑_α T_ISIR) with real artifacts per seam: LIR is non-trivial, Rust compiles, ISIR validates.
 
 from __future__ import annotations
 

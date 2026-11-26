@@ -1,4 +1,6 @@
-"""InterScope client base wrapper (interscope.md §6.1)."""
+# src/litespec/interscope/client/base.py
+#
+# InterScope client base wrapper.
 
 from __future__ import annotations
 
@@ -9,7 +11,7 @@ from pathlib import Path
 
 from litespec.interscope.config import interscope_entry_point, interscope_root
 
-#: ``run.sh --<sub>`` → Python module/script invoked under ``PYTHONPATH=src``.
+# ``run.sh --<sub>`` → Python module/script invoked under ``PYTHONPATH=src``.
 _SUBCOMMANDS = {
     "verify": "isir.cli.verify",
     "compile": "isir.cli.compile",

@@ -1,4 +1,6 @@
-"""Seam C↔LIR equivalence (Track 1)."""
+# src/litespec/equivalence/seam_c_to_lir_equivalence.py
+#
+# Seam C↔LIR equivalence.
 
 from __future__ import annotations
 

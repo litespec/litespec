@@ -1,10 +1,6 @@
-"""Integration tests for the rliteos target (config → files → emit → compile → link → boot).
-
-Validates the full integration layer end-to-end: the config resolves board files,
-the bare-metal emitter produces a crate that compiles for ``armv7a-none-eabi``,
-links with the arch ``.S`` files into an ELF image, and (when QEMU is present)
-boots and prints ``hello from rliteos``.
-"""
+# tests/integration/test_rliteos_integration.py
+#
+# Integration tests for the rliteos target (config → files → emit → compile → link → boot). Validates the full integration layer end-to-end: the config resolves board files, the bare-metal emitter produces a crate that compiles for ``armv7a-none-eabi``, links with the arch ``.S`` files into an ELF image, and (when QEMU is present) boots and prints ``hello from rliteos``.
 
 import os
 import shutil
@@ -23,7 +19,7 @@ from litespec.type_mapping import load_type_model
 TARGET = load_target("liteos")
 REPO = Path(__file__).resolve().parents[2]
 
-#: bare-metal flags: abort on panic (no unwind) and drop volatile precondition checks.
+# bare-metal flags: abort on panic (no unwind) and drop volatile precondition checks.
 RUSTC_FLAGS = ["-C", "panic=abort", "-C", "debug-assertions=off"]
 
 
@@ -121,9 +117,6 @@ def _boot(elf: Path, timeout_s: int = 8) -> str:
     return out
 
 
-# ---- always-run (no toolchain) -------------------------------------------------
-
-
 def test_config_to_files_to_emit():
     files = resolved_integration_files(TARGET)
     assert files
@@ -162,9 +155,6 @@ def test_asm_files_assemble_with_clang():
             text=True,
         )
         assert proc.returncode == 0, proc.stderr
-
-
-# ---- toolchain-gated -----------------------------------------------------------
 
 
 @pytest.mark.skipif(not _have_arm_target(), reason="armv7a-none-eabi target not installed")

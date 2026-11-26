@@ -1,0 +1,45 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_intc_enable_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "irq",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "irq",
+          "node": "Var"
+        },
+        "source": "enabled",
+        "target": "enabled"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_intc",
+  "requirement": "REQ_intc_enable_001",
+  "source": {
+    "file": "requirements/drivers_intc.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "enabled interrupt sources",
+      "name": "enabled",
+      "type": "Set<Nat>"
+    },
+    {
+      "description": "pending interrupt sources",
+      "name": "pending",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "enable an interrupt source"
+}

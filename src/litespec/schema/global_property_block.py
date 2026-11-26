@@ -1,4 +1,6 @@
-"""Global property layer records (§9.17, Phase 2+)."""
+# src/litespec/schema/global_property_block.py
+#
+# Implementation module for global_property_block.
 
 from __future__ import annotations
 
@@ -77,8 +79,6 @@ class EmergentDetection(LiteSpecModel):
 
 
 class GlobalPropertyBlock(LiteSpecModel):
-    """§9.17 ``GlobalPropertyBlock``."""
-
     properties: list[GlobalProperty] = []
     gluing_invariants: list[GluingInvariant] = []
     composition: CompositionSpec

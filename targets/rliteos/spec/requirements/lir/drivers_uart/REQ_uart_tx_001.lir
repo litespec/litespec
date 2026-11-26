@@ -1,0 +1,117 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_uart_tx_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "UART_FR",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_read",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "fr",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "expr": {
+            "args": [
+              {
+                "name": "UART_FR",
+                "node": "Var"
+              }
+            ],
+            "name": "mmio_read",
+            "node": "Call"
+          },
+          "node": "Assign",
+          "target": {
+            "name": "fr",
+            "node": "Var"
+          }
+        },
+        "cond": {
+          "left": {
+            "name": "fr",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "node": "IntLit",
+            "value": 128
+          }
+        },
+        "node": "While"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "UART_DR",
+              "node": "Var"
+            },
+            {
+              "name": "byte",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_write",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "tx_count",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tx_count",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_uart",
+  "requirement": "REQ_uart_tx_001",
+  "source": {
+    "file": "requirements/drivers_uart.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "occupied TX FIFO slots",
+      "name": "fifo_used",
+      "type": "Nat"
+    },
+    {
+      "description": "transmitted octet count",
+      "name": "tx_count",
+      "type": "Nat"
+    }
+  ],
+  "title": "transmit one octet, blocking until the TX FIFO accepts it"
+}

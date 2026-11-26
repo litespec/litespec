@@ -1,4 +1,6 @@
-"""Kani harness synthesis (Phase 5)."""
+# src/litespec/annotation/kani_harness_generation.py
+#
+# Kani harness synthesis.
 
 from __future__ import annotations
 

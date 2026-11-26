@@ -1,0 +1,110 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: driver_convention
+  display_name: per-driver folder convention
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_conv_layout_001
+  title: Every driver follows the core/bindings/BUILD.gn layout
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_convention.yaml
+    context_note: "HAL.md Phase 2 Driver Folder Layout: each driver lives in drivers/<name>/ with core/ (ISA-agnostic logic), bindings/ (per-ISA glue), and a local BUILD.gn."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: layout_has_core_and_bindings
+      description: "drivers/<name>/ contains core/, bindings/, BUILD.gn"
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: "static directory-structure check over drivers/*"
+      verification_status: approximate
+    properties: []
+- id: REQ_conv_isa_free_001
+  title: The driver core is ISA-agnostic by construction
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_convention.yaml
+    context_note: "HAL.md Phase 2 rules: core/ contains no #[cfg(target_arch)] and no raw pointer arithmetic; it depends only on hal-core. ISA-specific branches belong in bindings/."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: cfg_target_arch_absent
+      description: "no #[cfg(target_arch)] in any core/ file"
+    - expression: raw_pointer_arithmetic_absent
+      description: "no raw pointer arithmetic in any core/ file"
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: "architecture-compliance check fails the build on any violation (HAL.md Phase 4 Verification Infrastructure)"
+      verification_status: approximate
+    properties: []
+- id: REQ_conv_wrapper_001
+  title: Driver core types are non-Copy wrappers with free
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_convention.yaml
+    context_note: "HAL.md Phase 2 rules: core types are non-Copy wrappers providing a free method so the driver domain can reclaim resources on teardown."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: handles_returned = true
+      description: "free returns the resource handles the wrapper was constructed from"
+    invariants: []
+    performance: []
+- id: REQ_conv_build_001
+  title: ISA selection stays inside the driver folder
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_convention.yaml
+    context_note: "HAL.md Phase 2 rules: each driver's BUILD.gn declares ISA-conditional targets locally; the top-level build includes the driver folder."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: isa_conditionals_local
+      description: "no ISA conditional outside drivers/*/BUILD.gn"
+    performance: []
+- id: REQ_conv_single_isa_001
+  title: A single-ISA driver keeps the full layout for future bindings
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_convention.yaml
+    context_note: "HAL.md Phase 2 rules: a driver with only one supported ISA today still keeps the same structure, so a second binding can be added without restructuring."
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: layout_complete
+      description: "core/ + bindings/ + BUILD.gn present even with a single binding"
+    performance: []

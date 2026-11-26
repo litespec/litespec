@@ -1,4 +1,6 @@
-"""Macro extraction + resolution."""
+# tests/unit/test_macro_resolution.py
+#
+# Macro extraction + resolution.
 
 from litespec.extraction import extract_function, parse_c
 from litespec.extraction.macro_table import MacroTable

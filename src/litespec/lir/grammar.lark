@@ -1,4 +1,4 @@
-// LiteSpec EffectExpr grammar (§7.5). Reference grammar.
+// LiteSpec EffectExpr grammar. Reference grammar.
 //
 // The runtime parser in `parser.py` is a hand-written recursive-descent parser;
 // this file documents the normative grammar in Lark syntax for tooling that
@@ -9,6 +9,7 @@ start: effect
 effect: conditional
       | let_expr
       | quantified
+      | choice
       | sequence
       | while_expr
       | for_expr
@@ -22,6 +23,7 @@ effect: conditional
 conditional: "if" expr "then" effect "else" effect
 let_expr: "let" IDENT ":" type "=" effect "in" effect
 quantified: ("exists" | "forall") IDENT ":" type "in" domain "," effect
+choice: "choose" IDENT ":" type "in" domain "," effect
 sequence: "seq" "{" (effect (";" effect)*)? "}"
 while_expr: "while" expr "do" effect "od"
 for_expr: for_range | for_c

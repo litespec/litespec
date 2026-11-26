@@ -1,4 +1,6 @@
-"""``build-gn`` command: generate the target's OpenHarmony ``BUILD.gn``."""
+# src/litespec/cli/build_gn_command.py
+#
+# ``build-gn`` command: generate the target's OpenHarmony ``BUILD.gn``.
 
 from __future__ import annotations
 

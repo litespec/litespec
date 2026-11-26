@@ -22,20 +22,43 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_ArchMmuQuery
     action:
-    - (write l1Entry (OsGetPte1 (field (read archMmu) virtTtb) (read vaddr)))
+    - (write l1Entry (OsGetPte1 (field archMmu virtTtb) vaddr))
     - (write l2Base 0)
-    - (write (select (read paddr) 0) (add (MMU_DESCRIPTOR_L1_SECTION_ADDR (read l1Entry))
-      (& (read vaddr) (sub (read MMU_DESCRIPTOR_L1_SMALL_SIZE) 1))))
-    - (OsCvtSecAttsToFlags (read l1Entry) (read flags))
+    - (mem_write mem (add paddr 0) (add (MMU_DESCRIPTOR_L1_SECTION_ADDR (read l1Entry))
+      (& vaddr (sub (read MMU_DESCRIPTOR_L1_SMALL_SIZE) 1))))
+    - (OsCvtSecAttsToFlags (read l1Entry) flags)
     - (write l2Base (OsGetPte2BasePtr (read l1Entry)))
-    - (write l2Entry (OsGetPte2 (read l2Base) (read vaddr)))
-    - (write (select (read paddr) 0) (add (MMU_DESCRIPTOR_L2_SMALL_PAGE_ADDR (read
-      l2Entry)) (& (read vaddr) (sub (read MMU_DESCRIPTOR_L2_SMALL_SIZE) 1))))
-    - (OsCvtPte2AttsToFlags (read l1Entry) (read l2Entry) (read flags))
+    - (write l2Entry (OsGetPte2 (read l2Base) vaddr))
+    - (mem_write mem (add paddr 0) (add (MMU_DESCRIPTOR_L2_SMALL_PAGE_ADDR (read l2Entry))
+      (& vaddr (sub (read MMU_DESCRIPTOR_L2_SMALL_SIZE) 1))))
+    - (OsCvtPte2AttsToFlags (read l1Entry) (read l2Entry) flags)
     - (LOS_Panic 0 (read __FUNCTION__) (read __LINE__))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsGetPte1'' (no uninterpreted functions
+      in the InterScope DSL); unknown-register: read of ''LOS_ERRNO_VM_NOT_FOUND''
+      (not a module register/input); unknown-operator: call ''MMU_DESCRIPTOR_L1_SECTION_ADDR''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''MMU_DESCRIPTOR_L1_SMALL_SIZE'' (not a module register/input); unknown-operator:
+      call ''OsCvtSecAttsToFlags'' (no uninterpreted functions in the InterScope DSL);
+      unknown-operator: call ''OsGetPte2BasePtr'' (no uninterpreted functions in the
+      InterScope DSL); unknown-operator: call ''OsGetPte2'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''MMU_DESCRIPTOR_L2_SMALL_PAGE_ADDR''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''MMU_DESCRIPTOR_L2_SMALL_SIZE'' (not a module register/input); unknown-operator:
+      call ''OsCvtPte2AttsToFlags'' (no uninterpreted functions in the InterScope
+      DSL); unknown-operator: call ''LOS_Panic'' (no uninterpreted functions in the
+      InterScope DSL); unknown-register: read of ''__FUNCTION__'' (not a module register/input);
+      unknown-register: read of ''__LINE__'' (not a module register/input); unknown-register:
+      read of ''LOS_OK'' (not a module register/input)'
   inputs:
   - name: archMmu
     direction: input

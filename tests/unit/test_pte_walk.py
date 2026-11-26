@@ -1,11 +1,6 @@
-"""Page-table descriptor walk (32-bit ARMv6/v7): the extractor resolves the bit-field math.
-
-Verifies the *core* of ``LOS_ArchMmuQuery`` — the L1/L2 descriptor field extraction
-(``MMU_DESCRIPTOR_L1_SECTION_ADDR``, ``…_PAGE_TABLE_ADDR``, ``…_L2_SMALL_PAGE_ADDR``,
-type discriminators) and the L1/L2 index computation — folds to the correct 32-bit
-values under the word model. These are plain u32 shift/mask operations, so this is the
-part of the page-table walk that must be target-width-correct.
-"""
+# tests/unit/test_pte_walk.py
+#
+# Page-table descriptor walk (32-bit ARMv6/v7): the extractor resolves the bit-field math. Verifies the *core* of ``LOS_ArchMmuQuery`` — the L1/L2 descriptor field extraction (``MMU_DESCRIPTOR_L1_SECTION_ADDR``, ``…_PAGE_TABLE_ADDR``, ``…_L2_SMALL_PAGE_ADDR``, type discriminators) and the L1/L2 index computation — folds to the correct 32-bit values under the word model. These are plain u32 shift/mask operations, so this is the part of the page-table walk that must be target-width-correct.
 
 from __future__ import annotations
 

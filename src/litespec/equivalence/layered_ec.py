@@ -1,4 +1,6 @@
-"""Layered EC verification — top-level (Phase 8)."""
+# src/litespec/equivalence/layered_ec.py
+#
+# Layered EC verification — top-level.
 
 from __future__ import annotations
 
@@ -24,6 +26,10 @@ def run_layered_ec(**artifacts) -> tuple[CheckResult, RefinementChain]:
         if seam == "lir_to_unsafe":
             # The Rust-space differential needs the C source (to lower + extract).
             kwargs["c_source"] = artifacts.get("c_source")
+        if seam in ("unsafe_to_safe", "safe_to_isir"):
+            # The behavioral checks need the LIR + function name.
+            kwargs["lir"] = artifacts.get("lir")
+            kwargs["name"] = getattr(artifacts.get("lir"), "name", None)
         results.append(dispatch(seam, **kwargs))
     chain = record_chain([SEAM_LINKS[seam] for seam in seams])
     return compose(results), chain

@@ -1,0 +1,108 @@
+{
+  "action": {
+    "context": "isr",
+    "name": "REQ_timer_tick_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "ticks",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": ">",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "ticks",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "name": "ticks",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ticks",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "IRQ_ACK",
+                    "node": "Var"
+                  },
+                  {
+                    "node": "IntLit",
+                    "value": 1
+                  }
+                ],
+                "name": "mmio_write",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "period",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ticks",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_timer",
+  "requirement": "REQ_timer_tick_001",
+  "source": {
+    "file": "requirements/drivers_timer.yaml"
+  },
+  "state_variables": [],
+  "title": "ISR tick handler decrements and acknowledges"
+}

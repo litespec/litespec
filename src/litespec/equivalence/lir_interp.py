@@ -1,10 +1,6 @@
-"""Concrete LIR interpretation for differential checking (Phase 8).
-
-Provides a small interpreter for the *pure* fragment of the LIR (arithmetic,
-comparison, ternary, conditionals, sequences, assignment, return) plus purity
-classification and concrete input generation. Used to add a semantic (concrete
-evaluation) check on top of the structural seam checks.
-"""
+# src/litespec/equivalence/lir_interp.py
+#
+# Concrete LIR interpretation for differential checking. Provides a small interpreter for the *pure* fragment of the LIR (arithmetic, comparison, ternary, conditionals, sequences, assignment, return) plus purity classification and concrete input generation. Used to add a semantic (concrete evaluation) check on top of the structural seam checks.
 
 from __future__ import annotations
 
@@ -33,40 +29,40 @@ from litespec.lir.effect_expr_ast import (
 
 MAX_INPUTS = 64
 
-#: Interpretable builtins (compiler intrinsics), name → implementation.
+# Interpretable builtins (compiler intrinsics), name → implementation.
 _BUILTINS: dict[str, callable] = {}
 
-#: Ported-function table (name → (param names, effect, return-width)), for inter-function interpretation.
+# Ported-function table (name → (param names, effect, return-width)), for inter-function interpretation.
 _FN_TABLE: dict[str, tuple[tuple[str, ...], object, int | None]] = {}
 
-#: Struct-field word offsets (name → offset), for the flat memory model.
+# Struct-field word offsets (name → offset), for the flat memory model.
 _FIELD_OFFSETS: dict[str, int] = {}
 
-#: Struct-scoped field offsets (``struct.field`` → offset), preferring no collisions.
+# Struct-scoped field offsets (``struct.field`` → offset), preferring no collisions.
 _SCOPED_OFFSETS: dict[str, int] = {}
 
-#: variable name → struct type name (from params/locals), for struct-scoped field offsets.
+# variable name → struct type name (from params/locals), for struct-scoped field offsets.
 _VAR_STRUCT_TYPES: dict[str, str] = {}
 
-#: ``struct.field`` → field base type name (for resolving nested ``a->b->c``).
+# ``struct.field`` → field base type name (for resolving nested ``a->b->c``).
 _FIELD_TYPES: dict[str, str] = {}
 
-#: Embedded sub-struct field names (Field access yields the sub-struct address).
+# Embedded sub-struct field names (Field access yields the sub-struct address).
 _EMBEDDED: frozenset[str] = frozenset()
 
-#: Separate MMIO device memory (address → word), so device access does not alias RAM.
+# Separate MMIO device memory (address → word), so device access does not alias RAM.
 _MMIO_MEM: dict[int, int] = {}
 
-#: current-task cell (abstraction of the CPU's TPIDRPRW register).
+# current-task cell (abstraction of the CPU's TPIDRPRW register).
 _CURR_TASK: int = 0
 
-#: current-CPU-id cell (abstraction of the MPIDR register).
+# current-CPU-id cell (abstraction of the MPIDR register).
 _CURR_CPUID: int = 0
 
-#: bump-allocator cursor (abstraction of the flat word model's memory pool).
+# bump-allocator cursor (abstraction of the flat word model's memory pool).
 _POOL_PTR: int = 0x3000
 
-#: word-width mask (from the target's ``word_bits``; default 32-bit).
+# word-width mask (from the target's ``word_bits``; default 32-bit).
 _MASK: int = 0xFFFFFFFF
 
 

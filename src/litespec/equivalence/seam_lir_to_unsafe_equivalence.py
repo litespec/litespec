@@ -1,4 +1,6 @@
-"""Seam LIR↔Unsafe equivalence (Track 1)."""
+# src/litespec/equivalence/seam_lir_to_unsafe_equivalence.py
+#
+# Seam LIR↔Unsafe equivalence.
 
 from __future__ import annotations
 

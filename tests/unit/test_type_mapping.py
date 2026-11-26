@@ -1,4 +1,6 @@
-"""Type-model configuration: C ↔ LIR ↔ ISIR ↔ Rust mappings."""
+# tests/unit/test_type_mapping.py
+#
+# Type-model configuration: C ↔ LIR ↔ ISIR ↔ Rust mappings.
 
 from litespec.extraction.type_modeling import c_param_to_type_expr, c_return_to_type_expr
 from litespec.type_mapping import default_type_model, load_type_model

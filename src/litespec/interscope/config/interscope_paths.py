@@ -1,4 +1,6 @@
-"""InterScope path configuration (interscope.md §2.3)."""
+# src/litespec/interscope/config/interscope_paths.py
+#
+# Implementation module for interscope_paths.
 
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ from typing import Any
 import yaml
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[4]
-_PIN_CONFIG = _PROJECT_ROOT / "config" / "interscope" / "interscope_pin.yaml"
+_CONFIG = _PROJECT_ROOT / "config" / "interscope" / "interscope.yaml"
 _THIRD_PARTY = _PROJECT_ROOT / "third_party" / "interscope"
 
 _DEFAULT: dict[str, Any] = {
@@ -17,15 +19,14 @@ _DEFAULT: dict[str, Any] = {
     "schema": str(_THIRD_PARTY / "conf" / "schemas" / "isir_schema.yaml"),
     "trace_schema": str(_THIRD_PARTY / "conf" / "schemas" / "trace_schema.yaml"),
     "config": str(_THIRD_PARTY / "conf" / "config.yaml"),
-    "commit": "unknown",
     "isir_schema_version": "0.1",
 }
 
 
 def _config() -> dict[str, Any]:
-    if not _PIN_CONFIG.exists():
+    if not _CONFIG.exists():
         return dict(_DEFAULT)
-    data = yaml.safe_load(_PIN_CONFIG.read_text(encoding="utf-8")) or {}
+    data = yaml.safe_load(_CONFIG.read_text(encoding="utf-8")) or {}
     merged = dict(_DEFAULT)
     merged.update(data.get("interscope", {}))
     return merged
@@ -41,10 +42,6 @@ def interscope_entry_point() -> str:
 
 def interscope_schema() -> str:
     return str(_config()["schema"])
-
-
-def interscope_commit() -> str:
-    return str(_config()["commit"])
 
 
 def project_root() -> Path:

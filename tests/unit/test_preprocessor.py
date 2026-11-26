@@ -1,4 +1,6 @@
-"""Preprocessor + recursive function discovery tests."""
+# tests/unit/test_preprocessor.py
+#
+# Preprocessor + recursive function discovery tests.
 
 from litespec.extraction import parse_c
 from litespec.extraction.c_translation_unit import functions

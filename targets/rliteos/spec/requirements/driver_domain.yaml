@@ -1,0 +1,174 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: driver_domain
+  display_name: driver domain (registry / probe / dependency / lifecycle)
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_dd_probe_001
+  title: Probe binds the highest-scoring unattempted driver per device
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 3 Model — Probe: batch selection of the highest-scoring
+      unattempted driver per device.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: device in discovered
+      description: device was discovered by the platform glue
+    postconditions:
+    - expression: bound_driver = argmax(score)
+      description: the selected driver is the highest-scoring unattempted one
+    invariants:
+    - expression: bound implies attempted
+      description: a bound driver is marked attempted
+    performance: []
+- id: REQ_dd_probe_002
+  title: Probe runs outside the domain lock and stale results are discarded
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 3 Model — Probe: driver execution outside the domain
+      lock; generation-guarded commits so stale probe results are discarded.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: stale_result_discarded = true
+      description: a probe result committed against an older generation has no effect
+    invariants:
+    - expression: lock_not_held_during_probe
+      description: the domain lock is not held while a driver probe executes
+    performance: []
+- id: REQ_dd_depend_001
+  title: Deferred probes wake when their provider becomes available
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 3 Model — Dependency: deferred-probe parking and wake-on-provider-available,
+      with lost-wakeup protection.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: parked_probe_retried
+      description: a parked probe is retried after its provider registers
+    invariants:
+    - expression: no_lost_wakeup
+      description: a wakeup is never lost between park and wait
+    performance: []
+- id: REQ_dd_lifecycle_001
+  title: Teardown is exclusive, children-first, and reclaims handles
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 3 Model — Lifecycle: exclusive removal claims, children-first
+      cascade teardown, observer dispatch; teardown invokes each driver core''s free
+      to reclaim MMIO/IRQ/port handles.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: removal_claim_exclusive = true
+      description: the removal claim is held exclusively
+    postconditions:
+    - expression: children_removed_before_parent
+      description: dependent children are torn down before the parent
+    - expression: handles_reclaimed = true
+      description: free was invoked on every removed driver core
+    invariants: []
+    performance: []
+- id: REQ_dd_dispatch_001
+  title: Dynamic dispatch at the boundary, generics in the hot path
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 3 Interface to HAL and Driver Cores: registry/probe
+      uses dyn trait objects; driver core hot path remains generic (impl MmioOp /
+      impl PortIoOp) to avoid per-byte indirect calls.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: dyn_at_registry_only
+      description: dynamic dispatch is confined to the registry/probe layer
+    performance: []
+- id: REQ_dd_boundary_001
+  title: MMIO, DMA, IRQ and firmware metadata stay at the boundary
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 3: the platform glue translating discovery results
+      into resource handles must keep MMIO, DMA, IRQ, and firmware metadata at the
+      boundary; no OS-runtime detail leaks into the portable driver core.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: os_metadata_not_in_core
+      description: no MMIO/DMA/IRQ/firmware metadata in driver core
+    performance: []
+- id: REQ_dd_impl_001
+  title: The driver domain is implemented as a registry crate
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/driver_domain — a no_std
+      registry crate with generation-guarded lock-free probe plans (start_probe/commit),
+      state-driven dependency wakeups (park/notify_provider_available — no lost wakeup
+      by construction), children-first exclusive teardown, dyn DriverOps at the boundary
+      only, and opaque DeviceId/DriverId handles (no MMIO/DMA/IRQ/firmware metadata).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: registry_holds_opaque_handles_only
+      description: registry_holds_opaque_handles_only
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'driver_domain/domain_test.rs: 4 tests discharge probe-argmax,
+        stale-generation, dependency-wakeup, and children-first teardown requirements'
+      verification_status: approximate
+    properties: []
+    refinement: []

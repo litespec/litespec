@@ -1,4 +1,6 @@
-"""ISIR completeness check (Phase 9)."""
+# src/litespec/validation/isir_completeness_check.py
+#
+# ISIR completeness check.
 
 from __future__ import annotations
 

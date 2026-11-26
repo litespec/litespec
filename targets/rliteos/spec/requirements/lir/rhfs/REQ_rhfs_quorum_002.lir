@@ -1,0 +1,75 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_rhfs_quorum_002",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "r_acks",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": ">=",
+          "right": {
+            "name": "R",
+            "node": "Var"
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "replicas",
+              "node": "Var"
+            }
+          ],
+          "name": "max_version",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "returned",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "BoolLit",
+          "value": true
+        },
+        "node": "Assign",
+        "target": {
+          "name": "repair_pending",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "rhfs",
+  "requirement": "REQ_rhfs_quorum_002",
+  "source": {
+    "file": "requirements/rhfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "replica responses received",
+      "name": "r_acks",
+      "type": "Nat"
+    },
+    {
+      "description": "background read-repair in flight",
+      "name": "repair_pending",
+      "type": "Bool"
+    }
+  ],
+  "title": "Reads wait for R responses and resolve conflicts by highest version"
+}

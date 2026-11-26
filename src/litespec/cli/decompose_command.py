@@ -1,4 +1,6 @@
-"""``decompose`` command: emit the D67 Hoare decomposition for a record's action."""
+# src/litespec/cli/decompose_command.py
+#
+# ``decompose`` command: emit the Hoare decomposition for a record's action.
 
 from __future__ import annotations
 
@@ -6,13 +8,14 @@ import argparse
 import sys
 
 from litespec.derivation.for_c_desugaring import desugar_for_c_in
+from litespec.derivation.progressive_lowering import progressive_lower
 from litespec.hoare import derive_hoare_decomposition
 from litespec.lir.parser import parse_effect
 from litespec.serialization import load_litespec
 
 
 def decompose_command(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="litespec decompose", description="Emit the D67 Hoare decomposition")
+    parser = argparse.ArgumentParser(prog="litespec decompose", description="Emit the Hoare decomposition")
     parser.add_argument("file", help="path to a .litespec.yaml file")
     args = parser.parse_args(argv)
 
@@ -28,10 +31,12 @@ def decompose_command(argv: list[str]) -> int:
 
     action = spec.state_machine.actions[0]
     effect = parse_effect(action.effect)
-    desugared = desugar_for_c_in(effect)
+    # Normative order: progressive lowering (do/for/iterator
+    # desugaring) precedes ForC desugaring and Hoare decomposition.
+    desugared = desugar_for_c_in(progressive_lower(effect))
     result = derive_hoare_decomposition(desugared, action.name)
 
-    print(f"# D67 Hoare decomposition for {spec.id} (action: {action.name})")
+    print(f"# Hoare decomposition for {spec.id} (action: {action.name})")
     print(f"parent rule: {result.parent_triple.rule.rule}")
     print(f"correctness: {result.correctness}")
     print(f"sub_parts: {len(result.sub_parts)}  interface_checks: {len(result.interface_checks)}")

@@ -1,4 +1,6 @@
-"""``fetch-source`` command: retrieve the target source from its config."""
+# src/litespec/cli/fetch_source_command.py
+#
+# ``fetch-source`` command: retrieve the target source from its config.
 
 from __future__ import annotations
 

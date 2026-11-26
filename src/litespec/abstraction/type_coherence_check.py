@@ -1,4 +1,6 @@
-"""Abstraction type-coherence check (Rule R91)."""
+# src/litespec/abstraction/type_coherence_check.py
+#
+# Abstraction type-coherence check.
 
 from __future__ import annotations
 

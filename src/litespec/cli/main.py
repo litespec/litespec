@@ -1,7 +1,6 @@
-"""LiteSpec command-line entry point.
-
-``./run.sh <command>`` dispatches to ``python -m litespec <command>``.
-"""
+# src/litespec/cli/main.py
+#
+# LiteSpec command-line entry point. ``./run.sh <command>`` dispatches to ``python -m litespec <command>``.
 
 from __future__ import annotations
 
@@ -19,6 +18,7 @@ from litespec.cli.generate_tests_command import generate_tests_command
 from litespec.cli.lower_to_rust_command import lower_to_rust_command
 from litespec.cli.pipeline_command import pipeline_command
 from litespec.cli.repo_init_command import repo_init_command
+from litespec.cli.requirements_lir_command import requirements_lir_command
 from litespec.cli.validate_command import validate_command
 from litespec.cli.verify_command import verify_command
 from litespec.cli.verify_contracts_command import verify_contracts_command
@@ -26,25 +26,11 @@ from litespec.cli.verify_ec_command import verify_ec_command
 from litespec.cli.verify_isir_command import verify_isir_command
 from litespec.version import __version__
 
-# Commands not yet implemented. They exist so ``run.sh`` can dispatch uniformly;
-# each reports its target phase.
 _STUB_COMMANDS: dict[str, str] = {
-    "lift": "Phase 7 (InterScope trace lifting)",
-    "check": "Phase 7 (InterScope property check)",
-    "schema": "Phase 7 (ISIR schema validation)",
-    "update-pin": "Phase 7 (InterScope pin update)",
+    "lift": "InterScope trace lifting",
+    "check": "InterScope property check",
+    "schema": "ISIR schema validation",
 }
-
-
-def _pin_command() -> int:
-    from litespec.interscope.config import interscope_commit
-
-    sha = interscope_commit()
-    if sha and sha != "unknown":
-        print(sha)
-        return 0
-    print("unknown (run ./install.sh --interscope-only to record the local pin)", file=sys.stderr)
-    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,7 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     if not argv or argv[0] in ("-h", "--help", "help"):
         print("litespec " + __version__)
         print("usage: litespec <command> [options]")
-        print("commands: validate, pin, conformance, " + ", ".join(sorted(_STUB_COMMANDS)))
+        print("commands: validate, conformance, " + ", ".join(sorted(_STUB_COMMANDS)))
         return 0
 
     command = argv[0]
@@ -80,8 +66,6 @@ def main(argv: list[str] | None = None) -> int:
         return verify_isir_command(rest)
     if command == "verify-contracts":
         return verify_contracts_command(rest)
-    if command == "pin":
-        return _pin_command()
     if command == "conformance":
         return conformance_command(rest)
     if command == "coverage":
@@ -96,6 +80,8 @@ def main(argv: list[str] | None = None) -> int:
         return isir_completeness_command(rest)
     if command == "ec-completeness":
         return ec_completeness_command(rest)
+    if command == "requirements-lir":
+        return requirements_lir_command(rest)
     if command in _STUB_COMMANDS:
         print(f"litespec {command}: not implemented ({_STUB_COMMANDS[command]}).", file=sys.stderr)
         return 2

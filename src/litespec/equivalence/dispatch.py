@@ -1,4 +1,6 @@
-"""EC seam dispatch (Phase 8)."""
+# src/litespec/equivalence/dispatch.py
+#
+# Implementation module for dispatch.
 
 from __future__ import annotations
 

@@ -1,0 +1,52 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_uart_rx_002",
+    "trigger": "event"
+  },
+  "effect": {
+    "body": {
+      "expr": {
+        "left": {
+          "name": "rx_count",
+          "node": "Var"
+        },
+        "node": "BinOp",
+        "op": "+",
+        "right": {
+          "name": "n",
+          "node": "Var"
+        }
+      },
+      "node": "Assign",
+      "target": {
+        "name": "rx_count",
+        "node": "Var"
+      }
+    },
+    "domain": "0..fifo_depth",
+    "name": "n",
+    "node": "Choice",
+    "type": "Nat"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_uart",
+  "requirement": "REQ_uart_rx_002",
+  "source": {
+    "file": "requirements/drivers_uart.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "received octet count",
+      "name": "rx_count",
+      "type": "Nat"
+    },
+    {
+      "description": "RX FIFO depth",
+      "name": "fifo_depth",
+      "type": "Nat"
+    }
+  ],
+  "title": "RX FIFO fill is environment-chosen"
+}

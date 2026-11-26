@@ -1,4 +1,6 @@
-"""Integration: the ``validate`` command loads the §18.1 example without error."""
+# tests/integration/test_validate_example.py
+#
+# Implementation module for test_validate_example.
 
 import subprocess
 import sys

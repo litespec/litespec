@@ -1,4 +1,6 @@
-"""Service interface layer schema (§9.4) and service dependencies (§3)."""
+# src/litespec/schema/service_interface.py
+#
+# Service interface layer schema and service dependencies.
 
 from __future__ import annotations
 
@@ -10,16 +12,12 @@ from litespec.schema.primitives import Identifier, IntOrConfig, SemVer
 
 
 class ServiceDependency(LiteSpecModel):
-    """§3 ``ServiceDependency ::= { service_ref, required, fallback? }``."""
-
     service_ref: Identifier
     required: bool
     fallback: Optional[str] = None
 
 
 class ServiceOperation(LiteSpecModel):
-    """§9.4 ``ServiceOperation``."""
-
     name: Identifier
     request_type: str  # TypeExpr
     response_type: str  # TypeExpr
@@ -28,8 +26,6 @@ class ServiceOperation(LiteSpecModel):
 
 
 class ServiceInterface(LiteSpecModel):
-    """§9.4 ``ServiceInterface``."""
-
     name: Identifier
     version: SemVer
     operations: list[ServiceOperation] = []

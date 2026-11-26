@@ -1,9 +1,6 @@
-"""Arch-neutral interface contract verification (the cross-arch EC seam).
-
-Checks that the ``interface.contracts`` declared in a target config are loaded and
-that each contract's observable check passes on that arch's combined source. The
-``compare_contracts`` helper is what will later diff two archs (x86 vs arm, etc.).
-"""
+# tests/integration/test_contracts.py
+#
+# Arch-neutral interface contract verification (the cross-arch EC seam). Checks that the ``interface.contracts`` declared in a target config are loaded and that each contract's observable check passes on that arch's combined source. The ``compare_contracts`` helper is what will later diff two archs (x86 vs arm, etc.).
 
 from pathlib import Path
 

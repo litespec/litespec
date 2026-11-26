@@ -1,5 +1,3 @@
-"""Hoare decomposition (D67, §9.21)."""
-
 from litespec.hoare.hoare_decomposition import HoareDecompositionResult, derive_hoare_decomposition
 from litespec.hoare.normal_post import halt_of, normal_post_of
 from litespec.hoare.possible_outcomes import possible_outcomes_of_subpart

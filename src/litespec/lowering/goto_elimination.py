@@ -1,9 +1,12 @@
-"""Forward-goto elimination (Phase 4): ``__goto_L``/``__label_L`` → Rust labeled blocks."""
+# src/litespec/lowering/goto_elimination.py
+#
+# Forward-goto elimination: ``__goto_L``/``__label_L`` → Rust labeled blocks.
 
 from __future__ import annotations
 
 from litespec.lir.effect_expr_ast import (
     BreakLabel,
+    Choice,
     Conditional,
     DoWhile,
     EffectExpr,
@@ -55,6 +58,8 @@ def _rewrite_goto(effect: EffectExpr, label: str) -> EffectExpr:
         return Let(effect.name, effect.type, _rewrite_goto(effect.value, label), _rewrite_goto(effect.body, label))
     if isinstance(effect, Quantified):
         return Quantified(effect.quantifier, effect.name, effect.type, effect.domain, _rewrite_goto(effect.body, label))
+    if isinstance(effect, Choice):
+        return Choice(effect.name, effect.type, effect.domain, _rewrite_goto(effect.body, label))
     return effect
 
 

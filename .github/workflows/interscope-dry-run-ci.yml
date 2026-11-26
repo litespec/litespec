@@ -1,0 +1,40 @@
+name: interscope-dry-run-ci
+
+# Validates every committed .isir artifact against InterScope's parser +
+# JSON schema (the toolchain-free `verify --dry-run` path), so emission drift
+# that breaks the third-party interchange is caught on every push/PR.
+# The full proof run (opam/Coq/ACL2 + LLM) remains manual via
+# interscope-integration-ci.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: ./install.sh --python-only
+      # Clone InterScope at the pinned commit (mirrors scripts/interscope.sh
+      # without the opam/Coq/ACL2 toolchains, which dry-run does not need).
+      - name: Clone InterScope at pin
+        run: |
+          git clone --filter=blob:none https://github.com/ywci/interscope third_party/interscope
+          cd third_party/interscope
+          git fetch --depth 1 origin "$(python -c "import yaml;print(yaml.safe_load(open('../../config/interscope/interscope_pin.yaml'))['interscope']['commit'])")"
+          git checkout FETCH_HEAD
+          uv venv --python 3.12 --seed .venv
+          VIRTUAL_ENV=.venv uv pip install "jsonschema>=4.0" "pyyaml>=6.0" "click>=8.0"
+      - name: Dry-run validate all committed .isir artifacts
+        run: |
+          set -e
+          cd third_party/interscope
+          for f in $(find ../../targets/rliteos/spec -name '*.isir' | sort); do
+            PYTHONPATH=src .venv/bin/python -m isir.cli.verify "$(readlink -f "$f")" --dry-run >/dev/null || { echo "dry-run failed: $f"; exit 1; }
+            echo "ok: $f"
+          done

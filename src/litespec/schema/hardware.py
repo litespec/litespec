@@ -1,4 +1,6 @@
-"""Hardware encoding layer schema (§8)."""
+# src/litespec/schema/hardware.py
+#
+# Implementation module for hardware.
 
 from __future__ import annotations
 
@@ -10,16 +12,12 @@ from litespec.schema.primitives import Identifier, IntOrConfig, SpecId
 
 
 class Signal(LiteSpecModel):
-    """§8.1 ``Signal ::= { name, width, description }``."""
-
     name: Identifier
     width: IntOrConfig
     description: str
 
 
 class TransitionCycle(LiteSpecModel):
-    """§8.1 ``TransitionCycle``."""
-
     name: Identifier
     input_signals: list[Identifier] = []
     output_signals: list[Identifier] = []
@@ -29,16 +27,12 @@ class TransitionCycle(LiteSpecModel):
 
 
 class HWAssertion(LiteSpecModel):
-    """§8.1 ``HWAssertion ::= { expression, format, description }``."""
-
     expression: str
     format: AssertionFormat
     description: str
 
 
 class TypeEncoding(LiteSpecModel):
-    """§8.1 ``TypeEncoding``."""
-
     tla_type: str
     isr_encoding: str
     width: Optional[IntOrConfig] = None
@@ -51,8 +45,6 @@ class TypeEncoding(LiteSpecModel):
 
 
 class ClockDomain(LiteSpecModel):
-    """§8.1 ``ClockDomain``."""
-
     name: Identifier
     frequency: int
     resolution: int
@@ -61,8 +53,6 @@ class ClockDomain(LiteSpecModel):
 
 
 class HardwareEncodingLayer(LiteSpecModel):
-    """§8.1 ``HardwareEncodingLayer``."""
-
     target_isir_id: SpecId
     state_signals: list[Signal] = []
     transition_cycle: TransitionCycle

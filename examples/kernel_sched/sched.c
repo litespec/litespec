@@ -1,4 +1,4 @@
-/* kernel_sched — Phase 1 POC: task scheduling. */
+/* kernel_sched: task scheduling. */
 unsigned int LOS_Schedule(unsigned int current, unsigned int ready_mask) {
     unsigned int next = current + 1;
     if (next >= 32) { next = 0; }

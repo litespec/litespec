@@ -1,4 +1,6 @@
-"""Integration tests for the ported LiteOS-A scheduler core (los_sched.c)."""
+# tests/integration/test_liteos_a_sched.py
+#
+# Integration tests for the ported LiteOS-A scheduler core (los_sched.c).
 
 import subprocess
 import tempfile

@@ -1,5 +1,3 @@
-"""LIR: LiteSpec Intermediate Representation (§14)."""
-
 from litespec.lir.effect_expr_ast import (
     Assign,
     BinOp,

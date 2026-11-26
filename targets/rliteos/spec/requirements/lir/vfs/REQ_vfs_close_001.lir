@@ -1,0 +1,40 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_vfs_close_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "fd",
+          "node": "Var"
+        },
+        "source": "fds",
+        "target": "fds"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "vfs",
+  "requirement": "REQ_vfs_close_001",
+  "source": {
+    "file": "requirements/vfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "open file descriptors",
+      "name": "fds",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "close frees the file descriptor"
+}

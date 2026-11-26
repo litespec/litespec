@@ -1,4 +1,6 @@
-"""Pipeline state and the CheckResult monoid (§14.3)."""
+# src/litespec/pipeline/pipeline_state.py
+#
+# Pipeline state and the CheckResult monoid.
 
 from __future__ import annotations
 
@@ -10,8 +12,6 @@ from litespec.schema.document import SpecRecord
 
 @dataclass
 class CheckResult:
-    """§14.3 CheckResult monoid (pass ⊑ warn ⊑ fail; ⊕ = union)."""
-
     status: str = "pass"  # "pass" | "warn" | "fail"
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)

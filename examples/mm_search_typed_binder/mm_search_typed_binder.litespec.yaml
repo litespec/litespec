@@ -1,4 +1,4 @@
-# §18.1 Extended Example — `mm_search_typed_binder` (Volume 1, v0.28.3).
+# Extended Example — `mm_search_typed_binder` (Volume 1, v0.28.3).
 # A bounded C-style for-loop with typed binders, desugared by ForCLoweringPass
 # (Stage 2) into SequenceExpr([init, WhileExpr(guard, SequenceExpr([body, step]))]).
 litespec_version: "0.28.3"
@@ -364,7 +364,7 @@ specs:
         max_disjunct_count: 0
         path_dag_node_count: 5
         total_fragment_nodes: 7
-    global_props: null   # Phase 1 record per Rule 9.17b
+    global_props: null
     loop_analysis:
       - loop_id: "bounded_search_loop"
         function: "LOS_MemSearchBounded"

@@ -1,4 +1,6 @@
-"""ISIR structural validation (interscope.md §5)."""
+# src/litespec/interscope/isir/validation.py
+#
+# Implementation module for validation.
 
 from __future__ import annotations
 

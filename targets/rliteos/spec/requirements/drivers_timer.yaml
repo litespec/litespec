@@ -1,0 +1,170 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_timer
+  display_name: drivers_timer
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_timer_set_001
+  title: arm a periodic timer with the given period
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_timer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: timer_set_periodic loads the countdown; the period is a configuration
+      parameter (ticks), not an architecture constant.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: period > 0
+      description: period > 0
+    postconditions:
+    - expression: ticks = period
+      description: ticks = period
+    invariants:
+    - expression: ticks >= 0
+      description: ticks >= 0
+    performance: []
+  state_machine:
+    state_variables:
+    - name: ticks
+      type: Nat
+      description: remaining ticks until the next interrupt
+    init:
+      description: Initial state
+      expression: ticks = 0
+    actions:
+    - name: REQ_timer_set_001
+      trigger: event
+      guard: 'true'
+      effect: seq { ticks' = period }
+      context: thread
+- id: REQ_timer_set_002
+  title: cancel the timer (one-shot disarm)
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_timer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Disarming drives the countdown to zero without raising an interrupt.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: ticks = 0
+      description: ticks = 0
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables: []
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_timer_set_002
+      trigger: event
+      guard: 'true'
+      effect: seq { ticks' = 0 }
+      context: thread
+- id: REQ_timer_tick_001
+  title: ISR tick handler decrements and acknowledges
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_timer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Runs in interrupt context; when the countdown reaches zero the interrupt
+      is acknowledged and the next period is reloaded.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: irq_pending = true
+      description: irq_pending = true
+    postconditions:
+    - expression: ticks = period
+      description: ticks = period
+    invariants:
+    - expression: ticks >= 0
+      description: ticks >= 0
+    performance: []
+  state_machine:
+    state_variables: []
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_timer_tick_001
+      trigger: event
+      guard: 'true'
+      effect: "seq { guard ticks > 0;\n      if ticks = 1 then seq { mmio_write(IRQ_ACK,\
+        \ 1); ticks' = period }\n      else seq { ticks' = ticks - 1 } }"
+      context: isr
+- id: REQ_timer_rank_001
+  title: the countdown terminates for every finite period
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_timer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The blocking semantics of the timer wait are well-founded because
+      the device decrements the countdown once per tick.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: ticks <= period
+      description: ticks <= period
+    loop_invariants:
+    - family: rank
+      expr: ticks >= 0
+      scope: driver
+    performance: []
+- id: REQ_timer_core_001
+  title: The timer core is ISA-agnostic and written once
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_timer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: drivers/timer/core.rs — TimerCore over
+      TimerDevice (set_compare/ack_irq) implements the periodic countdown state machine
+      (set_periodic: ticks'' = period with period > 0; cancel: ticks'' = 0; handle_tick:
+      decrement, ack + reload at zero); bindings/ supplies the MMIO (CLINT-style)
+      and port-I/O (PIT-style) access.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: core_isa_free = true
+      description: core_isa_free = true
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'drivers/timer/dual_isa_test.rs: the same TimerCore over the MMIO
+        and port-I/O bindings produces identical compare/ack sequences and countdown
+        state'
+      verification_status: approximate
+    properties: []
+    refinement: []

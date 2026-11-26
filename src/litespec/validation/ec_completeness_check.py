@@ -1,4 +1,6 @@
-"""EC completeness check (Phase 9)."""
+# src/litespec/validation/ec_completeness_check.py
+#
+# EC completeness check.
 
 from __future__ import annotations
 

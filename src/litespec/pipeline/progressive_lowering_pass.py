@@ -1,4 +1,6 @@
-"""ProgressiveLoweringPass (Stage 1, §15.10): lower non-``ForC`` loops."""
+# src/litespec/pipeline/progressive_lowering_pass.py
+#
+# ProgressiveLoweringPass: lower non-``ForC`` loops.
 
 from __future__ import annotations
 
@@ -8,12 +10,12 @@ from litespec.pipeline.pipeline_state import PipelineState
 
 
 def ProgressiveLoweringPass(state: PipelineState) -> PipelineState:
-    """Rewrite each LIR action's effect via D77, retaining ``ForCExpr``."""
+    """Rewrite each LIR action's effect via the loop-construct desugaring, retaining ``ForCExpr``."""
     state.lir = {sid: progressive_lower(effect) for sid, effect in state.lir.items()}
-    state.stage = "Stage 1"
+    state.stage = "loops-lowered"
     return state
 
 
 def lower_effect(effect: EffectExpr) -> EffectExpr:
-    """Stage-1 lowering of a single effect (D77)."""
+    """Loop-desugaring stage: lower a single effect."""
     return progressive_lower(effect)

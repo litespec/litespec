@@ -1,4 +1,6 @@
-"""Rule registry: ``@rule`` / ``@derivation_rule`` decorators (Phase 0)."""
+# src/litespec/rules/registry.py
+#
+# Rule registry: ``@rule`` / ``@derivation_rule`` decorators.
 
 from __future__ import annotations
 
@@ -69,7 +71,7 @@ class RuleRegistry:
         return len(self._rules)
 
 
-#: The singleton rule registry.
+# The singleton rule registry.
 registry = RuleRegistry()
 
 
@@ -80,13 +82,6 @@ def rule(
     section: Optional[str] = None,
     failure_mode: Optional[str] = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Register a normative rule.
-
-    Usage::
-
-        @rule("R79", "N", section="§5.2", failure_mode="abi_entry_unbound")
-        def abi_entry_coverage(spec): ...
-    """
     return registry.register(rule_id, classification, section=section, failure_mode=failure_mode)
 
 
@@ -97,7 +92,7 @@ def derivation_rule(
     section: Optional[str] = None,
     failure_mode: Optional[str] = None,
 ) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
-    """Register a derivation rule (§13 D1–D95)."""
+    """Register a derivation rule."""
     return registry.register(rule_id, classification, section=section, failure_mode=failure_mode, is_derivation=True)
 
 

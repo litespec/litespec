@@ -1,4 +1,6 @@
-"""Syscall mapping layer schema (§9.5)."""
+# src/litespec/schema/syscall_mapping.py
+#
+# Implementation module for syscall_mapping.
 
 from __future__ import annotations
 
@@ -7,8 +9,6 @@ from litespec.schema.primitives import Identifier
 
 
 class SyscallMapping(LiteSpecModel):
-    """§9.5 ``SyscallMapping``."""
-
     syscall: str
     handler: Identifier
     arguments: list[str] = []

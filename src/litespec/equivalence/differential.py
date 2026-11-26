@@ -1,11 +1,6 @@
-"""Differential verification: compile C and compare its behavior to the LIR (Phase 8).
-
-For an *interpretable* (pure) function, build a self-contained C harness (typedefs,
-macros, the function, and a ``main``), compile it with ``clang``, run it on bounded
-concrete inputs, and compare the observed outputs against the LIR interpreter under
-C's unsigned-wrapping semantics. This turns the ``c_to_lir`` seam into a real
-observational-equivalence check on the pure fragment.
-"""
+# src/litespec/equivalence/differential.py
+#
+# Differential verification: compile C and compare its behavior to the LIR. For an *interpretable* (pure) function, build a self-contained C harness (typedefs, macros, the function, and a ``main``), compile it with ``clang``, run it on bounded concrete inputs, and compare the observed outputs against the LIR interpreter under C's unsigned-wrapping semantics. This turns the ``c_to_lir`` seam into a real observational-equivalence check on the pure fragment.
 
 from __future__ import annotations
 
@@ -306,4 +301,54 @@ def differential_check_rust(c_source: bytes | str, name: str, tm=None) -> tuple[
     for env, lir_out, rust_out in zip(inputs, lir_outputs, rust_outputs):
         if lir_out != rust_out:
             mismatches.append((dict(env), rust_out, lir_out))
+    return ("ok" if not mismatches else "mismatch"), mismatches
+
+
+def differential_check_safe(unsafe_rust: str, safe_rust: str, lir, name: str, tm=None) -> tuple[str, list]:
+    """Compare the *safe wrapper* output against the LIR interpreter (Unsafe↔Safe).
+
+    For an interpretable (pure) core, compile the unsafe core + safe wrapper
+    with a main() that calls ``{name}_safe`` on bounded concrete inputs, run it,
+    and compare each output against the LIR interpreter. A behaviorally wrong
+    wrapper (e.g. one returning a constant) now fails the seam instead of
+    passing the type-level compile check. Returns
+    ``("ok" | "impure" | "mismatch" | "unavailable", counterexamples)``.
+    """
+    from litespec.equivalence.lir_interp import concrete_inputs, is_interpretable, run_effect
+    from litespec.type_mapping import load_type_model
+
+    tm = tm or load_type_model("liteos")
+    if getattr(tm, "word_bits", None):
+        from litespec.equivalence.lir_interp import set_word_bits
+
+        set_word_bits(tm.word_bits)
+    if not is_interpretable(lir.effect):
+        return "impure", []
+    param_names = [n for n, _ in lir.parameters]
+    bits = unsigned_bits(lir.return_type)
+    inputs = concrete_inputs([(n, "Nat") for n in param_names])
+    lir_outputs = [run_effect(lir.effect, dict(env), bits=bits) for env in inputs]
+
+    harness = unsafe_rust + "\n" + safe_rust + "\nfn main() {\n"
+    for env in inputs:
+        args = ", ".join(str(env[n]) for n in param_names)
+        harness += f'  println!("{{}}", {name}_safe({args}).unwrap());\n'
+    harness += "}\n"
+
+    with tempfile.TemporaryDirectory() as d:
+        srcf = Path(d) / "safe_diff.rs"
+        exe = Path(d) / "safe_diff"
+        srcf.write_text(harness, encoding="utf-8")
+        proc = subprocess.run(["rustc", "--edition", "2021", str(srcf), "-o", str(exe)], capture_output=True, text=True)
+        if proc.returncode != 0:
+            return "unavailable", [proc.stderr.strip()[-300:]]
+        run = subprocess.run([str(exe)], capture_output=True, text=True)
+        if run.returncode != 0:
+            return "unavailable", [run.stderr.strip()[-300:]]
+        safe_outputs = [int(tok) for tok in run.stdout.split()]
+
+    mismatches = []
+    for env, lir_out, safe_out in zip(inputs, lir_outputs, safe_outputs):
+        if lir_out != safe_out:
+            mismatches.append((dict(env), safe_out, lir_out))
     return ("ok" if not mismatches else "mismatch"), mismatches

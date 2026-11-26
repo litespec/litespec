@@ -1,4 +1,6 @@
-"""D85 ``DeriveTypeDeclarations`` (§13)."""
+# src/litespec/derivation/type_declarations_derivation.py
+#
+# Implementation module for type_declarations_derivation.
 
 from __future__ import annotations
 
@@ -40,7 +42,7 @@ def collect_identifier_type_exprs(state_vars: list[tuple[str, str]]) -> set[str]
 def derive_type_declarations(
     state_vars: list[tuple[str, str]], existing: set[str] | None = None
 ) -> list[TypeDeclaration]:
-    """D85: register a ``TypeDeclaration`` for every unresolved identifier type."""
+    """Register a ``TypeDeclaration`` for every unresolved identifier type."""
     already = set(existing or ())
     return [
         TypeDeclaration(name=name, definition="Unit")

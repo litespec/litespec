@@ -1,4 +1,6 @@
-"""``coverage`` command: report verification coverage of a target's functions (Phase 8)."""
+# src/litespec/cli/coverage_command.py
+#
+# ``coverage`` command: report verification coverage of a target's functions.
 
 from __future__ import annotations
 

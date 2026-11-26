@@ -1,4 +1,6 @@
-"""Struct definition extraction + Rust emission."""
+# tests/unit/test_struct_emission.py
+#
+# Struct definition extraction + Rust emission.
 
 from litespec.extraction import parse_c
 from litespec.extraction.struct_table import StructField, StructTable

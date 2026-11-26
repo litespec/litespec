@@ -1,0 +1,38 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_hal_intc_mask_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "BoolLit",
+          "value": true
+        },
+        "node": "Assign",
+        "target": {
+          "name": "masked",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "hal",
+  "requirement": "REQ_hal_intc_mask_001",
+  "source": {
+    "file": "requirements/hal.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "global delivery masking state",
+      "name": "masked",
+      "type": "Bool"
+    }
+  ],
+  "title": "mask_all and unmask_all are first-class controller primitives"
+}

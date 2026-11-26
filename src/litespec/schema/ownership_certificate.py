@@ -1,4 +1,6 @@
-"""Ownership-certificate record (Phase 4 placeholder)."""
+# src/litespec/schema/ownership_certificate.py
+#
+# Implementation module for ownership_certificate.
 
 from __future__ import annotations
 
@@ -11,8 +13,6 @@ from litespec.schema.primitives import Identifier, WitnessArtifact
 
 
 class OwnershipCertificate(LiteSpecModel):
-    """Ownership-certificate record. Phase 4 placeholder."""
-
     model_config = ConfigDict(extra="allow")
 
     subject: Optional[Identifier] = None

@@ -1,11 +1,6 @@
-"""``verify-contracts``: run a target's arch-neutral interface contracts.
-
-Usage: ``litespec verify-contracts [--target <name>] [--source <combined.c>]``
-
-With no ``--source`` the ``arch_mmu`` module is generated on the fly. Each declared
-``interface.contracts`` entry is checked against the same observable contract; exit
-status is non-zero if any contract fails.
-"""
+# src/litespec/cli/verify_contracts_command.py
+#
+# ``verify-contracts``: run a target's arch-neutral interface contracts. Usage: ``litespec verify-contracts [--target <name>] [--source <combined.c>]`` With no ``--source`` the ``arch_mmu`` module is generated on the fly. Each declared ``interface.contracts`` entry is checked against the same observable contract; exit status is non-zero if any contract fails.
 
 from __future__ import annotations
 

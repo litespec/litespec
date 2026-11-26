@@ -1,4 +1,4 @@
-/* los_memory.c — Phase 1 POC: the LiteOS memory allocator (simplified). */
+/* los_memory.c: the LiteOS memory allocator (simplified). */
 
 typedef struct Block {
     unsigned int size;
@@ -6,8 +6,7 @@ typedef struct Block {
 } Block;
 
 /*
- * LOS_MemAlloc searches the free list for the first block large enough and
- * returns it. The search loop is the Phase 1 abstraction target.
+ * LOS_MemAlloc searches the free list for the first block large enough and returns it. 
  */
 void *LOS_MemAlloc(void *pool, unsigned int size) {
     void *result = 0;

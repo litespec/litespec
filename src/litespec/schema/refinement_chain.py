@@ -1,4 +1,6 @@
-"""Refinement-chain record (Phase 8 placeholder)."""
+# src/litespec/schema/refinement_chain.py
+#
+# Refinement-chain record (placeholder).
 
 from __future__ import annotations
 

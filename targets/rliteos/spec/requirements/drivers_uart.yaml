@@ -1,0 +1,291 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_uart
+  display_name: drivers_uart
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_uart_tx_001
+  title: transmit one octet, blocking until the TX FIFO accepts it
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The driver must not overwrite the data register while the FIFO is
+      full; termination relies on the device draining the FIFO (environment assumption).
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: byte in 0..255
+      description: byte in 0..255
+    postconditions:
+    - expression: tx_count' = tx_count + 1
+      description: tx_count' = tx_count + 1
+    invariants:
+    - expression: fifo_used <= fifo_depth
+      description: fifo_used <= fifo_depth
+    loop_invariants:
+    - family: rank
+      expr: fifo_free >= 0
+      scope: driver
+    performance: []
+  state_machine:
+    state_variables:
+    - name: fifo_used
+      type: Nat
+      description: occupied TX FIFO slots
+    - name: tx_count
+      type: Nat
+      description: transmitted octet count
+    init:
+      description: Initial state
+      expression: tx_count = 0
+    actions:
+    - name: REQ_uart_tx_001
+      trigger: event
+      guard: 'true'
+      effect: "seq { fr' = mmio_read(UART_FR);\n      while fr < 128 do fr' = mmio_read(UART_FR)\
+        \ od;\n      mmio_write(UART_DR, byte);\n      tx_count' = tx_count + 1 }"
+      context: thread
+- id: REQ_uart_tx_002
+  title: the data register is written with data octets only
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Property class no_garbage (tier S, trigger register_write): any
+      write to UART_DR carries an octet from the transmit stream, never flags/status.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: written in tx_stream
+      description: written in tx_stream
+    performance: []
+  state_machine:
+    state_variables: []
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_uart_tx_002
+      trigger: event
+      guard: byte in 0..255
+      effect: seq { guard byte <= 255; mmio_write(UART_DR, byte) }
+      context: thread
+- id: REQ_uart_rx_001
+  title: receive one octet, blocking until the RX FIFO is non-empty
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Symmetric to TX; RXFE (FR[4]) gating, tested as fr >= 16.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: rx_fifo_free > 0
+      description: rx_fifo_free > 0
+    postconditions:
+    - expression: rx_count' = rx_count + 1
+      description: rx_count' = rx_count + 1
+    invariants: []
+    loop_invariants:
+    - family: rank
+      expr: rx_fifo_used >= 0
+      scope: driver
+    performance: []
+  state_machine:
+    state_variables:
+    - name: rx_count
+      type: Nat
+      description: received octet count
+    init:
+      description: Initial state
+      expression: rx_count = 0
+    actions:
+    - name: REQ_uart_rx_001
+      trigger: event
+      guard: 'true'
+      effect: "seq { fr' = mmio_read(UART_FR);\n      while fr < 16 do fr' = mmio_read(UART_FR)\
+        \ od;\n      byte' = mmio_read(UART_DR);\n      rx_count' = rx_count + 1 }"
+      context: thread
+- id: REQ_uart_cfg_001
+  title: configuration is driver-scoped and arch-neutral
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: baud and FIFO depth are configuration parameters (per target devices
+      block), not constants of any architecture's LIR description.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: baud in 9600..115200
+      description: baud in 9600..115200
+    - expression: fifo_depth in {16, 32}
+      description: fifo_depth in {16, 32}
+    performance: []
+- id: REQ_uart_16550_dual_001
+  title: The 16550 core is validated identically across two ISAs
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 2 Why 16550 First: the 16550 UART is port-mapped on
+      x86 and MMIO-mapped on ARM/RISC-V; one register/state-machine core parameterized
+      over PortIoOp/MmioOp, validated on two ISAs with the same device logic.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: register_sequence_x86 = register_sequence_riscv
+      description: register_sequence_x86 = register_sequence_riscv
+    invariants:
+    - expression: same_logic_both_bindings
+      description: same_logic_both_bindings
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'cross-ISA same-logic check: identical register sequences and init/TX/RX
+        behavior across bindings/x86_portio.rs and bindings/mmio.rs'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_uart_exec_model_001
+  title: UART execution models are separated (blocking vs non-blocking)
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 2 Task 1: the RliteUart interface is a set of execution-model-specific
+      traits (inherent operations + blocking + non-blocking), not a single trait mixing
+      all concerns.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: would_block_returned
+      description: would_block_returned
+    invariants:
+    - expression: blocking_ops_not_in_inherent_trait
+      description: blocking_ops_not_in_inherent_trait
+    performance: []
+- id: REQ_uart_pl011_migration_001
+  title: The PL011 driver migrates into the same core/bindings layout
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'HAL.md Phase 2 Task 4: migrate the existing uart_pl011.rs logic
+      into core/ + bindings/mmio.rs; the PL011 sanity check confirms the abstraction
+      did not regress the original device.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: pl011_output_visible
+      description: pl011_output_visible
+    invariants: []
+    performance: []
+- id: REQ_uart_rx_002
+  title: RX FIFO fill is environment-chosen
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Environment nondeterminism (Choice): the device may deliver any
+      number of octets up to the FIFO depth between polls; the driver must tolerate
+      every choice.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: rx_count' = rx_count + n
+      description: n newly delivered octets observed
+    invariants:
+    - expression: n <= fifo_depth
+      description: the environment never exceeds the FIFO depth
+    performance: []
+  state_machine:
+    state_variables:
+    - name: rx_count
+      type: Nat
+      description: received octet count
+    - name: fifo_depth
+      type: Nat
+      description: RX FIFO depth
+    init:
+      description: Initial state
+      expression: rx_count = 0
+    actions:
+    - name: REQ_uart_rx_002
+      trigger: event
+      guard: 'true'
+      effect: 'choose n : Nat in 0..fifo_depth, rx_count'' = rx_count + n'
+      context: thread
+- id: REQ_uart_core_001
+  title: The UART core is ISA-agnostic and written once
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_uart.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: drivers/uart/core.rs parameterizes the
+      register state machine over UartRegisterSet (tx_ready/rx_ready/write_data/read_data);
+      bindings/ supplies the MMIO (PL011) and port-I/O (16550) access; no cfg(target_arch)
+      and no raw pointer arithmetic in the core (REQ_conv_isa_free_001).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: core_isa_free = true
+      description: core_isa_free = true
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'drivers/uart/dual_isa_test.rs: the same UartCore over the MMIO
+        and port-I/O bindings produces identical counts and register sequences'
+      verification_status: approximate
+    properties: []
+    refinement: []

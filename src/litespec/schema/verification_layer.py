@@ -1,4 +1,6 @@
-"""Verification layer schema (§9.2)."""
+# src/litespec/schema/verification_layer.py
+#
+# Implementation module for verification_layer.
 
 from __future__ import annotations
 
@@ -19,8 +21,6 @@ from litespec.schema.primitives import Identifier, WitnessArtifact
 
 
 class CapabilityContractRef(LiteSpecModel):
-    """§9.6 ``CapabilityContractRef``."""
-
     name: Identifier
     kind: CapabilityKind
     contract_expr: str
@@ -29,8 +29,6 @@ class CapabilityContractRef(LiteSpecModel):
 
 
 class VerifyTarget(LiteSpecModel):
-    """§9.2 ``VerifyTarget``."""
-
     tool: VerifyTool
     level: VerifyLevel
     description: str
@@ -39,16 +37,12 @@ class VerifyTarget(LiteSpecModel):
 
 
 class Property(LiteSpecModel):
-    """§9.2 ``Property ::= { property, expression, scope? }``."""
-
     property: PropertyKind
     expression: str
     scope: Optional[str] = None
 
 
 class RefinementObligation(LiteSpecModel):
-    """§9.2 ``RefinementObligation``."""
-
     id: str
     from_: str = Field(alias="from")
     to: str
@@ -60,8 +54,6 @@ class RefinementObligation(LiteSpecModel):
 
 
 class ProofObligation(LiteSpecModel):
-    """§9.2 ``ProofObligation``."""
-
     id: Identifier
     obligation_kind: ObligationKind
     statement: str
@@ -71,8 +63,6 @@ class ProofObligation(LiteSpecModel):
 
 
 class VerificationLayer(LiteSpecModel):
-    """§9.2 ``VerificationLayer``."""
-
     targets: list[VerifyTarget] = []
     properties: list[Property] = []
     refinement: list[RefinementObligation] = []

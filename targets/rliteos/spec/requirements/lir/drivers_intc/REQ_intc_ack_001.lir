@@ -1,0 +1,51 @@
+{
+  "action": {
+    "context": "isr",
+    "name": "REQ_intc_ack_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "irq",
+          "node": "Var"
+        },
+        "source": "pending",
+        "target": "pending"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "IRQ_EOI",
+              "node": "Var"
+            },
+            {
+              "name": "irq",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_write",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_intc",
+  "requirement": "REQ_intc_ack_001",
+  "source": {
+    "file": "requirements/drivers_intc.yaml"
+  },
+  "state_variables": [],
+  "title": "acknowledge a delivered interrupt"
+}

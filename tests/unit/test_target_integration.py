@@ -1,11 +1,6 @@
-"""Target-integration configuration (config/targets/liteos.yaml → targets/rliteos/).
-
-Verifies the config-driven board/arch support: the target declares its toolchain
-triple, arch assembly files, linker script, UART stub, build template, QEMU
-parameters, and a unique command entry point by relative path; every referenced
-file resolves to the repo root, and the default (checked-in) files are separated
-from the dynamically generated artifacts cleaned by ``./run.sh clean``.
-"""
+# tests/unit/test_target_integration.py
+#
+# Target-integration configuration (config/targets/liteos.yaml → targets/rliteos/). Verifies the config-driven board/arch support: the target declares its toolchain triple, arch assembly files, linker script, UART stub, build template, QEMU parameters, and a unique command entry point by relative path; every referenced file resolves to the repo root, and the default (checked-in) files are separated from the dynamically generated artifacts cleaned by ``./run.sh clean``.
 
 from pathlib import Path
 
@@ -16,7 +11,7 @@ from litespec.targets import (
     target_entrypoint,
 )
 
-#: The checked-in "default" files in targets/rliteos/ (everything else is generated).
+# The checked-in "default" files in targets/rliteos/ (everything else is generated).
 DEFAULT_FILES = {
     "BUILD.gn",
     "run.sh",

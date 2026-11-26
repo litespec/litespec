@@ -1,4 +1,6 @@
-"""emitted Rust compiles under rustc --edition 2021."""
+# tests/integration/test_rust_compiles.py
+#
+# emitted Rust compiles under rustc --edition 2021.
 
 import shutil
 import subprocess

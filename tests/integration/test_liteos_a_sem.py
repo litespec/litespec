@@ -1,8 +1,6 @@
-"""Integration tests for the ported LiteOS-A semaphore (los_sem.c).
-
-Verifies the three things the semaphore exercises that earlier modules did not:
-anonymous-struct typedefs, container_of/offsetof, and the count (post/pend) logic.
-"""
+# tests/integration/test_liteos_a_sem.py
+#
+# Integration tests for the ported LiteOS-A semaphore (los_sem.c). Verifies the three things the semaphore exercises that earlier modules did not: anonymous-struct typedefs, container_of/offsetof, and the count (post/pend) logic.
 
 import subprocess
 import tempfile

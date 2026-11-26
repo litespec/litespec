@@ -1,4 +1,6 @@
-"""Target profile schema (§12)."""
+# src/litespec/schema/target_profile.py
+#
+# Implementation module for target_profile.
 
 from __future__ import annotations
 
@@ -9,8 +11,6 @@ from litespec.schema.primitives import Identifier, SemVer
 
 
 class ABIReference(LiteSpecModel):
-    """§12 ``ABIReference ::= { repo, commit, file, hash }``."""
-
     repo: str
     commit: str
     file: str
@@ -18,8 +18,6 @@ class ABIReference(LiteSpecModel):
 
 
 class TargetProfile(LiteSpecModel):
-    """§12 ``TargetProfile``."""
-
     name: Identifier
     version: SemVer
     inherits: Optional[Identifier] = None

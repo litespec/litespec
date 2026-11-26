@@ -1,4 +1,6 @@
-"""PathDagOp records (re-exported from the path-condition DAG module)."""
+# src/litespec/schema/path_dag_op.py
+#
+# PathDagOp records (re-exported from the path-condition DAG module).
 
 from litespec.schema.path_condition_dag import (
     InlineAxiomStream,

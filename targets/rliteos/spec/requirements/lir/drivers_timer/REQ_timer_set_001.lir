@@ -1,0 +1,38 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_timer_set_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "period",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ticks",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_timer",
+  "requirement": "REQ_timer_set_001",
+  "source": {
+    "file": "requirements/drivers_timer.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "remaining ticks until the next interrupt",
+      "name": "ticks",
+      "type": "Nat"
+    }
+  ],
+  "title": "arm a periodic timer with the given period"
+}

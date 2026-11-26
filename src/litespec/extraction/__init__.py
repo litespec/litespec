@@ -1,5 +1,3 @@
-"""C→LIR extraction (Phase 2)."""
-
 from litespec.extraction.acsl_parser import AcslClause, is_acsl_comment, parse_acsl
 from litespec.extraction.c_parser import parse_c, parse_c_file
 from litespec.extraction.c_to_lir import ExtractedFunction, extract_function

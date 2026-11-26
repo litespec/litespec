@@ -1,5 +1,3 @@
-"""ISIR emission and validation."""
-
 from litespec.interscope.isir.emission import (
     build_directives,
     build_inputs,
@@ -12,6 +10,8 @@ from litespec.interscope.isir.emission import (
     emit_isir_module,
     isir_type,
     render_isir_expr,
+    set_emission_context,
+    unsupported_constructs,
 )
 from litespec.interscope.isir.validation import validate_isir
 
@@ -27,5 +27,7 @@ __all__ = [
     "emit_isir_module",
     "isir_type",
     "render_isir_expr",
+    "set_emission_context",
+    "unsupported_constructs",
     "validate_isir",
 ]

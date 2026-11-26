@@ -1,12 +1,6 @@
-"""Stub scaffold generation for external symbols (Phase 4).
-
-Real C functions reference macros, helper functions, typedefs, and constants
-that have no Rust definition after lowering. This module collects those symbols
-from a LIR effect and emits a compiling prelude: unknown types become opaque
-``usize`` handles, unknown functions become ``unsafe fn … { unimplemented!() }``
-stubs (returning ``bool`` when used as predicates, ``usize`` when used as
-values), and unknown free variables become ``const …: usize = 0;`` stubs.
-"""
+# src/litespec/lowering/stub_scaffold.py
+#
+# Stub scaffold generation for external symbols. Real C functions reference macros, helper functions, typedefs, and constants that have no Rust definition after lowering. This module collects those symbols from a LIR effect and emits a compiling prelude: unknown types become opaque ``usize`` handles, unknown functions become ``unsafe fn … { unimplemented!() }`` stubs (returning ``bool`` when used as predicates, ``usize`` when used as values), and unknown free variables become ``const …: usize = 0;`` stubs.
 
 from __future__ import annotations
 
@@ -15,6 +9,7 @@ from litespec.lir.effect_expr_ast import (
     BinOp,
     Call,
     CallEffect,
+    Choice,
     Compare,
     Conditional,
     DoWhile,
@@ -135,7 +130,7 @@ def _walk_effect(
     elif isinstance(effect, Let):
         _walk_effect(effect.value, referenced, arity, predicates, value_calls)
         _walk_effect(effect.body, referenced, arity, predicates, value_calls)
-    elif isinstance(effect, Quantified) or isinstance(effect, LabeledBlock):
+    elif isinstance(effect, (Quantified, Choice, LabeledBlock)):
         _walk_effect(effect.body, referenced, arity, predicates, value_calls)
     elif isinstance(effect, Return) and effect.expr is not None:
         _walk_expr(effect.expr, referenced, arity, predicates, value_calls)
@@ -183,8 +178,8 @@ def collect_external_symbols(
     return unknown_types, functions, constants, fn_ptrs
 
 
-#: Stub names rendered as deterministic bump-allocator calls (retiring per-test
-#: allocator ``mock_returns``); maps name → Rust body using ``_aN`` arg references.
+# Stub names rendered as deterministic bump-allocator calls (retiring per-test
+# allocator ``mock_returns``); maps name → Rust body using ``_aN`` arg references.
 BUMP_ALLOCATORS = {
     "LOS_MemAlloc": "__mem_alloc(_a1)",  # (pool, size) → alloc size words
     "LOS_MemAllocAlign": "__mem_alloc_align(_a1, _a2)",  # (pool, size, align)

@@ -1,15 +1,6 @@
-"""Declarative table of C builtin/intrinsic names → semantic operations.
-
-This is the single source of truth for how C intrinsic-like calls are interpreted.
-Both the lowering (``render_expr_rust``) and the interpreter (``_eval_expr``)
-consult ``lookup``, so an intrinsic is declared once instead of string-matched in
-several places.
-
-Extending the pipeline to a new target/board means adding entries here, or — for
-target-specific MMIO macros — declaring them in the target config's ``mmio``
-section and calling ``register_mmio_from_target``. No per-intrinsic code in the
-lowering or interpreter.
-"""
+# src/litespec/intrinsics.py
+#
+# Declarative table of C builtin/intrinsic names → semantic operations. This is the single source of truth for how C intrinsic-like calls are interpreted. Both the lowering (``render_expr_rust``) and the interpreter (``_eval_expr``) consult ``lookup``, so an intrinsic is declared once instead of string-matched in several places. Extending the pipeline to a new target/board means adding entries here, or — for target-specific MMIO macros — declaring them in the target config's ``mmio`` section and calling ``register_mmio_from_target``. No per-intrinsic code in the lowering or interpreter.
 
 from __future__ import annotations
 
@@ -54,9 +45,9 @@ class Intrinsic:
     arity: int | None
 
 
-#: C name → intrinsic operation. ``arity`` guards the call shape before dispatch
-#: (``None`` accepts any argument count). MMIO entries are target-specific and are
-#: added by ``register_mmio`` (see ``config/targets/*.yaml`` → ``mmio``).
+# C name → intrinsic operation. ``arity`` guards the call shape before dispatch
+# (``None`` accepts any argument count). MMIO entries are target-specific and are
+# added by ``register_mmio`` (see ``config/targets/*.yaml`` → ``mmio``).
 INTRINSICS: dict[str, Intrinsic] = {
     "CLZ": Intrinsic(Op.LEADING_ZEROS, 1),
     "CTZ": Intrinsic(Op.TRAILING_ZEROS, 1),

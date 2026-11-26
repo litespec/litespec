@@ -1,4 +1,6 @@
-"""``isir-completeness`` / ``ec-completeness`` commands (Phase 9)."""
+# src/litespec/cli/completeness_commands.py
+#
+# ``isir-completeness`` / ``ec-completeness`` commands.
 
 from __future__ import annotations
 
@@ -12,7 +14,7 @@ from litespec.validation import check_isir_completeness
 
 
 def isir_completeness_command(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="litespec isir-completeness", description="Check ISIR completeness (Phase 9)")
+    parser = argparse.ArgumentParser(prog="litespec isir-completeness", description="Check ISIR completeness")
     parser.add_argument("--target", default=None)
     parser.add_argument("--module", default=None, help="restrict to one module (e.g. kernel_mm)")
     args = parser.parse_args(argv)
@@ -39,8 +41,8 @@ def isir_completeness_command(argv: list[str]) -> int:
 
 
 def ec_completeness_command(argv: list[str]) -> int:
-    """Check every in-scope function discharges its five EC seams (Phase 9)."""
-    parser = argparse.ArgumentParser(prog="litespec ec-completeness", description="Check EC completeness (Phase 9)")
+    """Check every in-scope function discharges its five EC seams."""
+    parser = argparse.ArgumentParser(prog="litespec ec-completeness", description="Check EC completeness")
     parser.add_argument("--target", default=None)
     parser.add_argument("--module", default=None, help="restrict to one module (e.g. kernel_mm)")
     parser.add_argument("--source", required=True, help="combined .c source file")

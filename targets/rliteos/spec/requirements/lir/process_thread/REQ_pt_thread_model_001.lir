@@ -1,0 +1,56 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_pt_thread_model_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "tid",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "tid",
+          "node": "Var"
+        },
+        "source": "tasks",
+        "target": "tasks"
+      },
+      {
+        "expr": {
+          "name": "tid",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "running",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "process_thread",
+  "requirement": "REQ_pt_thread_model_001",
+  "source": {
+    "file": "requirements/process_thread.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "registered task ids",
+      "name": "tasks",
+      "type": "Set<Nat>"
+    },
+    {
+      "description": "the running task id",
+      "name": "running",
+      "type": "Nat"
+    }
+  ],
+  "title": "Threads follow the LiteOS task-state model"
+}

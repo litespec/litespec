@@ -1,4 +1,6 @@
-"""Stable topological sort of a path DAG (D80)."""
+# src/litespec/pathdag/stable_topological_sort.py
+#
+# Stable topological sort of a path DAG.
 
 from __future__ import annotations
 

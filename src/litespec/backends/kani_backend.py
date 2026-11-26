@@ -1,4 +1,6 @@
-"""Kani backend adapter (Phase 6)."""
+# src/litespec/backends/kani_backend.py
+#
+# Kani backend adapter.
 
 from __future__ import annotations
 

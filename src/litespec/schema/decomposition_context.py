@@ -1,4 +1,6 @@
-"""Decomposition context records (§9.18)."""
+# src/litespec/schema/decomposition_context.py
+#
+# Implementation module for decomposition_context.
 
 from __future__ import annotations
 
@@ -21,14 +23,10 @@ from litespec.schema.primitives import Identifier, LabelPath, LIRNodeRef, Proper
 
 
 class SpecRecordRef(LiteSpecModel):
-    """§9.18 ``SpecRecordRef ::= { id }``."""
-
     id: SpecId
 
 
 class ContextualSubPart(LiteSpecModel):
-    """§9.18 ``ContextualSubPart``."""
-
     name: Identifier
     lir_fragment: LIRNodeRef
     properties: list[PropertyRef] = []
@@ -39,16 +37,12 @@ class ContextualSubPart(LiteSpecModel):
 
 
 class InjectionProjection(LiteSpecModel):
-    """§9.18 ``InjectionProjection``."""
-
     sub_part_map: dict[Identifier, list[str]] = {}
     parent_level: list[str] = []
     unassigned: list[str] = []
 
 
 class EquivalenceSplit(LiteSpecModel):
-    """§9.18 ``EquivalenceSplit``."""
-
     parent_contract: Identifier
     sub_contracts: list[str] = []
     contract_split: ContractSplitRule
@@ -56,8 +50,6 @@ class EquivalenceSplit(LiteSpecModel):
 
 
 class GluingSeed(LiteSpecModel):
-    """§9.18 ``GluingSeed``."""
-
     name: Identifier
     scope: list[SpecId] = []
     expr: str
@@ -65,16 +57,12 @@ class GluingSeed(LiteSpecModel):
 
 
 class LoopContext(LiteSpecModel):
-    """§9.18 ``LoopContext``."""
-
     loops: list[LoopAnalysis] = []
     optimized: bool
     optimization_report: Optional[str] = None
 
 
 class ExitStateContext(LiteSpecModel):
-    """§9.18 ``ExitStateContext``."""
-
     enabled: bool
     return_targets: list[LabelPath] = []
     break_targets: list[LabelPath] = []
@@ -83,8 +71,6 @@ class ExitStateContext(LiteSpecModel):
 
 
 class DecompositionContext(LiteSpecModel):
-    """§9.18 ``DecompositionContext``."""
-
     spec_id: SpecId
     parent: SpecRecordRef
     should_decompose: bool

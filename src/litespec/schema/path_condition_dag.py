@@ -1,4 +1,6 @@
-"""Path-condition DAG and PathDagOp records (§3, §9.22)."""
+# src/litespec/schema/path_condition_dag.py
+#
+# Path-condition DAG and PathDagOp records.
 
 from __future__ import annotations
 
@@ -10,8 +12,6 @@ from litespec.schema.primitives import Identifier, NodeId, Predicate, SymbolicVa
 
 
 class PathNode(LiteSpecModel):
-    """§3 ``PathNode``."""
-
     node_id: NodeId
     indicator: SymbolicVar
     parent: Optional[NodeId] = None
@@ -20,16 +20,12 @@ class PathNode(LiteSpecModel):
 
 
 class PathConditionDAG(LiteSpecModel):
-    """§3 ``PathConditionDAG ::= { dag_id, nodes, root }``."""
-
     dag_id: Identifier
     nodes: list[PathNode] = []
     root: NodeId
 
 
 class PathDagOp(LiteSpecModel):
-    """§3 ``PathDagOp``."""
-
     dag_id: Identifier
     root: NodeId
     indicator_naming: str
@@ -39,16 +35,12 @@ class PathDagOp(LiteSpecModel):
 
 
 class PathDAGSerialization(LiteSpecModel):
-    """§3 ``PathDAGSerialization``."""
-
     representation: str = "dag"
     dag_serialization: str  # "inline" | "embedded" | "external"
     external_format: Optional[str] = None
 
 
 class PathDAGArtifact(LiteSpecModel):
-    """§3 ``PathDAGArtifact``."""
-
     canonical_format: str = "smt-lib2"
     smt2_form_hash: str
     clause_order: str = "topological_parent_before_child"
@@ -57,8 +49,6 @@ class PathDAGArtifact(LiteSpecModel):
 
 
 class InlineAxiomStream(LiteSpecModel):
-    """§3 ``InlineAxiomStream``."""
-
     kind: str = "inline"
     axioms: list[str] = []
     smt2_form_hash: str

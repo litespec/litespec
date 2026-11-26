@@ -1,0 +1,55 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_gpio_dir_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "GPIO_DIR",
+              "node": "Var"
+            },
+            {
+              "name": "mode",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_write",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "mode",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pin_mode",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_gpio",
+  "requirement": "REQ_gpio_dir_001",
+  "source": {
+    "file": "requirements/drivers_gpio.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "direction of the selected pin (0 in, 1 out)",
+      "name": "pin_mode",
+      "type": "Nat"
+    }
+  ],
+  "title": "configure a pin as input or output"
+}

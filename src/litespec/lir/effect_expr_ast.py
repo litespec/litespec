@@ -1,17 +1,11 @@
-"""Frozen ``EffectExpr`` AST (§7.5).
-
-The AST is immutable (frozen dataclasses). It carries the ``fv``, ``bound``, and
-``substitute`` scope-model operations directly, per §7.5.1.
-"""
+# src/litespec/lir/effect_expr_ast.py
+#
+# Frozen ``EffectExpr`` AST. The AST is immutable (frozen dataclasses). It carries the ``fv``, ``bound``, and ``substitute`` scope-model operations directly.
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Optional
-
-# --------------------------------------------------------------------------- #
-# Expressions (§7.5: BoolExpr | ArithmeticExpr)
-# --------------------------------------------------------------------------- #
 
 
 @dataclass(frozen=True)
@@ -138,11 +132,6 @@ class Index(Expr):
 
     def identifiers(self) -> set[str]:
         return self.base.identifiers() | self.index.identifiers()
-
-
-# --------------------------------------------------------------------------- #
-# Effect expressions (§7.5)
-# --------------------------------------------------------------------------- #
 
 
 @dataclass(frozen=True)
@@ -298,6 +287,34 @@ class Quantified(EffectExpr):
             renamed = rename_var(self.body, self.name, fresh)
             return Quantified(self.quantifier, fresh, self.type, self.domain, renamed.substitute(x, e, ctx))
         return Quantified(self.quantifier, self.name, self.type, self.domain, self.body.substitute(x, e, ctx))
+
+
+@dataclass(frozen=True)
+class Choice(EffectExpr):
+    """Demonic value choice: ``choose x : T in D, body`` — the environment picks
+    any ``x`` in domain ``D`` and then ``body`` runs. The specification-language
+    nondeterminism primitive (device FIFO fill, IRQ arrival, replica failure);
+    produced by authored specs only, never by C extraction."""
+
+    name: str
+    type: str
+    domain: str
+    body: EffectExpr
+
+    def fv(self, ctx=None):
+        return _domain_identifiers(self.domain) | (self.body.fv(ctx) - {self.name})
+
+    def bound(self, ctx=None):
+        return {self.name} | self.body.bound(ctx)
+
+    def substitute(self, x, e, ctx=None):
+        if x == self.name:
+            return Choice(self.name, self.type, self.domain, self.body)
+        if self.name in e.identifiers():
+            fresh = fresh_rename(self.name, e.identifiers() | self.body.fv(ctx) | self.body.bound(ctx) | {x})
+            renamed = rename_var(self.body, self.name, fresh)
+            return Choice(fresh, self.type, self.domain, renamed.substitute(x, e, ctx))
+        return Choice(self.name, self.type, self.domain, self.body.substitute(x, e, ctx))
 
 
 @dataclass(frozen=True)
@@ -528,11 +545,6 @@ class Return(EffectExpr):
         return Return(subst_expr(self.expr, x, e) if self.expr is not None else None)
 
 
-# --------------------------------------------------------------------------- #
-# expression helpers
-# --------------------------------------------------------------------------- #
-
-
 def subst_expr(expr: Expr, x: str, e: Expr) -> Expr:
     """Capture-avoiding substitution at the expression level (no binders here)."""
     if isinstance(expr, Var):
@@ -586,7 +598,7 @@ def _domain_identifiers(domain: str) -> set[str]:
 
 
 def render_expr(expr: Expr) -> str:
-    """Render an ``Expr`` back to its canonical string form (§7.5)."""
+    """Render an ``Expr`` back to its canonical string form."""
     if isinstance(expr, BoolLit):
         return "true" if expr.value else "false"
     if isinstance(expr, IntLit):

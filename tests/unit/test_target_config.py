@@ -1,4 +1,6 @@
-"""Target requirements configuration (config/targets/)."""
+# tests/unit/test_target_config.py
+#
+# Target requirements configuration (config/targets/).
 
 import pytest
 

@@ -1,0 +1,70 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_ramfs_write_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "left": {
+            "name": "size",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "n",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "size",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "total_size",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "n",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "total_size",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "ramfs",
+  "requirement": "REQ_ramfs_write_001",
+  "source": {
+    "file": "requirements/ramfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "file size in bytes",
+      "name": "size",
+      "type": "Nat"
+    },
+    {
+      "description": "sum of all file sizes in the store",
+      "name": "total_size",
+      "type": "Nat"
+    }
+  ],
+  "title": "write appends bytes and accounts the file size"
+}

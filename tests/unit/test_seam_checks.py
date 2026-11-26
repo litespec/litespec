@@ -1,4 +1,6 @@
-"""Seam-level equivalence checks — the checks are now real."""
+# tests/unit/test_seam_checks.py
+#
+# Seam-level equivalence checks — the checks are now real.
 
 from litespec.equivalence.dispatch import dispatch
 from litespec.equivalence.verifier import verify_function

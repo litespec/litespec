@@ -1,4 +1,6 @@
-"""Differential equivalence layer records (§9.8, §9.13)."""
+# src/litespec/schema/equivalence_model.py
+#
+# Differential equivalence layer records.
 
 from __future__ import annotations
 
@@ -21,16 +23,12 @@ from litespec.schema.verification_layer import RefinementObligation
 
 
 class ObservableProjection(LiteSpecModel):
-    """§9.8 ``ObservableProjection``."""
-
     name: Identifier
     source: ProjectionSource
     description: str
 
 
 class CommonFunctionality(LiteSpecModel):
-    """§9.8 ``CommonFunctionality``."""
-
     name: Identifier
     abi_ref: str
     observable_projections: list[ObservableProjection] = []
@@ -38,8 +36,6 @@ class CommonFunctionality(LiteSpecModel):
 
 
 class ExtendedFunctionality(LiteSpecModel):
-    """§9.8 ``ExtendedFunctionality``."""
-
     name: Identifier
     abi_ref: Optional[str] = None
     native_contract: str
@@ -48,8 +44,6 @@ class ExtendedFunctionality(LiteSpecModel):
 
 
 class FunctionalSurface(LiteSpecModel):
-    """§9.8 ``FunctionalSurface``."""
-
     name: Identifier
     common_functionality: list[CommonFunctionality] = []
     extended_functionality: Optional[list[ExtendedFunctionality]] = None
@@ -57,16 +51,12 @@ class FunctionalSurface(LiteSpecModel):
 
 
 class CoverageTarget(LiteSpecModel):
-    """§9.13 ``CoverageTarget``."""
-
     operations_covered: float
     projection_depth: int
     boundary_cases: bool
 
 
 class ContextGenerator(LiteSpecModel):
-    """§9.13 ``ContextGenerator``."""
-
     kind: ContextGeneratorKind
     seed: int
     cardinality: Optional[int] = None
@@ -75,16 +65,12 @@ class ContextGenerator(LiteSpecModel):
 
 
 class SealingModel(LiteSpecModel):
-    """§9.13 ``SealingModel``."""
-
     mechanism: SealingMechanism
     reachable_without_extended: bool
     evidence: Optional[WitnessArtifact] = None
 
 
 class DependencyAssumption(LiteSpecModel):
-    """§9.14 ``DependencyAssumption``."""
-
     module_ref: SpecId
     observable_ref: Identifier
     behavior: EquivalenceRelation
@@ -92,53 +78,39 @@ class DependencyAssumption(LiteSpecModel):
 
 
 class AssumptionSet(LiteSpecModel):
-    """§9.14 ``AssumptionSet``."""
-
     dependencies: list[DependencyAssumption] = []
     invariants: list[str] = []
 
 
 class Guarantee(LiteSpecModel):
-    """§9.14 ``Guarantee``."""
-
     observable_ref: Identifier
     behavior: EquivalenceRelation
     evidence: WitnessArtifact
 
 
 class GuaranteeSet(LiteSpecModel):
-    """§9.14 ``GuaranteeSet``."""
-
     guarantees: list[Guarantee] = []
 
 
 class Tolerance(LiteSpecModel):
-    """§9.8 ``Tolerance``."""
-
     metric: str
     bound: str
     rationale: str
 
 
 class ContextSubset(LiteSpecModel):
-    """§9.8 ``ContextSubset``."""
-
     subset_of: Identifier
     filter_expr: Optional[str] = None
     notes: Optional[str] = None
 
 
 class ContextSplitRule(LiteSpecModel):
-    """§9.8 ``ContextSplitRule``."""
-
     kind: ContextSplitKind
     partition_of: Identifier
     evidence: Optional[WitnessArtifact] = None
 
 
 class EquivalenceSubPart(LiteSpecModel):
-    """§9.8 ``EquivalenceSubPart``."""
-
     name: Identifier
     lir_fragment: LIRNodeRef
     relation: EquivalenceRelation
@@ -148,8 +120,6 @@ class EquivalenceSubPart(LiteSpecModel):
 
 
 class EquivalenceDecomposition(LiteSpecModel):
-    """§9.8 ``EquivalenceDecomposition``."""
-
     parent: Identifier
     sub_parts: list[EquivalenceSubPart] = []
     contract_split: ContractSplitRule
@@ -159,8 +129,6 @@ class EquivalenceDecomposition(LiteSpecModel):
 
 
 class EquivalenceModel(LiteSpecModel):
-    """§9.8 ``EquivalenceModel``."""
-
     auto_inject: Optional[bool] = None
     relation: EquivalenceRelation
     common_surface: Optional[FunctionalSurface] = None

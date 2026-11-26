@@ -1,4 +1,6 @@
-"""C expression → LIR ``Expr`` mapping (Phase 2)."""
+# src/litespec/extraction/expression_mapping.py
+#
+# C expression → LIR ``Expr`` mapping.
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""SMACK backend adapter (Phase 6)."""
+# src/litespec/backends/smack_backend.py
+#
+# SMACK backend adapter.
 
 from __future__ import annotations
 

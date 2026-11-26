@@ -1,0 +1,72 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_vfs_read_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "fd",
+              "node": "Var"
+            },
+            {
+              "name": "count",
+              "node": "Var"
+            }
+          ],
+          "name": "read_bytes",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "bytes_read",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "offset",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "bytes_read",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "offset",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "vfs",
+  "requirement": "REQ_vfs_read_001",
+  "source": {
+    "file": "requirements/vfs.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "current file offset",
+      "name": "offset",
+      "type": "Nat"
+    },
+    {
+      "description": "bytes returned by the read",
+      "name": "bytes_read",
+      "type": "Nat"
+    }
+  ],
+  "title": "read advances the file offset by the bytes returned"
+}

@@ -1,4 +1,6 @@
-"""Observation spaces (§9.8)."""
+# src/litespec/equivalence/observation_spaces.py
+#
+# Observation spaces.
 
 from __future__ import annotations
 

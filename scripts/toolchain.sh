@@ -53,7 +53,6 @@ if command -v rustup >/dev/null 2>&1 || command -v rustc >/dev/null 2>&1; then
   rustup target add x86_64-unknown-linux-gnu armv7a-none-eabi 2>/dev/null \
     || echo "toolchain: WARN — rustup target add failed; install the stds manually"
   # Copy the std libs out of the rustup sysroot so the wrapper's --sysroot works.
-  local SYSROOT
   SYSROOT="$(rustc --print sysroot 2>/dev/null || echo "")"
   if [ -n "$SYSROOT" ] && [ -d "$SYSROOT/lib/rustlib" ]; then
     cp -r "$SYSROOT/lib/rustlib/." "$RUSTSYSROOT/lib/rustlib/" 2>/dev/null || true

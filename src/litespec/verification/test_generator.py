@@ -1,10 +1,6 @@
-"""Auto-generation of unit/integration tests for a ported target (Phase 8).
-
-Turns the LiteSpec verification pipeline into a self-contained pytest module: for
-every ported function it emits a ``verify_function`` test (structural + concrete +
-differential, whichever applies), plus a coverage test that asserts there are no
-``mismatch``-classified functions and that every function is covered.
-"""
+# src/litespec/verification/test_generator.py
+#
+# Auto-generation of unit/integration tests for a ported target. Turns the LiteSpec verification pipeline into a self-contained pytest module: for every ported function it emits a ``verify_function`` test (structural + concrete + differential, whichever applies), plus a coverage test that asserts there are no ``mismatch``-classified functions and that every function is covered.
 
 from __future__ import annotations
 

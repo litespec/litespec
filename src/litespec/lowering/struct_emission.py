@@ -1,4 +1,6 @@
-"""Rust struct emission (Phase 4): generate ``#[repr(C)] struct`` definitions."""
+# src/litespec/lowering/struct_emission.py
+#
+# Rust struct emission: generate ``#[repr(C)] struct`` definitions.
 
 from __future__ import annotations
 

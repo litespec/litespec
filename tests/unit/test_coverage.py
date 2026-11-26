@@ -1,4 +1,6 @@
-"""Verification-coverage classification + test auto-generation."""
+# tests/unit/test_coverage.py
+#
+# Verification-coverage classification + test auto-generation.
 
 from litespec.equivalence.coverage import classify_function, coverage_report, format_coverage
 from litespec.verification import generate_tests

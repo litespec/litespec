@@ -1,4 +1,6 @@
-"""Comprehensive path-DAG, progressive-lowering, and misc unit tests."""
+# tests/unit/test_dag_and_misc.py
+#
+# Comprehensive path-DAG, progressive-lowering, and misc unit tests.
 
 import pytest
 

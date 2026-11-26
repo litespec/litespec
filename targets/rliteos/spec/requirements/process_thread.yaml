@@ -1,0 +1,293 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: process_thread
+  display_name: rliteos process and thread model (requirements-only)
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_pt_status_001
+  title: rliteos has no process or thread support yet; this spec is requirements-only
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Current state (measured): the target has no scheduler, no task/thread
+      module, no process model and no user mode; the only artifact is the arch-level
+      context-switch scaffold targets/rliteos/arch/task_switch.S (save/restore r4-r11,
+      referenced by README.md). This document specifies the model; implementation
+      is not scheduled. The dangling references it grounds: driver specs use Ctx:
+      thread/isr, the driver domain''s concurrency machinery assumes task preemption,
+      and the RHFS/driver-domain revisit triggers wait on multi-process user mode.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: scheduler_absent = true
+      description: no scheduler implementation exists yet
+    performance: []
+- id: REQ_pt_thread_model_001
+  title: Threads follow the LiteOS task-state model
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'LiteOS-A LOS_TASK_STATUS semantics (kernel/base/core/los_task.c):
+      a task is ready, running, blocked (pending on a sync primitive), or exited;
+      exactly one task runs per CPU; creation registers the task in the task set.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: running_count <= 1
+      description: at most one running task per CPU
+    invariants:
+    - expression: running implies ready_or_running
+      description: a running task came from the ready set
+    performance: []
+  state_machine:
+    state_variables:
+    - name: tasks
+      type: Set<Nat>
+      description: registered task ids
+    - name: running
+      type: Nat
+      description: the running task id
+    init:
+      description: Initial state
+      expression: tasks = {}
+    actions:
+    - name: REQ_pt_thread_model_001
+      trigger: call
+      guard: 'true'
+      effect: seq { tasks' = (tasks \ {tid}) ∪ {tid}; running' = tid }
+      context: thread
+- id: REQ_pt_sched_001
+  title: Scheduling is priority-based and preemptive
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'LiteOS-A los_sched.c semantics: the scheduler picks the highest-priority
+      ready task; a higher-priority ready task preempts the running one; the timer
+      tick (drivers_timer requirements) drives the preemption point.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: running = argmax(priority, ready)
+      description: the highest-priority ready task runs
+    invariants:
+    - expression: no_ready_task_higher_than_running
+      description: preemption leaves no higher-priority ready task waiting
+    performance: []
+  state_machine:
+    state_variables:
+    - name: running
+      type: Nat
+      description: the running task id
+    init:
+      description: Initial state
+      expression: running = 0
+    actions:
+    - name: REQ_pt_sched_001
+      trigger: event
+      guard: 'true'
+      effect: seq { running' = next_ready }
+      context: thread
+- id: REQ_pt_isr_001
+  title: 'ISR semantics: preempt threads, never block'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Formalizes the Ctx: isr usage in the driver specs: an interrupt
+      preempts the running task; ISR code must not block on any sync primitive; ISRs
+      run to completion (no preemption by other ISRs of equal or lower priority).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: no_blocking_in_isr = true
+      description: no ISR waits on a semaphore/mutex
+    - expression: isr_runs_to_completion = true
+      description: an ISR is never preempted by an equal-or-lower-priority ISR
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: 'corpus-wide guard: every Ctx: isr requirement action''s LIR is
+        checked for blocking constructs (no while loops, no sync calls) — the driver
+        specs'' isr actions carry mmio_write only'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_pt_ctx_switch_001
+  title: The context switch preserves the callee-saved registers
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The existing scaffold targets/rliteos/arch/task_switch.S saves/restores
+      r4-r11 (README.md); any scheduler built on it must preserve the callee-saved
+      set across switches, so a resumed task observes its registers unchanged.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: callee_saved_preserved = true
+      description: r4-r11 restored on resume
+    invariants: []
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: 'static scaffold check: arch/task_switch.S saves and restores r4-r11
+        (callee-saved set)'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_pt_sync_001
+  title: Sync primitives follow LiteOS semaphore/mutex semantics
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'kernel/base/ipc reference: counting semaphores (post increments,
+      wait blocks at zero) and mutexes with priority inheritance; blocking is thread-context
+      only (REQ_pt_isr_001).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: semaphore_count_ge_0 = true
+      description: a semaphore count never goes negative
+    - expression: mutex_owner_single = true
+      description: a mutex has at most one owner at a time
+    performance: []
+- id: REQ_pt_process_001
+  title: The process model is dormant until the syscall seam activates
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Per the boundary policy (kernel_user_boundary.yaml): the kernel-side
+      user support (process management, user stacks — LiteOS kernel/user/ los_user_init)
+      belongs in the kernel repo and stays unimplemented until the LOS syscall seam
+      activates; user-space apps arrive in a separate tree. This record defines what
+      ''multi-process user mode exists'' means for the revisit triggers.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: process_support_dormant = true
+      description: no process model or user mode exists yet
+    performance: []
+- id: REQ_pt_revisit_001
+  title: The multi-process condition for the RHFS and driver-domain revisit triggers
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Defines the condition REQ_rhfs_placement_001 (R4 user-space storage
+      service) and the driver-domain discovery growth wait on: a process model exists,
+      user mode runs user-space tasks, and the LOS syscall seam is active (kernel_user_boundary.yaml
+      REQ_boundary_syscall_001). Until all three hold, both revisit triggers are unreached.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: multi_process_condition = process_model and user_mode and syscall_seam
+      description: the trigger condition is explicit
+    performance: []
+- id: REQ_pt_provenance_001
+  title: The process/thread requirements are traceable to the LiteOS-A sources
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Pinned reference: third_party/liteos @ 1b5d3de — kernel/base/core/los_task.c
+      (task states), kernel/base/sched/los_sched.c (priority preemption), kernel/base/core/los_process.c
+      (processes), kernel/base/ipc (sem/mutex), kernel/user/ (kernel-side user support).
+      Function-linked extraction enriches these records when the scheduler is ported.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: extraction_source_pinned = true
+      description: third_party/liteos @ 1b5d3de is the pinned reference
+    performance: []
+- id: REQ_pt_impl_001
+  title: The process/thread spec is enforced by static guards; the runtime stays unscheduled
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: tests/integration/test_process_thread.py
+      enforces what the spec demands now — no scheduler/process implementation exists
+      (REQ_pt_status_001 holds), the task_switch.S scaffold preserves r4-r11 (REQ_pt_ctx_switch_001),
+      every Ctx: isr requirement LIR action across the corpus is non-blocking (REQ_pt_isr_001
+      — the LIR is the input to the policy check), the process seams stay dormant
+      (REQ_pt_process_001), and the two process_thread LIR actions parse/decompose
+      with artifacts. The scheduler/process runtime is deliberately not implemented
+      — the revisit condition (REQ_pt_revisit_001) is unreached.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: pt_guards_active = true
+      description: pt_guards_active = true
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: process/thread static guards (5 tests)
+      verification_status: approximate
+    properties: []
+    refinement: []

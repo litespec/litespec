@@ -1,4 +1,6 @@
-"""Top-level C→LIR extraction (Phase 2): parse C, select a function, map to LIR."""
+# src/litespec/extraction/c_to_lir.py
+#
+# Top-level C→LIR extraction: parse C, select a function, map to LIR.
 
 from __future__ import annotations
 

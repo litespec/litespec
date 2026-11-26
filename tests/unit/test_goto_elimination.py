@@ -1,4 +1,6 @@
-"""Forward-goto elimination."""
+# tests/unit/test_goto_elimination.py
+#
+# Forward-goto elimination.
 
 from litespec.lir.effect_expr_ast import (
     Assign,

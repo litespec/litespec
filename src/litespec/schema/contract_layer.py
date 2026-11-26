@@ -1,4 +1,6 @@
-"""Contract layer schema (§6)."""
+# src/litespec/schema/contract_layer.py
+#
+# Contract layer schema.
 
 from __future__ import annotations
 
@@ -22,15 +24,11 @@ from litespec.schema.primitives import Identifier, Predicate
 
 
 class SideEffect(LiteSpecModel):
-    """§6.1 ``SideEffect ::= { name, description }``."""
-
     name: Identifier
     description: str
 
 
 class ABIEntry(LiteSpecModel):
-    """§6.1 ``ABIEntry``."""
-
     name: Identifier
     return_value_semantics: str
     error_codes: list[str] = []
@@ -43,37 +41,27 @@ class ABIEntry(LiteSpecModel):
 
 
 class ABICompatibility(LiteSpecModel):
-    """§6.1 ``ABICompatibility ::= { entries }``."""
-
     entries: list[ABIEntry] = []
 
 
 class RegisterConstraint(LiteSpecModel):
-    """§6.1 ``RegisterConstraint ::= { register, role, constraint? }``."""
-
     register_: str = Field(alias="register")
     role: RegisterRole
     constraint: Optional[str] = None
 
 
 class MemoryFence(LiteSpecModel):
-    """§6.1 ``MemoryFence ::= { kind, scope }``."""
-
     kind: FenceKind
     scope: FenceScope
 
 
 class AtomicInstruction(LiteSpecModel):
-    """§6.1 ``AtomicInstruction ::= { name, semantics, alignment? }``."""
-
     name: str
     semantics: str
     alignment: Optional[int] = None
 
 
 class AssemblyContract(LiteSpecModel):
-    """§6.1 ``AssemblyContract``."""
-
     register_constraints: list[RegisterConstraint] = []
     memory_fences: list[MemoryFence] = []
     atomic_instructions: list[AtomicInstruction] = []
@@ -81,15 +69,11 @@ class AssemblyContract(LiteSpecModel):
 
 
 class PriorityInvariant(LiteSpecModel):
-    """§6.1 ``PriorityInvariant ::= { expression, description }``."""
-
     expression: str
     description: str
 
 
 class PriorityInheritanceContract(LiteSpecModel):
-    """§6.1 ``PriorityInheritanceContract``."""
-
     enabled: bool
     protocol: PriorityProtocol
     transitive: bool
@@ -97,8 +81,6 @@ class PriorityInheritanceContract(LiteSpecModel):
 
 
 class WCETModel(LiteSpecModel):
-    """§6.1 ``WCETModel``."""
-
     method: WcetMethod
     entry_point: str
     call_graph: str
@@ -107,8 +89,6 @@ class WCETModel(LiteSpecModel):
 
 
 class PerformanceContract(LiteSpecModel):
-    """§6.1 ``PerformanceContract``."""
-
     metric: str
     expression: str
     unit: Optional[str] = None
@@ -120,16 +100,12 @@ class PerformanceContract(LiteSpecModel):
 
 
 class LoopInvariantClause(LiteSpecModel):
-    """§6.1 ``LoopInvariantClause ::= { family, expr, scope }``."""
-
     family: str
     expr: str
     scope: str
 
 
 class ContractLayer(LiteSpecModel):
-    """§6.1 ``ContractLayer``."""
-
     preconditions: list[Predicate] = []
     postconditions: list[Predicate] = []
     invariants: list[Predicate] = []

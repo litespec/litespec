@@ -1,4 +1,6 @@
-"""Verus loop-``invariant`` synthesis from contract loop invariants (Phase 5)."""
+# src/litespec/annotation/verus_invariant_synthesis.py
+#
+# Verus loop-``invariant`` synthesis from contract loop invariants.
 
 from __future__ import annotations
 

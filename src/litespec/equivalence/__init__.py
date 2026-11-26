@@ -1,5 +1,3 @@
-"""Layered equivalence-check verification (Phase 8)."""
-
 from litespec.equivalence.coverage import classify_function, coverage_report, format_coverage
 from litespec.equivalence.layered_ec import run_layered_ec
 from litespec.equivalence.obligation_generator import SEAM_ARTIFACTS, generate_obligations

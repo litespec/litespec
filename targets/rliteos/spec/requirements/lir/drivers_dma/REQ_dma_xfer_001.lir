@@ -1,0 +1,43 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_dma_xfer_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "len",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "transferred",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_dma",
+  "requirement": "REQ_dma_xfer_001",
+  "source": {
+    "file": "requirements/drivers_dma.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "words transferred so far",
+      "name": "transferred",
+      "type": "Nat"
+    },
+    {
+      "description": "requested transfer length",
+      "name": "len",
+      "type": "Nat"
+    }
+  ],
+  "title": "start a transfer of len words from src to dst"
+}

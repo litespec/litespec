@@ -1,9 +1,6 @@
-"""``verify-ec``: layered equivalence checking (Phase 8).
-
-Runs the five seam obligations (C↔LIR, LIR↔Unsafe, Unsafe↔Safe, LIR↔ISIR,
-Safe↔ISIR) on one or more C functions and records the refinement chain
-``T_C ⊑ T_LIR ⊑ T_Unsafe ⊑ T_Safe ⊑_α T_ISIR``.
-"""
+# src/litespec/cli/verify_ec_command.py
+#
+# ``verify-ec``: layered equivalence checking. Runs the five seam obligations (C↔LIR, LIR↔Unsafe, Unsafe↔Safe, LIR↔ISIR, Safe↔ISIR) on one or more C functions and records the refinement chain ``T_C ⊑ T_LIR ⊑ T_Unsafe ⊑ T_Safe ⊑_α T_ISIR``.
 
 from __future__ import annotations
 
@@ -17,7 +14,7 @@ from litespec.type_mapping import load_type_model
 def verify_ec_command(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
         prog="litespec verify-ec",
-        description="Layered equivalence checking (Phase 8)",
+        description="Layered equivalence checking",
     )
     parser.add_argument("file", help="path to a .c source file")
     parser.add_argument("--function", "-f", action="append", dest="functions", help="function to verify (repeatable)")

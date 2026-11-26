@@ -1,4 +1,6 @@
-"""Verus ``requires`` synthesis from contract preconditions (Phase 5)."""
+# src/litespec/annotation/verus_requires_synthesis.py
+#
+# Verus ``requires`` synthesis from contract preconditions.
 
 from __future__ import annotations
 

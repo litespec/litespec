@@ -1,0 +1,109 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_dma
+  display_name: drivers_dma
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_dma_xfer_001
+  title: start a transfer of len words from src to dst
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_dma.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The engine copies exactly len words; alignment is a precondition
+      so the word-addressable model holds without partial-word cases.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: src_aligned = true
+      description: src_aligned = true
+    - expression: dst_aligned = true
+      description: dst_aligned = true
+    - expression: len > 0
+      description: len > 0
+    postconditions:
+    - expression: transferred = len
+      description: transferred = len
+    invariants:
+    - expression: transferred <= len
+      description: transferred <= len
+    performance: []
+  state_machine:
+    state_variables:
+    - name: transferred
+      type: Nat
+      description: words transferred so far
+    - name: len
+      type: Nat
+      description: requested transfer length
+    init:
+      description: Initial state
+      expression: transferred = 0
+    actions:
+    - name: REQ_dma_xfer_001
+      trigger: event
+      guard: 'true'
+      effect: seq { transferred' = len }
+      context: thread
+- id: REQ_dma_done_001
+  title: completion raises exactly one interrupt
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_dma.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The completion IRQ fires once per transfer and is acknowledged by
+      the driver before the next transfer starts.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: transferred = len
+      description: transferred = len
+    postconditions:
+    - expression: irq_pending = false
+      description: irq_pending = false
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables: []
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_dma_done_001
+      trigger: event
+      guard: 'true'
+      effect: seq { guard transferred = len; mmio_write(DMA_IRQ_CLEAR, 1) }
+      context: isr
+- id: REQ_dma_safe_001
+  title: no overlapping transfer windows
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_dma.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Two transfers over overlapping regions are serialized; the driver
+      must not start a new transfer into a region with one in flight.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: in_flight ⊆ allocated
+      description: in_flight ⊆ allocated
+    performance: []

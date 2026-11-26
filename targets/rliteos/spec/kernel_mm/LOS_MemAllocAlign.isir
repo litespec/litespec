@@ -38,31 +38,45 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_MemAllocAlign
     action:
-    - (write size 2)
-    - (write useSize (sub (add (read size) (read boundary)) 1))
-    - (write poolHead (read pool))
+    - (write useSize (sub (add size boundary) 1))
+    - (write poolHead pool)
     - (write ptr 0)
     - (write alignedPtr 0)
-    - (LOS_SpinLockSave AddrOf(target=Field(base=Var(name='poolHead'), name='spinlock'))
-      AddrOf(target=Var(name='intSave')))
-    - (write ptr (OsMemAlloc (read pool) (read useSize) (read intSave)))
-    - (LOS_SpinUnlockRestore AddrOf(target=Field(base=Var(name='poolHead'), name='spinlock'))
-      (read intSave))
-    - (write alignedPtr (& (sub (add (UINTPTR (read ptr)) (read boundary)) 1) (^ -1
-      (UINTPTR (sub (read boundary) 1)))))
-    - (read __break__)
+    - (LOS_SpinLockSave (add (read poolHead) 233) (addr (read intSave)))
+    - (write ptr (OsMemAlloc pool (read useSize) (read intSave)))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
+    - (write alignedPtr (& (sub (add (UINTPTR (read ptr)) boundary) 1) (^ -1 (UINTPTR
+      (sub boundary 1)))))
     - (write gapSize (UINT32 (sub (UINTPTR (read alignedPtr)) (UINTPTR (read ptr)))))
     - (write allocNode (sub (read ptr) 1))
-    - (write (field (field (read allocNode) header) sizeAndFlag) (| (field (field
-      (read allocNode) header) sizeAndFlag) 1073741824))
+    - (mem_write mem (add (add (read allocNode) 0) 2) (| (mem_read mem (add (add (read
+      allocNode) 0) 2)) 1073741824))
     - (write gapSize (| (read gapSize) 1073741824))
     - (write (select (sub (UINTPTR (read alignedPtr)) 1) 0) (read gapSize))
     - (write ptr (read alignedPtr))
-    - (OsHookCall (read LOS_HOOK_TYPE_MEM_ALLOCALIGN) (read pool) (read ptr) (read
-      size) (read boundary))
+    - (OsHookCall (read LOS_HOOK_TYPE_MEM_ALLOCALIGN) pool (read ptr) size boundary)
+    notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule
+      emission | unsupported-op: write-to-input: ''size'' (C params are mutable; ISIR
+      inputs are not); unknown-operator: call ''LOS_SpinLockSave'' (no uninterpreted
+      functions in the InterScope DSL); field-offset-unknown: no word address for
+      &Var; unknown-operator: call ''OsMemAlloc'' (no uninterpreted functions in the
+      InterScope DSL); unknown-operator: call ''LOS_SpinUnlockRestore'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''UINTPTR'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''__break__'' (not
+      a module register/input); unknown-operator: call ''UINT32'' (no uninterpreted
+      functions in the InterScope DSL); field-offset-unknown: no word offset for Index
+      target; unknown-operator: call ''OsHookCall'' (no uninterpreted functions in
+      the InterScope DSL); unknown-register: read of ''LOS_HOOK_TYPE_MEM_ALLOCALIGN''
+      (not a module register/input)'
   inputs:
   - name: pool
     direction: input
@@ -91,6 +105,15 @@ module:
     - sig_ptr
     - sig_alignedPtr
     - sig_allocNode
+  conc_abstraction:
+    context: both
+    threads:
+    - task
+    - isr
+    rely: locked_state stable under environment
+    guarantee: locked_state invariant preserved
+    atomic_actions: []
+    notes: derived from 0 atomic action(s) + spin-lock section
   properties:
   - name: post_0
     kind: safety
@@ -100,4 +123,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

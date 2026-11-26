@@ -1,9 +1,6 @@
-"""C type → LIR ``TypeExpr`` modeling (Phase 2).
-
-C→LIR type decisions are delegated to the configured type model
-(``config/type-models/<name>.yaml``); this module only extracts the type text
-from tree-sitter and detects pointer declarators.
-"""
+# src/litespec/extraction/type_modeling.py
+#
+# C type → LIR ``TypeExpr`` modeling. C→LIR type decisions are delegated to the configured type model (``config/type-models/<name>.yaml``); this module only extracts the type text from tree-sitter and detects pointer declarators.
 
 from __future__ import annotations
 
@@ -28,7 +25,7 @@ def primitive_type_text(node: Optional[Node]) -> str:
 def c_type_to_type_expr(
     type_node: Optional[Node], *, pointer: bool = False, type_model: Optional[TypeModel] = None
 ) -> str:
-    """Map a C type node (+ pointer flag) to a §7.2 ``TypeExpr`` string."""
+    """Map a C type node (+ pointer flag) to a ``TypeExpr`` string."""
     text = primitive_type_text(type_node)
     return _tm(type_model).c_type_to_lir(text, pointer=pointer)
 

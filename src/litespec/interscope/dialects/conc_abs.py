@@ -1,10 +1,6 @@
-"""``ConcAbsDialect`` derivation — rely-guarantee for the concurrent fragment (Phase 10).
-
-Scans an LIR effect for the concurrency constructs already lowered (atomic RMW
-intrinsics, spin-lock acquire/release, the per-CPU cell) and derives a minimal
-rely-guarantee ``ConcAbsDialect``: atomic actions are indivisible and exempt from
-interference; a spin-lock critical section yields a ``rely``/``guarantee`` pair.
-"""
+# src/litespec/interscope/dialects/conc_abs.py
+#
+# ``ConcAbsDialect`` derivation — rely-guarantee for the concurrent fragment. Scans an LIR effect for the concurrency constructs already lowered (atomic RMW intrinsics, spin-lock acquire/release, the per-CPU cell) and derives a minimal rely-guarantee ``ConcAbsDialect``: atomic actions are indivisible and exempt from interference; a spin-lock critical section yields a ``rely``/``guarantee`` pair.
 
 from __future__ import annotations
 

@@ -1,4 +1,6 @@
-"""``repo-init`` command: initialize the full OpenHarmony manifest via the ``repo`` tool."""
+# src/litespec/cli/repo_init_command.py
+#
+# ``repo-init`` command: initialize the full OpenHarmony manifest via the ``repo`` tool.
 
 from __future__ import annotations
 
@@ -10,7 +12,6 @@ from pathlib import Path
 
 from litespec.targets import available_targets, load_target, resolve_target
 
-#: ``git-repo`` source mirror (the default Google Gerrit is often unreachable).
 DEFAULT_REPO_URL = "https://mirrors.tuna.tsinghua.edu.cn/git/git-repo/"
 
 

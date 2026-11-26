@@ -1,0 +1,112 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_uart_rx_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "UART_FR",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_read",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "fr",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "expr": {
+            "args": [
+              {
+                "name": "UART_FR",
+                "node": "Var"
+              }
+            ],
+            "name": "mmio_read",
+            "node": "Call"
+          },
+          "node": "Assign",
+          "target": {
+            "name": "fr",
+            "node": "Var"
+          }
+        },
+        "cond": {
+          "left": {
+            "name": "fr",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "node": "IntLit",
+            "value": 16
+          }
+        },
+        "node": "While"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "UART_DR",
+              "node": "Var"
+            }
+          ],
+          "name": "mmio_read",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "byte",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "rx_count",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "rx_count",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_uart",
+  "requirement": "REQ_uart_rx_001",
+  "source": {
+    "file": "requirements/drivers_uart.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "received octet count",
+      "name": "rx_count",
+      "type": "Nat"
+    }
+  ],
+  "title": "receive one octet, blocking until the RX FIFO is non-empty"
+}

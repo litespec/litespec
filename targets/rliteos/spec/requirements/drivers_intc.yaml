@@ -1,0 +1,165 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_intc
+  display_name: drivers_intc
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_intc_enable_001
+  title: enable an interrupt source
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_intc.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Enabling is idempotent; the source is added to the enabled set.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: irq in 0..255
+      description: irq in 0..255
+    postconditions:
+    - expression: enabled = enabled ∪ {irq}
+      description: enabled = enabled ∪ {irq}
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: enabled
+      type: Set<Nat>
+      description: enabled interrupt sources
+    - name: pending
+      type: Set<Nat>
+      description: pending interrupt sources
+    init:
+      description: Initial state
+      expression: enabled = {}
+    actions:
+    - name: REQ_intc_enable_001
+      trigger: event
+      guard: 'true'
+      effect: seq { enabled' = (enabled \ {irq}) ∪ {irq} }
+      context: thread
+- id: REQ_intc_disable_001
+  title: disable an interrupt source
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_intc.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Disabling removes the source; a disabled source never raises a dispatch.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: irq in 0..255
+      description: irq in 0..255
+    postconditions:
+    - expression: irq not in enabled
+      description: irq not in enabled
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables: []
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_intc_disable_001
+      trigger: event
+      guard: 'true'
+      effect: seq { enabled' = (enabled \ {irq}) ∪ {0} }
+      context: thread
+- id: REQ_intc_ack_001
+  title: acknowledge a delivered interrupt
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_intc.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Acknowledgment clears the pending bit and re-enables the controller's
+      delivery; runs in interrupt context.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: irq in pending
+      description: irq in pending
+    postconditions:
+    - expression: pending = pending \ {irq}
+      description: pending = pending \ {irq}
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables: []
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_intc_ack_001
+      trigger: event
+      guard: 'true'
+      effect: seq { pending' = (pending \ {irq}) ∪ {0}; mmio_write(IRQ_EOI, irq) }
+      context: isr
+- id: REQ_intc_route_001
+  title: only enabled sources are dispatched
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_intc.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The controller must never dispatch a source that is not in the enabled
+      set — the routing safety property.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: pending ⊆ enabled
+      description: pending ⊆ enabled
+    performance: []
+- id: REQ_intc_core_001
+  title: The interrupt-controller core is ISA-agnostic and written once
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_intc.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: drivers/intc/core.rs — IntcCore over IntcDevice
+      (enable_line/disable_line/ack/pending_mask) implements the SetUpdate state machine
+      (idempotent enable, disable removal, EOI ack, routed claim: only pending ∩ enabled
+      dispatched); bindings/ supplies the MMIO (GIC-style) and port-I/O (8259A-style)
+      access.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: core_isa_free = true
+      description: core_isa_free = true
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'drivers/intc/dual_isa_test.rs: the same IntcCore over the MMIO
+        and port-I/O bindings produces identical enable/disable/EOI sequences and
+        identical dispatch behavior'
+      verification_status: approximate
+    properties: []
+    refinement: []

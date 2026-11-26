@@ -1,4 +1,6 @@
-"""Exit-state records (§3)."""
+# src/litespec/schema/exit_state.py
+#
+# Implementation module for exit_state.
 
 from __future__ import annotations
 
@@ -10,15 +12,11 @@ from litespec.schema.primitives import Identifier, LabelPath, LIRNodeRef, NodeId
 
 
 class ProvenanceMap(LiteSpecModel):
-    """§3 ``ProvenanceMap ::= { node_map, hash }``."""
-
     node_map: dict[Identifier, LIRNodeRef] = {}
     hash: str
 
 
 class ExitStateModel(LiteSpecModel):
-    """§3 ``ExitStateModel``."""
-
     enabled: bool
     return_targets: list[LabelPath] = []
     break_targets: list[LabelPath] = []
@@ -27,8 +25,6 @@ class ExitStateModel(LiteSpecModel):
 
 
 class ExitDisjunct(LiteSpecModel):
-    """§3 ``ExitDisjunct``."""
-
     label: LabelPath = []
     target_kind: ExitTargetKind
     target_loop: Optional[Identifier] = None
@@ -38,6 +34,4 @@ class ExitDisjunct(LiteSpecModel):
 
 
 class ExitState(LiteSpecModel):
-    """§3 ``ExitState ::= { disjuncts }``."""
-
     disjuncts: list[ExitDisjunct] = []

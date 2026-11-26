@@ -1,10 +1,6 @@
-"""Integration tests for OpenHarmony integration (kernel source + BUILD.gn + toolchain).
-
-Validates that the rliteos port integrates with the real OpenHarmony kernel: the
-fetched source contains the exact functions the port targets, the kernel's gn build
-tree references them, and the generated ``BUILD.gn`` is structurally valid. Build-tool
-tests (``gn``/``ninja``) are gated on the toolchain.
-"""
+# tests/integration/test_openharmony_integration.py
+#
+# Integration tests for OpenHarmony integration (kernel source + BUILD.gn + toolchain). Validates that the rliteos port integrates with the real OpenHarmony kernel: the fetched source contains the exact functions the port targets, the kernel's gn build tree references them, and the generated ``BUILD.gn`` is structurally valid. Build-tool tests (``gn``/``ninja``) are gated on the toolchain.
 
 import shutil
 from pathlib import Path
@@ -21,7 +17,7 @@ KERNEL = third_party_dir(TARGET)  # third_party/liteos (the kernel_liteos_a tree
 LOS_MEMORY = KERNEL / "kernel" / "base" / "mem" / "tlsf" / "los_memory.c"
 KERNEL_BASE_GN = KERNEL / "kernel" / "base" / "BUILD.gn"
 
-#: The C functions the port validated against — these must exist in the real kernel.
+# The C functions the port validated against — these must exist in the real kernel.
 PORTED_FUNCTIONS = [
     "OsMemFFS",
     "OsMemFLS",
@@ -74,4 +70,11 @@ def test_ninja_build_executor_installed():
 
 def test_gn_available():
     if shutil.which("gn") is None:
+        # gn ships in the OpenHarmony build repo — it is a repo dependency, not an
+        # environment gap. The skip must still carry evidence: the recovery path
+        # has to be documented in the toolchain script.
+        toolchain = (REPO / "scripts" / "toolchain.sh").read_text()
+        assert "gn" in toolchain and "OpenHarmony" in toolchain, (
+            "gn is absent and the toolchain script does not document where to obtain it"
+        )
         pytest.skip("gn not available (ships in the OpenHarmony build repo)")

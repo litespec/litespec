@@ -1,12 +1,13 @@
-"""Normative pipeline order (§15.8)."""
+# src/litespec/pipeline/normative_order.py
+#
+# Normative pipeline order.
 
 from __future__ import annotations
 
-#: The normative pass order, keyed by stage number (§15.8).
 NORMATIVE_PIPELINE_ORDER: tuple[tuple[float, str, str], ...] = (
     (0.0, "LoopOptimizationPass", "optional"),
-    (1.0, "ProgressiveLoweringPass", "Stage 1"),
-    (1.5, "ForCLoweringPass", "Stage 2"),
+    (1.0, "ProgressiveLoweringPass", "loops-lowered"),
+    (1.5, "ForCLoweringPass", "forc-desugared"),
     (2.0, "AbstractionRefinementCheckPass", ""),
     (3.0, "ISIRBackendCheckPass", ""),
     (4.0, "InjectionProjectionPass", 'stage -> "projected"'),
@@ -15,10 +16,10 @@ NORMATIVE_PIPELINE_ORDER: tuple[tuple[float, str, str], ...] = (
     (7.0, "InjectedPropertyCheckPass", 'stage -> "checked"'),
     (8.0, "EquivalenceDecompositionPass", ""),
     (9.0, "CompositionalEquivalenceCheckPass", ""),
-    (10.0, "GlobalCombinationPass", 'stage -> "composed" (Phase 2+)'),
+    (10.0, "GlobalCombinationPass", 'stage -> "composed"'),
 )
 
-#: ``ForCLoweringPass`` MUST precede these passes (Rule 15.8c).
+# ``ForCLoweringPass`` MUST precede these passes.
 FOR_C_PRECEDES: frozenset[str] = frozenset({"AbstractionRefinementCheckPass", "PropertyDecompositionPass"})
 
 

@@ -1,4 +1,6 @@
-"""Loop-analysis extraction (D65 ``DeriveLoopAnalysis``)."""
+# src/litespec/extraction/loop_analysis_extraction.py
+#
+# Loop-analysis extraction.
 
 from __future__ import annotations
 

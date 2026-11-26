@@ -1,0 +1,124 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: kernel_user_boundary
+  display_name: user/kernel space boundary policy (LiteOS-A alignment)
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_boundary_policy_001
+  title: The kernel repo holds kernel-side code and kernel-side user support; user-space
+    apps live in separate trees
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_user_boundary.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'LiteOS-A evidence: the kernel_liteos_a repo contains kernel/user/
+      (los_user_init and user-stack support — the kernel side of the user/kernel boundary),
+      lib/libc (musl/newlib), and apps/init, while the full application ecosystem
+      lives in separate OpenHarmony repositories. The repo-level split IS the space
+      differentiation; rliteos''s spec folder mirrors the kernel repo, so kernel-side
+      records are kernel-side by construction and no per-record space tag is needed.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: kernel_repo_holds_kernel_side_only = true
+      description: the kernel-side spec folder mirrors the LiteOS-A kernel repo split
+    performance: []
+- id: REQ_boundary_syscall_001
+  title: The LOS syscall ABI is the only user-to-kernel seam; syscall_mapping and
+    ABIEntry are its reserved homes
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_user_boundary.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'LiteOS-A exposes the LOS_* syscall table (kernel/base/include/los_vm_syscall.h
+      and the kernel/user support). The schema reserves the syscall_mapping layer
+      (syscall number <-> LIR function binding, ABI) and ABIEntry (errno behavior,
+      return semantics) for exactly this seam. Policy: they stay unused until the
+      first syscall is implemented; from then on every user-reachable operation records
+      its mapping there. The errno ABI (REQ_vfs_errno_001) is the first boundary artifact.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: boundary_seam = syscall_abi
+      description: no other user-to-kernel channel exists
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'the first boundary artifact is already implemented: vfs-core VfsError::errno
+        discharges REQ_vfs_errno_001 (vfs-core contract suite, errno_abi_mapping test)'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_boundary_ctx_001
+  title: Ctx thread/isr is the kernel-internal axis; the user/kernel axis lives on
+    boundary records only
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_user_boundary.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Kernel-side records already use Ctx: thread/isr (the kernel-internal
+      execution axis). The user/kernel distinction is NOT a second per-record tag:
+      it is expressed structurally — the repo split (REQ_boundary_policy_001) and
+      the syscall ABI records (REQ_boundary_syscall_001). Adding a space tag to every
+      record would duplicate the repository-level split LiteOS-A itself uses.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: no_per_record_space_tag = true
+      description: space differentiation is structural, not a per-record annotation
+    performance: []
+- id: REQ_boundary_impl_001
+  title: The boundary policy is enforced by static conformance guards
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_user_boundary.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: tests/integration/test_kernel_user_boundary.py
+      enforces the policy mechanically — no user-space artifacts in the kernel tree,
+      the syscall_mapping/ipc layers stay unused until the first syscall, no per-record
+      space tags, and the boundary records stay contract-only (no LIR: the policy''s
+      operational semantics is the guard suite itself).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: policy_guards_active = true
+      description: policy_guards_active = true
+    performance: []
+  verification:
+    targets:
+    - tool: exclusion_checker
+      level: primary
+      description: static guards over the kernel tree and the requirement corpus
+      verification_status: approximate
+    properties: []
+    refinement: []

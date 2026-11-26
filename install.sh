@@ -13,9 +13,13 @@
 # Flags:
 #   (none)             Python environment + InterScope (default)
 #   --python-only      Python environment only
-#   --interscope-only  InterScope only (clone → verify → pin → its deps)
-#   --toolchain        Verify the portable toolchain under .tools/ (informational)
-#   --toolchain-install  Recreate the portable toolchain (.tools/ + .rustsysroot)
+#   --interscope       InterScope: clone → pin → Python deps → proof toolchains
+#                      (unless --skip-toolchains) → smoke verify. Idempotent —
+#                      re-run it to resume a partial install.
+#   --skip-toolchains  with --interscope: skip the opam/Kōika/ACL2 toolchains
+#   --toolchain        Portable toolchain: verify .tools/ + .rustsysroot and
+#                      install them when components are missing (informational
+#                      on hosts where the .deb toolchain cannot be built)
 #   --configure-llm=<p>  force an LLM provider: deepseek | openai | anthropic
 #   --no-configure-llm   skip the automatic LLM auto-detection (default: on)
 #   --rust-only        Rust toolchain + verification tools (best-effort, informational)
@@ -35,35 +39,35 @@ MODE="all"
 CLEAN=0
 CONFIGURE_LLM=1
 LLM_PROVIDER=""
-# Python version pin (override with e.g. `PY_VERSION=3.13 ./install.sh`).
+SKIP_TOOLCHAINS=0
 PY_VERSION="${PY_VERSION:-3.12}"
 for arg in "$@"; do
   case "$arg" in
     --python-only) MODE="python" ;;
     --rust-only) MODE="rust" ;;
-    --interscope-only) MODE="interscope" ;;
+    --interscope) MODE="interscope" ;;
     --backends-only) MODE="backends" ;;
     --toolchain) MODE="toolchain" ;;
-    --toolchain-install) MODE="toolchain-install" ;;
     --clean) CLEAN=1 ;;
     --configure-llm) CONFIGURE_LLM=1 ;;
     --configure-llm=*) CONFIGURE_LLM=1; LLM_PROVIDER="${arg#--configure-llm=}" ;;
     --no-configure-llm) CONFIGURE_LLM=0 ;;
+    --skip-toolchains) SKIP_TOOLCHAINS=1 ;;
     *) echo "install.sh: unknown flag: $arg" >&2; exit 2 ;;
   esac
 done
 
-# Build the flags forwarded to scripts/interscope.sh.
 IS_FLAGS=""
 if [ "$CONFIGURE_LLM" = 1 ]; then
   IS_FLAGS="--configure-llm${LLM_PROVIDER:+=${LLM_PROVIDER}}"
+fi
+if [ "$SKIP_TOOLCHAINS" = 1 ]; then
+  IS_FLAGS="$IS_FLAGS --skip-toolchains"
 fi
 
 log() { printf '\033[1;32m[install]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[install]\033[0m %s\n' "$*" >&2; }
 
-# Resolve uv robustly: PATH first, then common non-interactive-PATH locations
-# (conda, cargo, ~/.local). SSH non-interactive shells often lack these on PATH.
 if ! command -v uv >/dev/null 2>&1; then
   for c in "$HOME/miniconda3/bin" "$HOME/miniconda/bin" "$HOME/.cargo/bin" "$HOME/.local/bin"; do
     if [ -x "$c/uv" ]; then export PATH="$c:$PATH"; break; fi
@@ -86,7 +90,7 @@ case "$MODE" in
     uv sync --extra dev --python "${PY_VERSION}"
     log "python environment ready: ${ROOT}/.venv"
     log "installing InterScope (clone → verify → pin → deps)"
-    bash "$ROOT/scripts/interscope.sh" $IS_FLAGS || warn "InterScope install failed; run ./install.sh --interscope-only to retry"
+    bash "$ROOT/scripts/interscope.sh" $IS_FLAGS || warn "InterScope install failed; run ./install.sh --interscope to retry"
     ;;
   python)
     log "creating uv environment (python ${PY_VERSION})"
@@ -97,7 +101,15 @@ case "$MODE" in
     warn "Rust toolchain + verification tools (kani, verus, smack, rem, creusot) install is deferred (informational)."
     ;;
   toolchain)
-    log "verifying portable toolchain under .tools/"
+    missing=0
+    for p in .tools/bin/clang .tools/bin/ld.lld .tools/qemu-root/usr/bin/qemu-system-arm; do
+      if [ ! -x "$p" ] && [ ! -f "$p" ]; then missing=1; break; fi
+    done
+    if [ "$missing" = 1 ] || [ ! -d "$ROOT/../.rustsysroot/lib/rustlib/armv7a-none-eabi" ]; then
+      log "portable toolchain incomplete — installing (.tools/ + .rustsysroot)"
+      bash "$ROOT/scripts/toolchain.sh" || warn "portable toolchain install failed (see messages above)"
+    fi
+    log "verifying portable toolchain:"
     for p in .tools/bin/clang .tools/bin/ld.lld .tools/qemu-root/usr/bin/qemu-system-arm .tools/bin/gn; do
       if [ -x "$p" ] || [ -f "$p" ]; then
         log "  ok: $p"
@@ -112,10 +124,6 @@ case "$MODE" in
     fi
     log "activate with: source scripts/dev-env.sh"
     warn "components are workspace-local .deb-extracted equivalents (host /usr is read-only)"
-    ;;
-  toolchain-install)
-    log "recreating the portable toolchain (.tools/ + .rustsysroot)"
-    bash "$ROOT/scripts/toolchain.sh"
     ;;
   interscope)
     bash "$ROOT/scripts/interscope.sh" $IS_FLAGS

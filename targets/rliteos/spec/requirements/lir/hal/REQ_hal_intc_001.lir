@@ -1,0 +1,45 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_hal_intc_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "irq",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "irq",
+          "node": "Var"
+        },
+        "source": "enabled",
+        "target": "enabled"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "hal",
+  "requirement": "REQ_hal_intc_001",
+  "source": {
+    "file": "requirements/hal.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "enabled interrupt sources",
+      "name": "enabled",
+      "type": "Set<Nat>"
+    },
+    {
+      "description": "pending interrupt sources",
+      "name": "pending",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "Interrupt controller exposes the IRQ lifecycle"
+}

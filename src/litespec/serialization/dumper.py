@@ -1,4 +1,6 @@
-"""YAML dumping of schema models back to ``.litespec.yaml`` text."""
+# src/litespec/serialization/dumper.py
+#
+# YAML dumping of schema models back to ``.litespec.yaml`` text.
 
 from __future__ import annotations
 

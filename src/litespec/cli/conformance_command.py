@@ -1,4 +1,6 @@
-"""``conformance`` command: run the §2 criteria surface (Phase 9)."""
+# src/litespec/cli/conformance_command.py
+#
+# Implementation module for conformance_command.
 
 from __future__ import annotations
 
@@ -14,7 +16,9 @@ def conformance_command(argv: list[str]) -> int:
     placeholders = check_placeholders(doc)
 
     print(f"conformance: {path}")
-    print(f"  criteria: 1–{len(CONFORMANCE_CRITERIA)} declared; structural checks via well-formedness")
+    print(
+        f"  criteria: 1–{len(CONFORMANCE_CRITERIA)} documented; enforced subset = well-formedness rules + placeholder scan"
+    )
     print(f"  well-formedness: {'OK' if report.ok else 'VIOLATIONS'}")
     print(f"  placeholders: {'OK' if placeholders.ok else 'VIOLATIONS'}")
 

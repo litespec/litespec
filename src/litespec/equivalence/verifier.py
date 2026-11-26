@@ -1,4 +1,6 @@
-"""End-to-end formal verification of a single C function (Phase 8)."""
+# src/litespec/equivalence/verifier.py
+#
+# End-to-end formal verification of a single C function.
 
 from __future__ import annotations
 

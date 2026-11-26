@@ -1,4 +1,6 @@
-"""Map-expression synthesis for the abstraction relation α (Phase 3)."""
+# src/litespec/abstraction/map_expr_synthesis.py
+#
+# Map-expression synthesis for the abstraction relation α.
 
 from __future__ import annotations
 

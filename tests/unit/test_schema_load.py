@@ -1,4 +1,6 @@
-"""loading and dumping the §18.1 worked example."""
+# tests/unit/test_schema_load.py
+#
+# Implementation module for test_schema_load.
 
 from litespec.schema.document import LiteSpecDocument
 from litespec.serialization import dumps_litespec, load_litespec, loads_litespec
@@ -25,7 +27,7 @@ def test_spec_fields(mm_search_typed_binder_path):
     assert spec.decomposition.path_dag is not None
     assert len(spec.decomposition.path_dag.nodes) == 5
     assert spec.decomposition.fragment_complexity.path_dag_node_count == 5
-    assert spec.global_props is None  # lightweight record per Rule 9.17b
+    assert spec.global_props is None  # lightweight record
 
 
 def test_roundtrip_parses_again(mm_search_typed_binder_path):

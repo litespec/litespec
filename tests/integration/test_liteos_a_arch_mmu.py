@@ -1,8 +1,6 @@
-"""Integration tests for the ported LiteOS-A arch MMU page-table walk (los_arch_mmu.c).
-
-Verifies ``LOS_ArchMmuQuery`` — the L1/L2 descriptor walk that maps a virtual address
-to a physical address — against hand-built page tables in the flat word model.
-"""
+# tests/integration/test_liteos_a_arch_mmu.py
+#
+# Integration tests for the ported LiteOS-A arch MMU page-table walk (los_arch_mmu.c). Verifies ``LOS_ArchMmuQuery`` — the L1/L2 descriptor walk that maps a virtual address to a physical address — against hand-built page tables in the flat word model.
 
 import subprocess
 import tempfile
