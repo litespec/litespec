@@ -1,0 +1,40 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_iou_batch_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "seqno",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "seqno",
+          "node": "Var"
+        },
+        "source": "batch_drained",
+        "target": "batch_drained"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "io_uring",
+  "requirement": "REQ_iou_batch_001",
+  "source": {
+    "file": "requirements/io_uring.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "completions drained in batch rounds",
+      "name": "batch_drained",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "Batch submission and batch completion drain are first-class"
+}

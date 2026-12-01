@@ -1,0 +1,179 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: ebpf_lite
+  display_name: rliteos eBPF-lite probes — requirements-first (Phase V4 of the host-feature
+    roadmap)
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_ebpf_status_001
+  title: eBPF-lite is requirements-first; the probe registry is implemented now
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Current state (measured): no in-kernel bytecode execution exists,
+      and Virthub''s own klnk-ebpf is simulated — this domain matches that honesty.
+      Implementable now: the probe registry (attach/detach on named events) and the
+      bounded-execution discipline; the verifier and bytecode engine are the dormant
+      half.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: ebpf_domain_recorded = true
+      description: the eBPF-lite requirement domain exists
+    performance: []
+- id: REQ_ebpf_probe_001
+  title: Probes attach to named events and detach cleanly
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Probe semantics: a probe attaches to a named kernel event (the
+      driver-domain event hooks and the UFFD fault path are the attach points); detach
+      removes it; an unknown event rejects the attach; duplicate attach on one event
+      is rejected.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: attach_detach_are_clean
+      description: detach removes the probe; unknown events and duplicates are rejected
+    performance: []
+- id: REQ_ebpf_isolate_001
+  title: Probes are isolated and bounded
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Isolation discipline: a probe observes its event''s payload and
+      may return a report; it never mutates kernel state; its execution is bounded
+      (a step budget — the verifier-lite''s static check later, a runtime cap now).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: probes_do_not_mutate_kernel_state
+      description: probes are observers, not mutators
+    performance: []
+- id: REQ_ebpf_stride_001
+  title: The first consumer is fault-stride reporting on the UFFD batch path
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The consumer contract (Virthub''s klnk-ebpf does stride detection):
+      the uffd batch handler (REQ_uffd_handler_001) publishes its fault sequence as
+      the ''uffd_fault'' event; a stride probe reports consecutive-address runs. Requirements-only
+      until the seam and probes both exist; the event payload shape is specified now.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: uffd_fault_event_payload_specified = true
+      description: the fault event payload is specified before activation
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'test_uffd_stride.py — the model-level consumer wiring: the UFFD
+        batch trace feeds an uffd_fault probe whose payload run yields the correct
+        stride (3)'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_ebpf_prereq_001
+  title: The bytecode engine activates behind the syscall seam and the verifier-lite
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Activation chain: probe loading needs the syscall_mapping/ABIEntry
+      layers (kernel_user_boundary.yaml) and a verifier-lite (the bounded-execution
+      static check). The registry and runtime caps exist now; the engine does not.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: ebpf_active = syscall_seam and verifier_lite
+      description: the activation condition is explicit
+    performance: []
+- id: REQ_ebpf_revisit_001
+  title: eBPF-lite activates with the seam and the verifier
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Revisit trigger: the syscall seam activates AND the verifier-lite
+      exists. Order per the host-feature roadmap: registry (this doc, proven now)
+      → verifier → engine → stride reporting on the UFFD batch trace.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: revisit_trigger_explicit = true
+      description: the trigger is explicit
+    performance: []
+- id: REQ_ebpf_impl_001
+  title: The probe registry and runtime cap are implemented; the engine stays dormant
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/ebpf_lite (no_std) — a
+      probe registry (attach/detach with rejection rules) and a bounded-step runtime
+      cap; probes are observer closures with a step budget and cannot mutate kernel
+      state. The bytecode engine is deliberately not implemented (REQ_ebpf_prereq_001).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: bytecode_engine_dormant = true
+      description: no bytecode execution exists yet
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'ebpf_lite registry suite: attach/detach rejection rules, observer
+        isolation, step-budget cap'
+      verification_status: approximate
+    properties: []
+    refinement: []

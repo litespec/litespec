@@ -4,7 +4,8 @@ profile:
   version: 1.0.0
 module:
   name: vmm
-  display_name: rliteos user VMM — requirements-first (Phase V1 of the host-feature roadmap)
+  display_name: rliteos user VMM — requirements-first (Phase V1 of the host-feature
+    roadmap)
   phase: lightweight
   module_type: kernel
   source_repo: ''
@@ -13,20 +14,30 @@ module:
   extractor: litespec-requirements-yaml
 specs:
 - id: REQ_vmm_status_001
-  title: The user VMM is requirements-first today; the kernel-side core is implemented now
+  title: The user VMM is requirements-first today; the kernel-side core is implemented
+    now
   category: requirement
   priority: high
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "Current state (measured): rliteos has no user space (the process model is dormant, REQ_pt_process_001), no syscall seam (REQ_boundary_syscall_001), and the MMU HAL covers device-region mapping only (hal-core/src/mmu.rs). This document is the user-VMM requirement domain named by REQ_uffd_prereq_001. What is implementable now is the kernel-side core — page tables, VMA ranges, fault kinds, and the MOVE remap primitive — as a host-tested no_std crate; the per-process activation waits for the multi-process condition (REQ_pt_revisit_001) and the syscall seam."
+    line_range: []
+    excerpt: ''
+    context_note: 'Current state (measured): rliteos has no user space (the process
+      model is dormant, REQ_pt_process_001), no syscall seam (REQ_boundary_syscall_001),
+      and the MMU HAL covers device-region mapping only (hal-core/src/mmu.rs). This
+      document is the user-VMM requirement domain named by REQ_uffd_prereq_001. What
+      is implementable now is the kernel-side core — page tables, VMA ranges, fault
+      kinds, and the MOVE remap primitive — as a host-tested no_std crate; the per-process
+      activation waits for the multi-process condition (REQ_pt_revisit_001) and the
+      syscall seam.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
     - expression: user_vmm_domain_recorded = true
-      description: "the user-VMM requirement domain exists"
+      description: the user-VMM requirement domain exists
     performance: []
 - id: REQ_vmm_addrspace_001
   title: Per-process address spaces are VMA ranges with explicit ownership
@@ -35,14 +46,20 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "The address-space model: each process owns a set of VMA ranges (start, end, flags). Ranges never overlap within a space; large-page-capable ranges carry a huge flag and are 2M-aligned (REQ_vmm_largepage_001). This is the per-process structure the UFFD registry (REQ_uffd_api_001) will register against."
+    line_range: []
+    excerpt: ''
+    context_note: 'The address-space model: each process owns a set of VMA ranges
+      (start, end, flags). Ranges never overlap within a space; large-page-capable
+      ranges carry a huge flag and are 2M-aligned (REQ_vmm_largepage_001). This is
+      the per-process structure the UFFD registry (REQ_uffd_api_001) will register
+      against.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
     - expression: vmas_do_not_overlap
-      description: "ranges within one address space never overlap"
+      description: ranges within one address space never overlap
     performance: []
 - id: REQ_vmm_pagetable_001
   title: Page tables map virtual pages to frames with translation
@@ -51,14 +68,19 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "Kernel-side page-table semantics: map/unmap translate virtual pages to physical frames; translating an unmapped page is a fault, never a silent zero (REQ_vmm_fault_001). Implementable now; the arch-level walk (the future PageMmu HAL contract, hal.yaml) is the activation path."
+    line_range: []
+    excerpt: ''
+    context_note: 'Kernel-side page-table semantics: map/unmap translate virtual pages
+      to physical frames; translating an unmapped page is a fault, never a silent
+      zero (REQ_vmm_fault_001). Implementable now; the arch-level walk (the future
+      PageMmu HAL contract, hal.yaml) is the activation path.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
     - expression: unmapped_translation_is_a_fault
-      description: "translating an unmapped page is a fault, never a silent value"
+      description: translating an unmapped page is a fault, never a silent value
     performance: []
   state_machine:
     state_variables:
@@ -72,7 +94,7 @@ specs:
     - name: REQ_vmm_pagetable_001
       trigger: event
       guard: 'true'
-      effect: "seq { mapped_pages' = (mapped_pages \\ {vaddr}) ∪ {vaddr} }"
+      effect: seq { mapped_pages' = (mapped_pages \ {vaddr}) ∪ {vaddr} }
       context: thread
 - id: REQ_vmm_move_001
   title: MOVE remaps a destination page to the source frame with zero copy
@@ -81,16 +103,21 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "The zero-copy primitive the UFFD seam needs (REQ_uffd_move_001): remap dst to src's frame — the frame identity is preserved (no data copy), the source mapping is dropped, and a subsequent translate of dst returns src's frame. This is the kernel-side twin of UFFDIO_MOVE."
+    line_range: []
+    excerpt: ''
+    context_note: 'The zero-copy primitive the UFFD seam needs (REQ_uffd_move_001):
+      remap dst to src''s frame — the frame identity is preserved (no data copy),
+      the source mapping is dropped, and a subsequent translate of dst returns src''s
+      frame. This is the kernel-side twin of UFFDIO_MOVE.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions:
     - expression: frame_identity_preserved
-      description: "translate(dst) returns the frame src held before the move"
+      description: translate(dst) returns the frame src held before the move
     invariants:
     - expression: move_is_copy_free
-      description: "no data copy occurs in a MOVE"
+      description: no data copy occurs in a MOVE
     performance: []
   state_machine:
     state_variables:
@@ -104,7 +131,7 @@ specs:
     - name: REQ_vmm_move_001
       trigger: event
       guard: 'true'
-      effect: "seq { moved_pages' = (moved_pages \\ {dst}) ∪ {dst} }"
+      effect: seq { moved_pages' = (moved_pages \ {dst}) ∪ {dst} }
       context: thread
 - id: REQ_vmm_fault_001
   title: Fault kinds are classified before dispatch
@@ -113,14 +140,19 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "The VMM side of the UFFD interception contract: a translation miss is classified missing (absent), write-protect (present but protected), or present — and registered UFFD ranges (REQ_uffd_api_001) route missing faults to the user-space handler instead of in-kernel resolution. Mirrors REQ_uffd_fault_001."
+    line_range: []
+    excerpt: ''
+    context_note: 'The VMM side of the UFFD interception contract: a translation miss
+      is classified missing (absent), write-protect (present but protected), or present
+      — and registered UFFD ranges (REQ_uffd_api_001) route missing faults to the
+      user-space handler instead of in-kernel resolution. Mirrors REQ_uffd_fault_001.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
     - expression: fault_kinds_classified_before_dispatch
-      description: "classification precedes any resolution decision"
+      description: classification precedes any resolution decision
     performance: []
 - id: REQ_vmm_largepage_001
   title: Large pages (2M) are a first-class mapping granularity
@@ -129,14 +161,20 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "Huge-page support for host workloads (Virthub configures huge_page_size 2097152): a large-page mapping covers 2M in one entry, ranges flagged huge must be 2M-aligned, and mixed-granularity spaces keep small pages outside huge ranges. Recorded here per the host-feature roadmap; the arch-level large-page walk is part of the future PageMmu contract."
+    line_range: []
+    excerpt: ''
+    context_note: 'Huge-page support for host workloads (Virthub configures huge_page_size
+      2097152): a large-page mapping covers 2M in one entry, ranges flagged huge must
+      be 2M-aligned, and mixed-granularity spaces keep small pages outside huge ranges.
+      Recorded here per the host-feature roadmap; the arch-level large-page walk is
+      part of the future PageMmu contract.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
     - expression: huge_ranges_are_2m_aligned
-      description: "huge-flagged ranges are 2M-aligned"
+      description: huge-flagged ranges are 2M-aligned
     performance: []
 - id: REQ_vmm_prereq_001
   title: Activation requires the multi-process condition and the syscall seam
@@ -145,14 +183,20 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "The activation chain (shared with REQ_uffd_prereq_001): per-process address spaces bind to processes only when REQ_pt_revisit_001's multi-process condition holds, and the page-level arch walk goes through the future PageMmu HAL contract; the syscall_mapping/ABIEntry layers (kernel_user_boundary.yaml) carry the UFFDIO seam that consumes this VMM."
+    line_range: []
+    excerpt: ''
+    context_note: 'The activation chain (shared with REQ_uffd_prereq_001): per-process
+      address spaces bind to processes only when REQ_pt_revisit_001''s multi-process
+      condition holds, and the page-level arch walk goes through the future PageMmu
+      HAL contract; the syscall_mapping/ABIEntry layers (kernel_user_boundary.yaml)
+      carry the UFFDIO seam that consumes this VMM.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
-    - expression: "vmm_active = multi_process_condition and syscall_seam"
-      description: "the activation condition is explicit"
+    - expression: vmm_active = multi_process_condition and syscall_seam
+      description: the activation condition is explicit
     performance: []
 - id: REQ_vmm_revisit_001
   title: The VMM activates when the multi-process condition holds
@@ -161,14 +205,19 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "Revisit trigger: REQ_pt_revisit_001's multi-process condition. At that point the order is page-table walk (PageMmu arch implementation) first, then per-process address spaces, then the UFFD seam on top — the ordering recorded in the host-feature roadmap."
+    line_range: []
+    excerpt: ''
+    context_note: 'Revisit trigger: REQ_pt_revisit_001''s multi-process condition.
+      At that point the order is page-table walk (PageMmu arch implementation) first,
+      then per-process address spaces, then the UFFD seam on top — the ordering recorded
+      in the host-feature roadmap.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
     - expression: revisit_trigger_explicit = true
-      description: "the trigger is explicit"
+      description: the trigger is explicit
     performance: []
 - id: REQ_vmm_impl_001
   title: The kernel-side VMM core is implemented; per-process activation stays dormant
@@ -177,19 +226,52 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/vmm.yaml
-    context_note: "Implementation artifact: targets/rliteos/vmm (no_std) — PageTable (map/unmap/remap/translate; MOVE preserves frame identity with zero copy), VmaSet (overlap-free ranges, huge-flag 2M alignment), and FaultKind classification. The per-process and arch-walk halves are deliberately not implemented — REQ_vmm_prereq_001 keeps them dormant."
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/vmm (no_std) — PageTable
+      (map/unmap/remap/translate; MOVE preserves frame identity with zero copy), VmaSet
+      (overlap-free ranges, huge-flag 2M alignment), and FaultKind classification.
+      The per-process and arch-walk halves are deliberately not implemented — REQ_vmm_prereq_001
+      keeps them dormant.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
     postconditions: []
     invariants:
     - expression: per_process_activation_dormant = true
-      description: "no process binding or syscall usage exists yet"
+      description: no process binding or syscall usage exists yet
     performance: []
   verification:
     targets:
     - tool: cargo-test
       level: primary
-      description: "vmm crate contract suite: map/unmap/translate, zero-copy MOVE frame identity, VMA overlap rejection, 2M alignment, fault classification"
+      description: 'vmm crate contract suite: map/unmap/translate, zero-copy MOVE
+        frame identity, VMA overlap rejection, 2M alignment, fault classification'
       verification_status: approximate
     properties: []
+    refinement: []
+- id: REQ_numa_001
+  title: NUMA topology is requirements-only; revisit on multi-node deployment
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vmm.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Host-feature roadmap (Phase V5): a NUMA topology record — node
+      sets, distances, and placement affinity for the VMM and the pool allocator.
+      Requirements-only: rliteos targets single-node today; the revisit trigger is
+      the first multi-node deployment (Virthub cluster mode is the candidate consumer).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: numa_recorded_requirements_only = true
+      description: NUMA stays requirements-only until multi-node
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

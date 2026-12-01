@@ -1,0 +1,40 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_iou_completion_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "seqno",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "seqno",
+          "node": "Var"
+        },
+        "source": "completed_ops",
+        "target": "completed_ops"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "io_uring",
+  "requirement": "REQ_iou_completion_001",
+  "source": {
+    "file": "requirements/io_uring.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "submissions that have produced a completion",
+      "name": "completed_ops",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "Completions are ordered and never lost"
+}
