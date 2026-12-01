@@ -32,7 +32,7 @@ module:
   - name: OsMemIntegrityCheckError
     action:
     - (OsMemNodeInfo tmpNode preNode)
-    - (LOS_SpinUnlockRestore (add (read pool) 233) intSave)
+    - (LOS_SpinUnlockRestore (add (read pool) 235) intSave)
     - (LOS_Panic 0 tmpNode preNode)
     notes: 'unsupported-op: unknown-operator: call ''OsMemNodeInfo'' (no uninterpreted
       functions in the InterScope DSL); unknown-operator: call ''LOS_SpinUnlockRestore''

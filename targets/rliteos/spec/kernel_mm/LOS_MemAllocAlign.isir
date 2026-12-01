@@ -51,15 +51,16 @@ module:
     - (write poolHead pool)
     - (write ptr 0)
     - (write alignedPtr 0)
-    - (LOS_SpinLockSave (add (read poolHead) 233) (read intSave))
+    - (LOS_SpinLockSave (add (read poolHead) 235) (read intSave))
     - (write ptr (OsMemAlloc pool (read useSize) (read intSave)))
-    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
-    - (write alignedPtr (& (sub (add (read ptr) boundary) 1) (^ -1 (sub boundary 1))))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 235) (read intSave))
+    - (write alignedPtr (and (sub (add (read ptr) boundary) 1) (xor -1 (sub boundary
+      1))))
     - (write gapSize (sub (read alignedPtr) (read ptr)))
     - (write allocNode (sub (read ptr) 1))
-    - (mem_write mem (add (add (read allocNode) 0) 2) (| (mem_read mem (add (add (read
-      allocNode) 0) 2)) 1073741824))
-    - (write gapSize (| (read gapSize) 1073741824))
+    - (mem_write mem (add (add (read allocNode) 0) 3) (or (mem_read mem (add (add
+      (read allocNode) 0) 3)) 1073741824))
+    - (write gapSize (or (read gapSize) 1073741824))
     - (write (select (sub (read alignedPtr) 1) 0) (read gapSize))
     - (write ptr (read alignedPtr))
     - (OsHookCall LOS_HOOK_TYPE_MEM_ALLOCALIGN pool (read ptr) size boundary)

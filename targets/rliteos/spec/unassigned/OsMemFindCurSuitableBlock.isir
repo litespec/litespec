@@ -24,8 +24,8 @@ module:
   - name: OsMemFindCurSuitableBlock
     action:
     - (write node 0)
-    - (write node (mem_read mem (add (add (read poolHead) 10) index)))
-    - (write node (mem_read mem (add (read node) 4)))
+    - (write node (mem_read mem (add (add (read poolHead) 12) index)))
+    - (write node (mem_read mem (add (read node) 5)))
     notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
       emission'
   inputs:

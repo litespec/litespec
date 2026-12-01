@@ -24,11 +24,11 @@ module:
   - name: OsMemMergeNode
     action:
     - (write nextNode 0)
-    - (mem_write mem (add (add (add (read node) 1) 3) 2) (add (mem_read mem (add (add
-      (add (read node) 1) 3) 2)) (mem_read mem (add (read node) 2))))
-    - (write nextNode (add node (mem_read mem (add (read node) 2))))
-    - (mem_write mem (add (add (read nextNode) 1) 3) (mem_read mem (add (add (read
-      node) 1) 3)))
+    - (mem_write mem (add (add (add (read node) 1) 4) 3) (add (mem_read mem (add (add
+      (add (read node) 1) 4) 3)) (mem_read mem (add (read node) 3))))
+    - (write nextNode (add node (mem_read mem (add (read node) 3))))
+    - (mem_write mem (add (add (read nextNode) 1) 4) (mem_read mem (add (add (read
+      node) 1) 4)))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''UINTPTR'' (no uninterpreted functions
       in the InterScope DSL)'

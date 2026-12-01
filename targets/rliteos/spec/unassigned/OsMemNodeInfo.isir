@@ -31,23 +31,23 @@ module:
     - (write freeNode 0)
     - (PRINTK 0)
     - (write usedNode tmpNode)
-    - (PRINTK 0 (mem_read mem (add (add (add (read usedNode) 0) 1) 3)) (mem_read mem
+    - (PRINTK 0 (mem_read mem (add (add (add (read usedNode) 0) 1) 4)) (mem_read mem
       (add (add (read usedNode) 0) 0)) (mem_read mem (add (add (read usedNode) 0)
-      2)))
+      3)))
     - (write freeNode tmpNode)
-    - (PRINTK 0 (mem_read mem (add (add (add (read freeNode) 0) 1) 3)) (mem_read mem
-      (add (read freeNode) 4)) (mem_read mem (add (read freeNode) 3)) (mem_read mem
+    - (PRINTK 0 (mem_read mem (add (add (add (read freeNode) 0) 1) 4)) (mem_read mem
+      (add (read freeNode) 5)) (mem_read mem (add (read freeNode) 4)) (mem_read mem
       (add (add (read freeNode) 0) 0)) (mem_read mem (add (add (read freeNode) 0)
-      2)))
+      3)))
     - (write usedNode preNode)
-    - (PRINTK 0 (mem_read mem (add (add (add (read usedNode) 0) 1) 3)) (mem_read mem
+    - (PRINTK 0 (mem_read mem (add (add (add (read usedNode) 0) 1) 4)) (mem_read mem
       (add (add (read usedNode) 0) 0)) (mem_read mem (add (add (read usedNode) 0)
-      2)))
+      3)))
     - (write freeNode preNode)
-    - (PRINTK 0 (mem_read mem (add (add (add (read freeNode) 0) 1) 3)) (mem_read mem
-      (add (read freeNode) 4)) (mem_read mem (add (read freeNode) 3)) (mem_read mem
+    - (PRINTK 0 (mem_read mem (add (add (add (read freeNode) 0) 1) 4)) (mem_read mem
+      (add (read freeNode) 5)) (mem_read mem (add (read freeNode) 4)) (mem_read mem
       (add (add (read freeNode) 0) 0)) (mem_read mem (add (add (read freeNode) 0)
-      2)))
+      3)))
     - (PRINTK 0)
     - (PRINTK 0 tmpNode (add tmpNode 64))
     - (OsDumpMemByte 64 tmpNode)

@@ -403,3 +403,31 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_hal_pagemmu_001
+  title: The page-level HAL contract (PageMmu) is defined; arch implementations are
+    dormant
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The HAL extension for the user-VMM activation path (vmm.yaml REQ_vmm_prereq_001):
+      hal-core carries a PageMmu trait with page-level map/unmap/remap/translate,
+      separate from the device-region Mmu trait. Today the trait exists as the contract;
+      the arm/riscv/x86 arch implementations are dormant until the multi-process condition
+      holds (REQ_pt_revisit_001) — the vmm crate''s flat PageTable is the host-side
+      model discharging the semantics now.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: pagemmu_contract_recorded = true
+      description: the page-level HAL contract exists
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

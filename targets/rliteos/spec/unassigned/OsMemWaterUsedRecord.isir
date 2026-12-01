@@ -19,12 +19,11 @@ module:
   rules:
   - name: OsMemWaterUsedRecord
     action:
-    - (write (field (mem_read mem (add (read pool) 0)) curUsedSize) (add (field (mem_read
-      mem (add (read pool) 0)) curUsedSize) size))
-    - (write (field (mem_read mem (add (read pool) 0)) waterLine) (field (mem_read
-      mem (add (read pool) 0)) curUsedSize))
-    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
-      | unsupported-op: field-offset-unknown: no word offset for Field target'
+    - (mem_write mem (add (add (read pool) 0) 4) (add (mem_read mem (add (add (read
+      pool) 0) 4)) size))
+    - (mem_write mem (add (add (read pool) 0) 3) (mem_read mem (add (add (read pool)
+      0) 4)))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission'
   inputs:
   - name: pool
     direction: input

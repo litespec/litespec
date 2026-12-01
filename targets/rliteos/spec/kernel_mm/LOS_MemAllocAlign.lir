@@ -162,7 +162,7 @@
           "op": "<",
           "right": {
             "node": "IntLit",
-            "value": 2
+            "value": 1
           }
         },
         "else_": {
@@ -174,7 +174,7 @@
             {
               "expr": {
                 "node": "IntLit",
-                "value": 2
+                "value": 1
               },
               "node": "Assign",
               "target": {

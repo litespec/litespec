@@ -23,7 +23,7 @@ module:
   rules:
   - name: OsMemFreeNodeAdd
     action:
-    - (write index (OsMemFreeListIndexGet (mem_read mem (add (add (read node) 0) 2))))
+    - (write index (OsMemFreeListIndexGet (mem_read mem (add (add (read node) 0) 3))))
     - (LOS_Panic 0 (read index))
     - (OsMemListAdd pool (read index) node)
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission

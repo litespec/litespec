@@ -1,0 +1,40 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_vmm_pagetable_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "vaddr",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "vaddr",
+          "node": "Var"
+        },
+        "source": "mapped_pages",
+        "target": "mapped_pages"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "vmm",
+  "requirement": "REQ_vmm_pagetable_001",
+  "source": {
+    "file": "requirements/vmm.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "virtual pages currently mapped",
+      "name": "mapped_pages",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "Page tables map virtual pages to frames with translation"
+}

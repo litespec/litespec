@@ -37,18 +37,17 @@ module:
     - (PRINT_ERR 0 pool (add pool size) (read nextPool) (add (read nextPool) (LOS_MemPoolSizeGet
       (read nextPool))))
     - (write curPool (read nextPool))
-    - (write nextPool (field (read nextPool) nextPool))
-    - (write (field (read curPool) nextPool) pool)
-    - (write (field pool nextPool) 0)
+    - (write nextPool (mem_read mem (add (read nextPool) 239)))
+    - (mem_write mem (add (read curPool) 239) pool)
+    - (mem_write mem (add (read pool) 239) 0)
     notes: 'control-flow-flattened: Conditional, While — guards dropped by single-rule
       emission | unsupported-op: unknown-register: read of ''g_poolHead'' (not a module
       register/input); unknown-operator: call ''UINTPTR'' (no uninterpreted functions
       in the InterScope DSL); unknown-operator: call ''LOS_MemPoolSizeGet'' (no uninterpreted
       functions in the InterScope DSL); unknown-operator: call ''PRINT_ERR'' (no uninterpreted
       functions in the InterScope DSL); unknown-register: read of ''LOS_NOK'' (not
-      a module register/input); write-to-unknown: ''g_poolHead''; field-offset-unknown:
-      no word offset for Field target; unknown-register: read of ''LOS_OK'' (not a
-      module register/input)'
+      a module register/input); write-to-unknown: ''g_poolHead''; unknown-register:
+      read of ''LOS_OK'' (not a module register/input)'
   inputs:
   - name: pool
     direction: input

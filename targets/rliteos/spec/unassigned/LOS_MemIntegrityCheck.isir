@@ -39,8 +39,8 @@ module:
     - (write tmpNode 0)
     - (write preNode 0)
     - (write intSave 0)
-    - (LOS_SpinLockSave (add (read poolHead) 233) (read intSave))
-    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
+    - (LOS_SpinLockSave (add (read poolHead) 235) (read intSave))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 235) (read intSave))
     - (OsMemIntegrityCheckError (read poolHead) (read tmpNode) (read preNode) (read
       intSave))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission

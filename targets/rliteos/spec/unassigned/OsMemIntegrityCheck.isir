@@ -23,12 +23,12 @@ module:
   rules:
   - name: OsMemIntegrityCheck
     action:
-    - (write endNode (sub (add pool (mem_read mem (add (add (read pool) 0) 1))) 3))
+    - (write endNode (sub (add pool (mem_read mem (add (add (read pool) 0) 1))) 5))
     - (OsMemPoolHeadCheck pool)
-    - (mem_write mem (add (read preNode) 0) (add pool 234))
+    - (mem_write mem (add (read preNode) 0) (add pool 237))
     - (mem_write mem (add (read tmpNode) 0) (mem_read mem preNode))
-    - (mem_write mem (add (read tmpNode) 0) (add (mem_read mem tmpNode) (& (mem_read
-      mem (add tmpNode 2)) -3758096385)))
+    - (mem_write mem (add (read tmpNode) 0) (add (mem_read mem tmpNode) (and (mem_read
+      mem (add tmpNode 3)) -3758096385)))
     - (mem_write mem (add (read preNode) 0) (mem_read mem tmpNode))
     notes: 'control-flow-flattened: Conditional, DoWhile, ForC — guards dropped by
       single-rule emission | unsupported-op: unknown-operator: call ''OsMemPoolHeadCheck''

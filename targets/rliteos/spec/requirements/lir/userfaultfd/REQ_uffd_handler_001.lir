@@ -1,0 +1,40 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_uffd_handler_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "addr",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "addr",
+          "node": "Var"
+        },
+        "source": "batch_resolved",
+        "target": "batch_resolved"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "userfaultfd",
+  "requirement": "REQ_uffd_handler_001",
+  "source": {
+    "file": "requirements/userfaultfd.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "faults resolved by the batch handler",
+      "name": "batch_resolved",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "The kernel-side batch handler drains the queue and resolves via the VMM"
+}

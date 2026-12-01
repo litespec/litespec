@@ -48,26 +48,26 @@ module:
     - (write usedNodeNum 0)
     - (write freeNodeNum 0)
     - (write maxFreeSize 0)
-    - (write size (& (mem_read mem (add (read node) 2)) -3758096385))
+    - (write size (and (mem_read mem (add (read node) 3)) -3758096385))
     - (write freeNodeNum (add (read freeNodeNum) 1))
     - (write totalFreeSize (add (read totalFreeSize) (read size)))
     - (write maxFreeSize (read size))
-    - (write size (& (mem_read mem (add (read node) 2)) -3758096385))
+    - (write size (and (mem_read mem (add (read node) 3)) -3758096385))
     - (write usedNodeNum (add (read usedNodeNum) 1))
     - (write totalUsedSize (add (read totalUsedSize) (read size)))
-    - (write (field poolStatus totalUsedSize) (add (field poolStatus totalUsedSize)
-      (read totalUsedSize)))
-    - (write (field poolStatus totalFreeSize) (add (field poolStatus totalFreeSize)
-      (read totalFreeSize)))
-    - (write (field poolStatus maxFreeNodeSize) (MAX (field poolStatus maxFreeNodeSize)
-      (read maxFreeSize)))
-    - (write (field poolStatus usedNodeNum) (add (field poolStatus usedNodeNum) (read
-      usedNodeNum)))
-    - (write (field poolStatus freeNodeNum) (add (field poolStatus freeNodeNum) (read
-      freeNodeNum)))
+    - (mem_write mem (add (read poolStatus) 0) (add (mem_read mem (add (read poolStatus)
+      0)) (read totalUsedSize)))
+    - (mem_write mem (add (read poolStatus) 1) (add (mem_read mem (add (read poolStatus)
+      1)) (read totalFreeSize)))
+    - (mem_write mem (add (read poolStatus) 2) (MAX (mem_read mem (add (read poolStatus)
+      2)) (read maxFreeSize)))
+    - (mem_write mem (add (read poolStatus) 3) (add (mem_read mem (add (read poolStatus)
+      3)) (read usedNodeNum)))
+    - (mem_write mem (add (read poolStatus) 4) (add (mem_read mem (add (read poolStatus)
+      4)) (read freeNodeNum)))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
-      | unsupported-op: field-offset-unknown: no word offset for Field target; unknown-operator:
-      call ''MAX'' (no uninterpreted functions in the InterScope DSL)'
+      | unsupported-op: unknown-operator: call ''MAX'' (no uninterpreted functions
+      in the InterScope DSL)'
   inputs:
   - name: poolInfo
     direction: input

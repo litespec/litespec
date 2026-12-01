@@ -45,13 +45,13 @@ module:
     - (write node 0)
     - (write gapSize (mem_read mem (sub ptr 1)))
     - (PRINT_ERR 0 __FUNCTION__ __LINE__ (read gapSize))
-    - (write node (sub ptr 3))
-    - (write gapSize (& (read gapSize) -1073741825))
+    - (write node (sub ptr 5))
+    - (write gapSize (and (read gapSize) -1073741825))
     - (PRINT_ERR 0 (read gapSize))
-    - (write node (sub (sub ptr (read gapSize)) 3))
-    - (LOS_SpinLockSave (add (read poolHead) 233) (read intSave))
+    - (write node (sub (sub ptr (read gapSize)) 5))
+    - (LOS_SpinLockSave (add (read poolHead) 235) (read intSave))
     - (write ret (OsMemFree (read poolHead) (read node)))
-    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 235) (read intSave))
     notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule
       emission | unsupported-op: unknown-register: read of ''LOS_NOK'' (not a module
       register/input); unknown-operator: call ''OsHookCall'' (no uninterpreted functions

@@ -40,9 +40,9 @@ module:
   - name: OsMemIsHeapNode
     action:
     - (write pool m_aucSysMem1)
-    - (write firstNode (add (read pool) 54756))
+    - (write firstNode (add (read pool) 56169))
     - (write endNode (sub (add (read pool) (mul (mem_read mem (add (add (read pool)
-      0) 1)) 234)) 3))
+      0) 1)) 237)) 5))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-register: read of ''m_aucSysMem1'' (not a module register/input)'
   inputs:

@@ -27,7 +27,7 @@
                     "op": "+",
                     "right": {
                       "node": "IntLit",
-                      "value": 3
+                      "value": 5
                     }
                   }
                 ],
@@ -358,7 +358,7 @@
                       "op": "-",
                       "right": {
                         "node": "IntLit",
-                        "value": 3
+                        "value": 5
                       }
                     }
                   ],

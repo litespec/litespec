@@ -25,7 +25,18 @@ def _rustc(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["rustc", "--edition", "2021", *args], capture_output=True, text=True)
 
 
+def _build_vmm(target: str | None = None) -> str:
+    args = ["--crate-type", "lib", "--crate-name", "rliteos_vmm", "-D", "warnings"]
+    if target:
+        args += ["--target", target]
+    out = "/tmp/libvmm_arm_test.rlib" if target else "/tmp/libvmm_test.rlib"
+    r = _rustc(*args, str(TARGET / "vmm" / "src" / "lib.rs"), "-o", out)
+    assert r.returncode == 0, r.stderr[:800]
+    return out
+
+
 def test_uffd_crate_compiles():
+    vmm_rlib = _build_vmm()
     r = _rustc(
         "--crate-type",
         "lib",
@@ -33,6 +44,8 @@ def test_uffd_crate_compiles():
         "uffd",
         "-D",
         "warnings",
+        "--extern",
+        f"rliteos_vmm={vmm_rlib}",
         str(UFFD / "src" / "lib.rs"),
         "-o",
         "/tmp/libuffd_test.rlib",
@@ -41,11 +54,21 @@ def test_uffd_crate_compiles():
 
 
 def test_uffd_contract_suite_passes():
-    r = _rustc("--test", "-D", "warnings", str(UFFD / "src" / "lib.rs"), "-o", "/tmp/uffd_tests")
+    vmm_rlib = _build_vmm()
+    r = _rustc(
+        "--test",
+        "-D",
+        "warnings",
+        "--extern",
+        f"rliteos_vmm={vmm_rlib}",
+        str(UFFD / "src" / "lib.rs"),
+        "-o",
+        "/tmp/uffd_tests",
+    )
     assert r.returncode == 0, r.stderr[:800]
     run = subprocess.run(["/tmp/uffd_tests"], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stdout
-    assert "test result: ok. 7 passed" in run.stdout
+    assert "test result: ok. 9 passed" in run.stdout
 
 
 def test_uffd_seam_stays_dormant():
@@ -72,8 +95,17 @@ def test_requirement_lir_is_load_bearing_for_uffd():
             result = derive_hoare_decomposition(effect, spec.id)
             assert result.sub_parts, f"{spec.id}: no decomposition"
             assert (UFFD_LIR / f"{spec.id}.lir").exists(), f"{spec.id}: LIR artifact missing"
-            assert "fault_queue" in source, f"{spec.id}: identifier fault_queue missing from the implementation"
-            assert "fault_queue" in action.effect, f"{spec.id}: identifier fault_queue missing from its LIR"
+            if spec.id == "REQ_uffd_move_001":
+                # The MOVE op belongs to the dormant UFFDIO seam (REQ_uffd_status_001):
+                # the LIR is load-bearing spec-side, but no implementation exists yet.
+                assert "moved_pages" in action.effect, f"{spec.id}: identifier moved_pages missing from its LIR"
+                continue
+            for state_var in state_machine.state_variables:
+                assert state_var.name in source, (
+                    f"{spec.id}: identifier {state_var.name} missing from the implementation"
+                )
+                assert state_var.name in action.effect, f"{spec.id}: identifier {state_var.name} missing from its LIR"
+            assert "fault_queue" in source, "REQ_uffd_queue_001: identifier fault_queue missing from the implementation"
 
 
 def test_uffd_compiles_for_armv7a_none_eabi_if_std_present():
@@ -81,6 +113,7 @@ def test_uffd_compiles_for_armv7a_none_eabi_if_std_present():
     targets = subprocess.run(["rustup", "target", "list", "--installed"], capture_output=True, text=True).stdout
     if "armv7a-none-eabi" not in targets:
         pytest.skip("armv7a-none-eabi std not installed")
+    vmm_rlib = _build_vmm("armv7a-none-eabi")
     r = _rustc(
         "--crate-type",
         "lib",
@@ -88,6 +121,8 @@ def test_uffd_compiles_for_armv7a_none_eabi_if_std_present():
         "uffd",
         "-D",
         "warnings",
+        "--extern",
+        f"rliteos_vmm={vmm_rlib}",
         "--target",
         "armv7a-none-eabi",
         str(UFFD / "src" / "lib.rs"),

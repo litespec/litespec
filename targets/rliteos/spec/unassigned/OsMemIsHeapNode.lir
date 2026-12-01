@@ -22,7 +22,7 @@
           "op": "+",
           "right": {
             "node": "IntLit",
-            "value": 54756
+            "value": 56169
           }
         },
         "node": "Assign",
@@ -57,7 +57,7 @@
               "op": "*",
               "right": {
                 "node": "IntLit",
-                "value": 234
+                "value": 237
               }
             }
           },
@@ -65,7 +65,7 @@
           "op": "-",
           "right": {
             "node": "IntLit",
-            "value": 3
+            "value": 5
           }
         },
         "node": "Assign",

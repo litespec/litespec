@@ -31,8 +31,8 @@ module:
   rules:
   - name: OsMemCheckUsedNode
     action:
-    - (write startNode (add pool 234))
-    - (write endNode (sub (add pool (mem_read mem (add (add (read pool) 0) 1))) 3))
+    - (write startNode (add pool 237))
+    - (write endNode (sub (add pool (mem_read mem (add (add (read pool) 0) 1))) 5))
     - (write doneFlag 0)
     - (write doneFlag (MemCheckUsedNode pool node (read startNode) (read endNode)))
     notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule

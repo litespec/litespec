@@ -27,7 +27,7 @@
                     "op": "+",
                     "right": {
                       "node": "IntLit",
-                      "value": 3
+                      "value": 5
                     }
                   }
                 ],
@@ -249,14 +249,14 @@
               "op": "+",
               "right": {
                 "node": "IntLit",
-                "value": 3
+                "value": 5
               }
             },
             "node": "BinOp",
             "op": "+",
             "right": {
               "node": "IntLit",
-              "value": 2
+              "value": 1
             }
           },
           "node": "Compare",

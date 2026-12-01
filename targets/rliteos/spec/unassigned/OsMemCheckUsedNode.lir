@@ -11,7 +11,7 @@
           "op": "+",
           "right": {
             "node": "IntLit",
-            "value": 234
+            "value": 237
           }
         },
         "node": "Assign",
@@ -46,7 +46,7 @@
           "op": "-",
           "right": {
             "node": "IntLit",
-            "value": 3
+            "value": 5
           }
         },
         "node": "Assign",

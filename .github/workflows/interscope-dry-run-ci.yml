@@ -26,6 +26,10 @@ jobs:
       - name: Clone InterScope
         run: |
           git clone --filter=blob:none https://github.com/ywci/interscope third_party/interscope
+          # The venv belongs to the InterScope clone (the repo root already has
+          # the project venv from ./install.sh --python-only — recreating it
+          # there collides and fails the step).
+          cd third_party/interscope
           uv venv --python 3.12 --seed .venv
           VIRTUAL_ENV=.venv uv pip install "jsonschema>=4.0" "pyyaml>=6.0" "click>=8.0"
       - name: Dry-run validate all committed .isir artifacts

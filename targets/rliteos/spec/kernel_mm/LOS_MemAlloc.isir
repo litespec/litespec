@@ -33,9 +33,9 @@ module:
     action:
     - (write poolHead pool)
     - (write ptr 0)
-    - (LOS_SpinLockSave (add (read poolHead) 233) (read intSave))
+    - (LOS_SpinLockSave (add (read poolHead) 235) (read intSave))
     - (write ptr (OsMemAlloc (read poolHead) size (read intSave)))
-    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 235) (read intSave))
     - (OsHookCall LOS_HOOK_TYPE_MEM_ALLOC pool (read ptr) size)
     notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule
       emission | unsupported-op: unknown-operator: call ''OsVmBootMemAlloc'' (no uninterpreted

@@ -30,7 +30,7 @@ module:
     - (write realPtr ptr)
     - (write gapSize (mem_read mem (sub ptr 1)))
     - (PRINT_ERR 0 __FUNCTION__ __LINE__ (read gapSize))
-    - (write gapSize (& (read gapSize) -1073741825))
+    - (write gapSize (and (read gapSize) -1073741825))
     - (PRINT_ERR 0 __FUNCTION__ __LINE__ (read gapSize))
     - (write realPtr (sub ptr (read gapSize)))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission

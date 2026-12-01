@@ -3,6 +3,22 @@
 
 use crate::error::HalResult;
 
+/// The page-level HAL contract (REQ_hal_pagemmu_001, vmm.yaml): per-page
+/// map/unmap/remap/translate for the user-VMM activation path. Arch
+/// implementations are dormant until the multi-process condition holds; the
+/// vmm crate's flat PageTable discharges the semantics host-side today.
+pub trait PageMmu {
+    /// Map one virtual page to a frame; `InvalidArg` when the address is not
+    /// page-aligned.
+    fn map_page(&mut self, vaddr: u64, frame: u64) -> HalResult<()>;
+    /// Unmap one virtual page.
+    fn unmap_page(&mut self, vaddr: u64) -> HalResult<()>;
+    /// MOVE — remap dst to src's frame with zero copy (frame identity preserved).
+    fn remap_page(&mut self, dst: u64, src: u64) -> HalResult<()>;
+    /// Translate a virtual page to its frame; a fault kind when unmapped.
+    fn translate_page(&self, vaddr: u64) -> HalResult<Option<u64>>;
+}
+
 /// A device physical region (page-aligned by precondition).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DeviceRegion {

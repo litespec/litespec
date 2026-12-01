@@ -19,8 +19,8 @@ module:
   rules:
   - name: OsMemClearFreeListBit
     action:
-    - (mem_write mem (add (add (read head) 3) (>> index 5)) (& (mem_read mem (add
-      (add (read head) 3) (>> index 5))) (^ -1 (<< 1 (& index 31)))))
+    - (mem_write mem (add (add (read head) 5) (shr index 5)) (and (mem_read mem (add
+      (add (read head) 5) (shr index 5))) (xor -1 (shl 1 (and index 31)))))
   inputs:
   - name: head
     direction: input

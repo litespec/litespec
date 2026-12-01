@@ -34,15 +34,25 @@ from litespec.lowering.unsafe_core_emitter import emit_function
 from litespec.type_mapping import TypeModel, default_type_model
 
 
-def register_struct_layout(c_source: bytes | str, var_struct_types: dict[str, str] | None = None) -> None:
+def register_struct_layout(
+    c_source: bytes | str,
+    var_struct_types: dict[str, str] | None = None,
+    extra_sources: list[str | bytes] | None = None,
+) -> None:
     """Build the struct tables for ``c_source`` and register them with the emitter.
 
     Shared by ``port_module`` (Rust lowering) and the ISIR emission paths so that
-    field accesses carry their word offsets in both backends.
+    field accesses carry their word offsets in both backends. ``extra_sources``
+    adds header translation units (struct typedefs outside the .c itself).
     """
     from litespec.extraction.c_parser import parse_c
 
-    struct_table = StructTable.from_translation_unit(parse_c(c_source))
+    if extra_sources:
+        struct_table = StructTable.from_translation_units(
+            [parse_c(c_source)] + [parse_c(extra) for extra in extra_sources]
+        )
+    else:
+        struct_table = StructTable.from_translation_unit(parse_c(c_source))
     set_field_offsets(struct_table.field_offsets())
     set_scoped_field_offsets(struct_table.scoped_field_offsets())
     set_field_types(struct_table.field_types())

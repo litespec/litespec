@@ -32,7 +32,7 @@ module:
     - (PRINTK 0 (read index))
     - (write index (add (read index) 1))
     - (OsMemInfoPrint (read nextPool))
-    - (write nextPool (field (read nextPool) nextPool))
+    - (write nextPool (mem_read mem (add (read nextPool) 239)))
     notes: 'control-flow-flattened: While — guards dropped by single-rule emission
       | unsupported-op: unknown-register: read of ''g_poolHead'' (not a module register/input);
       unknown-operator: call ''PRINTK'' (no uninterpreted functions in the InterScope

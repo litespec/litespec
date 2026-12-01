@@ -32,9 +32,9 @@ module:
     - (PRINTK 0)
     - (PRINTK 0)
     - (PRINTK 0 (mem_read mem (add (add (read poolInfo) 0) 0)) (LOS_MemPoolSizeGet
-      pool) (field (read status) totalUsedSize) (field (read status) totalFreeSize)
-      (field (read status) maxFreeNodeSize) (field (read status) usedNodeNum) (field
-      (read status) freeNodeNum))
+      pool) (mem_read mem (add (read status) 0)) (mem_read mem (add (read status)
+      1)) (mem_read mem (add (read status) 2)) (mem_read mem (add (read status) 3))
+      (mem_read mem (add (read status) 4)))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''PRINTK'' (no uninterpreted functions
       in the InterScope DSL); unknown-operator: call ''LOS_MemPoolSizeGet'' (no uninterpreted

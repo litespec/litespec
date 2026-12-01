@@ -40,6 +40,16 @@ class StructTable:
     union_members: set[str] = field(default_factory=set)
 
     @classmethod
+    def from_translation_units(cls, nodes: list[Node]) -> StructTable:
+        """Merged table over several translation units (a .c and its headers)."""
+        merged = cls()
+        for node in nodes:
+            part = cls.from_translation_unit(node)
+            merged.structs.update(part.structs)
+            merged.union_members |= part.union_members
+        return merged
+
+    @classmethod
     def from_translation_unit(cls, tu: Node) -> StructTable:
         from litespec.extraction.macro_table import MacroTable
 
@@ -186,6 +196,13 @@ def _parse_fields(body: Node, macros=None) -> tuple[tuple[StructField, ...], set
     fields: list[StructField] = []
     union_members: set[str] = set()
     for fd in body.named_children:
+        if fd.type in ("preproc_if", "preproc_ifdef", "preproc_def", "preproc_elif"):
+            # Conditional-compilation groups guard real field declarations
+            # (e.g. ``#ifdef LOSCFG_MEM_MUL_POOL`` around ``VOID *nextPool``).
+            nested, nested_union = _parse_fields(fd, macros)
+            fields.extend(nested)
+            union_members |= nested_union
+            continue
         if fd.type != "field_declaration":
             continue
         base_type = ""

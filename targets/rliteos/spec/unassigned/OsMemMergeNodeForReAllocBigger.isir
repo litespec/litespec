@@ -19,13 +19,13 @@ module:
   rules:
   - name: OsMemMergeNodeForReAllocBigger
     action:
-    - (mem_write mem (add (read node) 2) nodeSize)
+    - (mem_write mem (add (read node) 3) nodeSize)
     - (OsMemFreeNodeDelete pool nextNode)
     - (OsMemMergeNode nextNode)
     - (OsMemSplitNode pool node allocSize)
     - (OsLmsReallocResizeMark node allocSize)
-    - (mem_write mem (add (read node) 2) (| (mem_read mem (add (read node) 2)) 2147483648))
-    - (OsMemWaterUsedRecord pool (sub (mem_read mem (add (read node) 2)) nodeSize))
+    - (mem_write mem (add (read node) 3) (or (mem_read mem (add (read node) 3)) 2147483648))
+    - (OsMemWaterUsedRecord pool (sub (mem_read mem (add (read node) 3)) nodeSize))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''OsMemFreeNodeDelete'' (no uninterpreted
       functions in the InterScope DSL); unknown-operator: call ''OsMemMergeNode''

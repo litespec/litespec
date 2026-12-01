@@ -19,12 +19,12 @@ module:
   rules:
   - name: OsMemListDelete
     action:
-    - (mem_write mem (add (add (read pool) 10) listIndex) (mem_read mem (add (read
-      node) 4)))
+    - (mem_write mem (add (add (read pool) 12) listIndex) (mem_read mem (add (read
+      node) 5)))
     - (OsMemClearFreeListBit pool listIndex)
-    - (mem_write mem (add (add (read node) 4) 3) 0)
-    - (mem_write mem (add (add (read node) 3) 4) (mem_read mem (add (read node) 4)))
-    - (mem_write mem (add (add (read node) 4) 3) (mem_read mem (add (read node) 3)))
+    - (mem_write mem (add (add (read node) 5) 4) 0)
+    - (mem_write mem (add (add (read node) 4) 5) (mem_read mem (add (read node) 5)))
+    - (mem_write mem (add (add (read node) 5) 4) (mem_read mem (add (read node) 4)))
     - (mem_write mem (add (add (read node) 0) 0) 2882395322)
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''OsMemClearFreeListBit'' (no uninterpreted

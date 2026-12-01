@@ -40,10 +40,10 @@ module:
     - (write poolHead pool)
     - (write node 0)
     - (write newPtr 0)
-    - (LOS_SpinLockSave (add (read poolHead) 233) (read intSave))
-    - (write node (sub ptr 3))
+    - (LOS_SpinLockSave (add (read poolHead) 235) (read intSave))
+    - (write node (sub ptr 5))
     - (write newPtr (OsMemRealloc pool ptr (read node) size (read intSave)))
-    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 235) (read intSave))
     notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule
       emission | unsupported-op: unknown-operator: call ''OsHookCall'' (no uninterpreted
       functions in the InterScope DSL); unknown-register: read of ''LOS_HOOK_TYPE_MEM_REALLOC''

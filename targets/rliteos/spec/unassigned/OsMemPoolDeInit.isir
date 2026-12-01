@@ -19,7 +19,7 @@ module:
   rules:
   - name: OsMemPoolDeInit
     action:
-    - (memset_s pool size 0 234)
+    - (memset_s pool size 0 237)
     notes: 'unsupported-op: unknown-operator: call ''memset_s'' (no uninterpreted
       functions in the InterScope DSL)'
   inputs:

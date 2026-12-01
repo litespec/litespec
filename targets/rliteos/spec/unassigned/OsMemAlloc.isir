@@ -32,18 +32,18 @@ module:
   - name: OsMemAlloc
     action:
     - (write allocNode 0)
-    - (write allocSize (& (sub (add (add size 3) 1) 1) (^ -1 0)))
+    - (write allocSize (and (sub (add (add size 5) 1) 1) (xor -1 0)))
     - (write allocNode (OsMemFreeNodeGet pool (read allocSize)))
-    - (LOS_SpinUnlockRestore (add (read pool) 233) intSave)
+    - (LOS_SpinUnlockRestore (add (read pool) 235) intSave)
     - (PRINT_ERR 0)
     - (OsMemInfoPrint pool)
     - (PRINT_ERR 0 __FUNCTION__ (read allocSize))
     - (PRINT_ERR 0)
-    - (LOS_SpinLockSave (add (read pool) 233) (read intSave))
+    - (LOS_SpinLockSave (add (read pool) 235) (read intSave))
     - (OsMemSplitNode pool (read allocNode) (read allocSize))
-    - (mem_write mem (add (read allocNode) 2) (| (mem_read mem (add (read allocNode)
-      2)) 2147483648))
-    - (OsMemWaterUsedRecord pool (& (mem_read mem (add (read allocNode) 2)) -3758096385))
+    - (mem_write mem (add (read allocNode) 3) (or (mem_read mem (add (read allocNode)
+      3)) 2147483648))
+    - (OsMemWaterUsedRecord pool (and (mem_read mem (add (read allocNode) 3)) -3758096385))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''UINTPTR'' (no uninterpreted functions
       in the InterScope DSL); unknown-operator: call ''OsMemFreeNodeGet'' (no uninterpreted

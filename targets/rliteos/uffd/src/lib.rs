@@ -18,6 +18,7 @@
 #![no_std]
 
 extern crate alloc;
+extern crate rliteos_vmm as vmm;
 
 use alloc::vec::Vec;
 
@@ -135,7 +136,7 @@ pub fn dispatch(fault: Fault, registry: &UffdRegistry, queue: &mut FaultQueue) -
 #[cfg(test)]
 mod tests {
     use alloc::vec;
-    use super::{dispatch, Fault, FaultKind, FaultQueue, Resolution, UffdRegistry};
+    use super::{dispatch, BatchResolution, Fault, FaultKind, FaultQueue, Handler, Resolution, UffdRegistry};
 
     /// REQ_uffd_fault_001: registered faults are queued; unregistered stay on
     /// the kernel path.
@@ -189,6 +190,46 @@ mod tests {
         assert!(!queue.token());
         assert!(queue.drain().is_empty());
         assert!(!queue.token());
+    }
+
+    /// REQ_uffd_handler_001: the batch drains fully — every fault is resolved
+    /// (COPY from staging for registered missing faults) or returned to the
+    /// kernel path for unregistered ones, with none lost.
+    #[test]
+    fn batch_handler_drains_without_loss() {
+        let mut registry = UffdRegistry::new();
+        let mut queue = FaultQueue::new();
+        let mut page_table = vmm::PageTable::new();
+        registry.register(0x1000, 0x2000).unwrap();
+        queue.enqueue(0x1500); // registered
+        queue.enqueue(0x3000); // unregistered
+        let mut resolved = alloc::vec::Vec::new();
+        let results = Handler { queue: &mut queue, registry: &registry, page_table: &mut page_table }
+            .handle_batch(&mut resolved);
+        assert_eq!(results.len(), 2, "both drained faults resolved");
+        assert!(matches!(results[0], BatchResolution::Copied { frame: 0xF000 }));
+        assert_eq!(results[1], BatchResolution::KernelResolved);
+        assert_eq!(resolved, vec![0x1500, 0x3000], "every drained fault recorded");
+        assert!(!queue.token() && queue.drain().is_empty(), "queue quiet after the batch");
+    }
+
+    /// REQ_uffd_handler_001 + REQ_vmm_move_001: MOVE resolution preserves the
+    /// frame identity; a source without a frame falls back to COPY.
+    #[test]
+    fn batch_move_preserves_frame_identity() {
+        let mut registry = UffdRegistry::new();
+        let mut queue = FaultQueue::new();
+        let mut page_table = vmm::PageTable::new();
+        registry.register(0x1000, 0x3000).unwrap();
+        page_table.map(0x1000, 0xABC, false);
+        let mut resolved = alloc::vec::Vec::new();
+        let moved = Handler { queue: &mut queue, registry: &registry, page_table: &mut page_table }
+            .resolve_move(0x2000, 0x1000, &mut resolved);
+        assert_eq!(moved, BatchResolution::Moved { dst: 0x2000, src: 0x1000 });
+        assert_eq!(page_table.translate(0x2000).unwrap().frame, 0xABC, "frame identity preserved");
+        let fallback = Handler { queue: &mut queue, registry: &registry, page_table: &mut page_table }
+            .resolve_move(0x2500, 0x9999, &mut resolved);
+        assert!(matches!(fallback, BatchResolution::Copied { frame: 0xF000 }));
     }
 
     /// A handler loop that follows the token converges: every enqueued fault is
@@ -249,5 +290,77 @@ mod tests {
         registry.unregister(0x1000, 0x2000);
         assert!(!registry.is_registered(0x1fff));
         assert!(registry.is_registered(0x2000), "the adjacent range survives");
+    }
+}
+
+// ---- Phase V2: the batch handler over the VMM (REQ_uffd_handler_001) ----
+
+/// Resolution chosen for one batch entry.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BatchResolution {
+    /// Resolved by COPY (a staging frame installed).
+    Copied { frame: u64 },
+    /// Resolved by ZEROPAGE.
+    Zeroed { frame: u64 },
+    /// Resolved by MOVE (dst inherits src's frame, zero copy).
+    Moved { dst: u64, src: u64 },
+    /// Not registered — back to the kernel path.
+    KernelResolved,
+}
+
+/// The kernel-side UFFD batch handler (Phase V2).
+///
+/// Drains the wake-token queue in ONE batch and resolves each fault through
+/// the VMM: registered missing faults are COPY/ZEROPAGE-resolved from a
+/// staging frame, MOVE candidates go through the VMM's zero-copy remap, and
+/// unregistered faults return to the kernel path. No fault is lost across the
+/// batch (the token discipline of `FaultQueue` guarantees it).
+pub struct Handler<'a> {
+    pub queue: &'a mut FaultQueue,
+    pub registry: &'a UffdRegistry,
+    pub page_table: &'a mut vmm::PageTable,
+}
+
+impl Handler<'_> {
+    /// The next staging frame (deterministic for the host model).
+    fn staging_frame(&self) -> u64 {
+        0xF000
+    }
+
+    /// Process one batch: drain and resolve every queued fault.
+    pub fn handle_batch(&mut self, batch_resolved: &mut Vec<u64>) -> Vec<BatchResolution> {
+        let addrs = self.queue.drain();
+        let mut out = Vec::new();
+        for addr in addrs {
+            let resolution = if self.registry.is_registered(addr) {
+                match vmm::classify(self.page_table, addr) {
+                    vmm::FaultKind::Present => BatchResolution::KernelResolved,
+                    _ => {
+                        let frame = self.staging_frame();
+                        self.page_table.map(addr, frame, false);
+                        BatchResolution::Copied { frame }
+                    }
+                }
+            } else {
+                BatchResolution::KernelResolved
+            };
+            out.push(resolution);
+            batch_resolved.push(addr);
+        }
+        out
+    }
+
+    /// MOVE resolution for a drained fault: dst inherits src's frame with
+    /// zero copy; falls back to COPY when the source has no frame.
+    pub fn resolve_move(&mut self, dst: u64, src: u64, batch_resolved: &mut Vec<u64>) -> BatchResolution {
+        if self.page_table.r#move(dst, src) {
+            batch_resolved.push(dst);
+            BatchResolution::Moved { dst, src }
+        } else {
+            let frame = self.staging_frame();
+            self.page_table.map(dst, frame, false);
+            batch_resolved.push(dst);
+            BatchResolution::Copied { frame }
+        }
     }
 }

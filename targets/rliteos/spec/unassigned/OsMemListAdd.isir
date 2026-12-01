@@ -23,11 +23,11 @@ module:
   rules:
   - name: OsMemListAdd
     action:
-    - (write firstNode (mem_read mem (add (add (read pool) 10) listIndex)))
-    - (mem_write mem (add (read firstNode) 3) node)
-    - (mem_write mem (add (read node) 3) 0)
-    - (mem_write mem (add (read node) 4) (read firstNode))
-    - (mem_write mem (add (add (read pool) 10) listIndex) node)
+    - (write firstNode (mem_read mem (add (add (read pool) 12) listIndex)))
+    - (mem_write mem (add (read firstNode) 4) node)
+    - (mem_write mem (add (read node) 4) 0)
+    - (mem_write mem (add (read node) 5) (read firstNode))
+    - (mem_write mem (add (add (read pool) 12) listIndex) node)
     - (OsMemSetFreeListBit pool listIndex)
     - (mem_write mem (add (add (read node) 0) 0) 2882395322)
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission

@@ -31,15 +31,15 @@ module:
   rules:
   - name: LOS_ArchMmuQuery
     action:
-    - (write l1Entry (OsGetPte1 (field archMmu virtTtb) vaddr))
+    - (write l1Entry (OsGetPte1 (mem_read mem (add (read archMmu) 1)) vaddr))
     - (write l2Base 0)
     - (mem_write mem (add (read paddr) 0) (add (MMU_DESCRIPTOR_L1_SECTION_ADDR (read
-      l1Entry)) (& vaddr (sub MMU_DESCRIPTOR_L1_SMALL_SIZE 1))))
+      l1Entry)) (and vaddr (sub MMU_DESCRIPTOR_L1_SMALL_SIZE 1))))
     - (OsCvtSecAttsToFlags (read l1Entry) flags)
     - (write l2Base (OsGetPte2BasePtr (read l1Entry)))
     - (write l2Entry (OsGetPte2 (read l2Base) vaddr))
     - (mem_write mem (add (read paddr) 0) (add (MMU_DESCRIPTOR_L2_SMALL_PAGE_ADDR
-      (read l2Entry)) (& vaddr (sub MMU_DESCRIPTOR_L2_SMALL_SIZE 1))))
+      (read l2Entry)) (and vaddr (sub MMU_DESCRIPTOR_L2_SMALL_SIZE 1))))
     - (OsCvtPte2AttsToFlags (read l1Entry) (read l2Entry) flags)
     - (LOS_Panic 0 __FUNCTION__ __LINE__)
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission

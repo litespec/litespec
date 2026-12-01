@@ -47,15 +47,15 @@ module:
     - (write poolInfo pool)
     - (write endNode 0)
     - (write memUsed 0)
-    - (LOS_SpinLockSave (add (read poolInfo) 233) (read intSave))
+    - (LOS_SpinLockSave (add (read poolInfo) 235) (read intSave))
     - (write endNode (sub (add pool (mem_read mem (add (add (read poolInfo) 0) 1)))
-      3))
-    - (write tmpNode (add pool 234))
-    - (write memUsed (add (read memUsed) (& (mem_read mem (add (read tmpNode) 2))
+      5))
+    - (write tmpNode (add pool 237))
+    - (write memUsed (add (read memUsed) (and (mem_read mem (add (read tmpNode) 3))
       -3758096385)))
-    - (write tmpNode (add (read tmpNode) (& (mem_read mem (add (read tmpNode) 2))
+    - (write tmpNode (add (read tmpNode) (and (mem_read mem (add (read tmpNode) 3))
       -3758096385)))
-    - (LOS_SpinUnlockRestore (add (read poolInfo) 233) (read intSave))
+    - (LOS_SpinUnlockRestore (add (read poolInfo) 235) (read intSave))
     notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
       emission | unsupported-op: unknown-register: read of ''LOS_NOK'' (not a module
       register/input); unknown-operator: call ''LOS_SpinLockSave'' (no uninterpreted

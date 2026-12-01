@@ -104,7 +104,16 @@ _OP_SYMS = {
     "%": "mod",
     "and": "and",
     "or": "or",
+    "xor": "xor",
     "implies": "implies",
+    # Bitwise C operators: the updated InterScope DSL treats and/or/xor as
+    # width-aware (logical on booleans, bitwise logand/logior/logxor on word
+    # data) and supports logical shifts — so the C ops map to the same heads.
+    "&": "and",
+    "|": "or",
+    "^": "xor",
+    ">>": "shr",
+    "<<": "shl",
     "<": "lt",
     "<=": "le",
     ">": "gt",

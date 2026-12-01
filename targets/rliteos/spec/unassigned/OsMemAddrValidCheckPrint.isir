@@ -19,8 +19,8 @@ module:
   rules:
   - name: OsMemAddrValidCheckPrint
     action:
-    - (PRINT_ERR 0 __FUNCTION__ __LINE__ (mem_read mem (add tmpNode 3)))
     - (PRINT_ERR 0 __FUNCTION__ __LINE__ (mem_read mem (add tmpNode 4)))
+    - (PRINT_ERR 0 __FUNCTION__ __LINE__ (mem_read mem (add tmpNode 5)))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''PRINT_ERR'' (no uninterpreted functions
       in the InterScope DSL); unknown-register: read of ''__FUNCTION__'' (not a module

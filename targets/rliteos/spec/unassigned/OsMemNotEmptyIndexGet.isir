@@ -23,8 +23,8 @@ module:
   rules:
   - name: OsMemNotEmptyIndexGet
     action:
-    - (write mask (mem_read mem (add (add (read poolHead) 3) (>> index 5))))
-    - (write mask (& (read mask) (^ -1 (sub (<< 1 (& index 31)) 1))))
+    - (write mask (mem_read mem (add (add (read poolHead) 5) (shr index 5))))
+    - (write mask (and (read mask) (xor -1 (sub (shl 1 (and index 31)) 1))))
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''OsMemFFS'' (no uninterpreted functions
       in the InterScope DSL); write-to-input: ''index'' (C params are mutable; ISIR

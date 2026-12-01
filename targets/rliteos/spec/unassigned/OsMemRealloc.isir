@@ -36,17 +36,17 @@ module:
   - name: OsMemRealloc
     action:
     - (write nextNode 0)
-    - (write allocSize (& (sub (add (add size 3) 1) 1) (^ -1 0)))
-    - (write nodeSize (& (mem_read mem (add (read node) 2)) -3758096385))
+    - (write allocSize (and (sub (add (add size 5) 1) 1) (xor -1 0)))
+    - (write nodeSize (and (mem_read mem (add (read node) 3)) -3758096385))
     - (write tmpPtr 0)
     - (OsMemReAllocSmaller pool (read allocSize) node (read nodeSize))
-    - (write nextNode (add node (& (mem_read mem (add (read node) 2)) -3758096385)))
+    - (write nextNode (add node (and (mem_read mem (add (read node) 3)) -3758096385)))
     - (OsMemMergeNodeForReAllocBigger pool (read allocSize) node (read nodeSize) (read
       nextNode))
     - (write tmpPtr (OsMemAlloc pool size intSave))
-    - (LOS_SpinUnlockRestore (add (read pool) 233) intSave)
+    - (LOS_SpinUnlockRestore (add (read pool) 235) intSave)
     - (LOS_MemFree pool (read tmpPtr))
-    - (LOS_SpinLockSave (add (read pool) 233) (read intSave))
+    - (LOS_SpinLockSave (add (read pool) 235) (read intSave))
     - (OsMemFree pool node)
     notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
       | unsupported-op: unknown-operator: call ''UINTPTR'' (no uninterpreted functions

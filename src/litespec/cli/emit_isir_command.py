@@ -34,10 +34,37 @@ def emit_isir_command(argv: list[str]) -> int:
         source = fh.read()
 
     # Register the struct word-offset tables so Field/Deref/Index accesses render
-    # as (mem_read/mem_write mem …) with real offsets instead of raw reprs.
+    # as (mem_read/mem_write mem …) with real offsets instead of raw reprs. The
+    # .c's quoted #include headers are parsed too — struct typedefs live there.
     from litespec.lowering.port_module import register_struct_layout
 
-    register_struct_layout(source)
+    extra_headers: list[bytes] = []
+    if args.file:
+        from pathlib import Path as _P
+
+        _src_dir = _P(args.file).resolve().parent
+        _include_names: set[str] = set()
+
+        def _collect_includes(node) -> None:
+            for child in node.named_children:
+                if child.type == "preproc_include" and child.named_children:
+                    path_node = child.named_children[0]
+                    text = path_node.text.decode() if isinstance(path_node.text, bytes) else path_node.text
+                    if text and not text.startswith("<"):
+                        _include_names.add(text.strip('"'))
+                _collect_includes(child)
+
+        _collect_includes(parse_c(source))
+        from glob import glob as _glob
+
+        for name in sorted(_include_names):
+            candidates = [str(_src_dir / name)] + sorted(_glob(f"third_party/liteos/**/{name}", recursive=True))
+            for candidate in candidates:
+                if _P(candidate).is_file():
+                    extra_headers.append(_P(candidate).read_bytes())
+                    break
+
+    register_struct_layout(source, extra_sources=extra_headers or None)
 
     # Provenance recorded in the LIR dump: the word width of the model extraction
     # actually uses (emit-isir extracts with the default type model).

@@ -48,12 +48,12 @@ module:
     - (PRINT_ERR 0 pool __FUNCTION__ __LINE__)
     - (write index 0)
     - (write index (add (read index) 1))
-    - (write tmpNode (mem_read mem (add (add (read pool) 10) (read index))))
-    - (write tmpNode (mem_read mem (add (read tmpNode) 4)))
+    - (write tmpNode (mem_read mem (add (add (read pool) 12) (read index))))
+    - (write tmpNode (mem_read mem (add (read tmpNode) 5)))
     - (write flag 1)
     - (PRINT_ERR 0 (read index) (read tmpNode) (mem_read mem (add (add (add (read
-      tmpNode) 0) 1) 3)) (mem_read mem (add (read tmpNode) 3)) (mem_read mem (add
-      (read tmpNode) 4)))
+      tmpNode) 0) 1) 4)) (mem_read mem (add (read tmpNode) 4)) (mem_read mem (add
+      (read tmpNode) 5)))
     - (PRINTK 0 pool (mem_read mem (add (add (read pool) 0) 1)))
     notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
       emission | unsupported-op: unknown-operator: call ''PRINT_ERR'' (no uninterpreted
