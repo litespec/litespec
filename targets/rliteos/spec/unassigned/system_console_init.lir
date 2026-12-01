@@ -1,0 +1,319 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "consoleCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "deviceName",
+              "node": "Var"
+            }
+          ],
+          "name": "OsGetConsoleID",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "consoleID",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "consoleID",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": -1
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "PRINT_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "VFS_ERROR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "args": [
+                {
+                  "name": "consoleID",
+                  "node": "Var"
+                }
+              ],
+              "name": "UINT32",
+              "node": "Call"
+            },
+            {
+              "name": "deviceName",
+              "node": "Var"
+            }
+          ],
+          "name": "OsConsoleCreate",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "consoleCB",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "consoleCB",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "__FUNCTION__",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "__LINE__",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINT_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "VFS_ERROR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_consoleSpin",
+                "node": "Var"
+              }
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "intSave",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLockSave",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "consoleCB",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_console",
+            "node": "Var"
+          },
+          "index": {
+            "left": {
+              "name": "consoleID",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "-",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "args": [],
+            "name": "OsCurrTaskGet",
+            "node": "Call"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "consoleID",
+                    "node": "Var"
+                  }
+                ],
+                "name": "UINT8",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "g_taskConsoleIDArray",
+                  "node": "Var"
+                },
+                "index": {
+                  "base": {
+                    "args": [],
+                    "name": "OsCurrTaskGet",
+                    "node": "Call"
+                  },
+                  "name": "taskID",
+                  "node": "Field"
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_consoleSpin",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_SpinUnlockRestore",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ENOERR",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "system_console_init",
+  "parameters": [
+    [
+      "deviceName",
+      "const CHAR *deviceName"
+    ]
+  ],
+  "return_type": "INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "UINT32"
+    ],
+    [
+      "consoleID",
+      "INT32"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "consoleCB",
+      "CONSOLE_CB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

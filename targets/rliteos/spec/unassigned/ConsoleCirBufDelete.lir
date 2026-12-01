@@ -1,0 +1,118 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "base": {
+              "name": "cirBufSendCB",
+              "node": "Var"
+            },
+            "name": "cirBufCB",
+            "node": "Field"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "cirBufCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "m_aucSysMem0",
+              "node": "Var"
+            },
+            {
+              "base": {
+                "name": "cirBufCB",
+                "node": "Var"
+              },
+              "name": "fifo",
+              "node": "Field"
+            }
+          ],
+          "name": "LOS_MemFree",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "cirBufCB",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_CirBufDeinit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "cirBufSendCB",
+                  "node": "Var"
+                },
+                "name": "sendEvent",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "LOS_EventDestroy",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "m_aucSysMem0",
+              "node": "Var"
+            },
+            {
+              "name": "cirBufSendCB",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_MemFree",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleCirBufDelete",
+  "parameters": [
+    [
+      "cirBufSendCB",
+      "CirBufSendCB *cirBufSendCB"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "cirBufCB",
+      "CirBuf"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -1,0 +1,48 @@
+{
+  "effect": {
+    "expr": {
+      "args": [
+        {
+          "name": "archMmu",
+          "node": "Var"
+        },
+        {
+          "name": "paddr",
+          "node": "Var"
+        },
+        {
+          "name": "intSave",
+          "node": "Var"
+        }
+      ],
+      "name": "OsGetPteLock",
+      "node": "Call"
+    },
+    "node": "Return"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsGetPte1Lock",
+  "parameters": [
+    [
+      "archMmu",
+      "LosArchMmu *archMmu"
+    ],
+    [
+      "paddr",
+      "PADDR_T paddr"
+    ],
+    [
+      "intSave",
+      "UINT32 *intSave"
+    ]
+  ],
+  "return_type": "STATIC SPIN_LOCK_S *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

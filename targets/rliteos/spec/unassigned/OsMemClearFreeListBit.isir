@@ -9,13 +9,18 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemClearFreeListBit
     action:
-    - (write (select (field (read head) freeListBitmap) (>> (read index) 5)) (& (select
-      (field (read head) freeListBitmap) (>> (read index) 5)) (^ -1 (<< 1 (& (read
-      index) 31)))))
+    - (mem_write mem (add (add (read head) 3) (>> index 5)) (& (mem_read mem (add
+      (add (read head) 3) (>> index 5))) (^ -1 (<< 1 (& index 31)))))
   inputs:
   - name: head
     direction: input
@@ -41,4 +46,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

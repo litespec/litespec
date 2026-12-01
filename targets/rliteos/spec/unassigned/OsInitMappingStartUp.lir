@@ -1,0 +1,77 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [],
+          "name": "OsArmInvalidateTlbBarrier",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsSwitchTmpTTB",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "KERNEL_VMM_BASE",
+              "node": "Var"
+            },
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "OsSetKSectionAttr",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "UNCACHED_VMM_BASE",
+              "node": "Var"
+            },
+            {
+              "node": "IntLit",
+              "value": 1
+            }
+          ],
+          "name": "OsSetKSectionAttr",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsKSectionNewAttrEnable",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsInitMappingStartUp",
+  "parameters": [],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

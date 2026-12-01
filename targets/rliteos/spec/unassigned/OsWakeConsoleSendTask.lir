@@ -1,0 +1,194 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "console",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "name": "g_console",
+                  "node": "Var"
+                },
+                "index": {
+                  "name": "i",
+                  "node": "Var"
+                },
+                "node": "Index"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "console",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "console",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "name": "__continue__",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "console",
+                    "node": "Var"
+                  },
+                  "name": "cirBufSendCB",
+                  "node": "Field"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "AddrOf",
+                          "target": {
+                            "base": {
+                              "base": {
+                                "name": "console",
+                                "node": "Var"
+                              },
+                              "name": "cirBufSendCB",
+                              "node": "Field"
+                            },
+                            "name": "sendEvent",
+                            "node": "Field"
+                          }
+                        },
+                        {
+                          "node": "IntLit",
+                          "value": 2
+                        }
+                      ],
+                      "name": "LOS_EventWrite",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "i",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "CONSOLE_NUM",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "name": "i",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "i",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsWakeConsoleSendTask",
+  "parameters": [],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "i",
+      "UINT32"
+    ],
+    [
+      "console",
+      "CONSOLE_CB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

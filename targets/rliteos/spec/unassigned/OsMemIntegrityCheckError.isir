@@ -9,14 +9,35 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: taskCB
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: usedNode
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: taskID
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemIntegrityCheckError
     action:
-    - (OsMemNodeInfo (read tmpNode) (read preNode))
-    - (LOS_SpinUnlockRestore AddrOf(target=Field(base=Var(name='pool'), name='spinlock'))
-      (read intSave))
-    - (LOS_Panic 0 (read tmpNode) (read preNode))
+    - (OsMemNodeInfo tmpNode preNode)
+    - (LOS_SpinUnlockRestore (add (read pool) 233) intSave)
+    - (LOS_Panic 0 tmpNode preNode)
+    notes: 'unsupported-op: unknown-operator: call ''OsMemNodeInfo'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''LOS_SpinUnlockRestore''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''LOS_Panic''
+      (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -30,15 +51,73 @@ module:
   - name: intSave
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_Panic
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinUnlockRestore
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemNodeInfo
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
       source: LIR
       target: ISIR
-      map_expr: lambda sigma. { }
+      map_expr: lambda sigma. { sig_taskCB := sigma.taskCB, sig_usedNode := sigma.usedNode,
+        sig_taskID := sigma.taskID }
       totality: true
       notes: null
-    signals: []
+    signals:
+    - sig_taskCB
+    - sig_usedNode
+    - sig_taskID
+  conc_abstraction:
+    context: both
+    threads:
+    - task
+    - isr
+    rely: locked_state stable under environment
+    guarantee: locked_state invariant preserved
+    atomic_actions: []
+    notes: derived from 0 atomic action(s) + spin-lock section
   properties:
   - name: post_0
     kind: safety
@@ -48,4 +127,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

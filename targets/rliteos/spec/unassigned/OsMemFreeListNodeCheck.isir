@@ -9,10 +9,19 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemFreeListNodeCheck
     action: []
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-register: read of ''LOS_NOK'' (not a module register/input);
+      unknown-register: read of ''LOS_OK'' (not a module register/input)'
   inputs:
   - name: pool
     direction: input
@@ -20,6 +29,41 @@ module:
   - name: node
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_NOK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemAddrValidCheck
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -38,4 +82,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

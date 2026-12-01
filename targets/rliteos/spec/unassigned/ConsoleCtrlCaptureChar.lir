@@ -1,0 +1,189 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "consoleTermios",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_consoleSpin",
+                "node": "Var"
+              }
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "intSave",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLockSave",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "consoleCB",
+                "node": "Var"
+              },
+              "name": "fd",
+              "node": "Field"
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "consoleTermios",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "ConsoleTcGetAttr",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "consoleTermios",
+              "node": "Var"
+            },
+            "name": "c_lflag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "left": {
+              "node": "IntLit",
+              "value": -1
+            },
+            "node": "BinOp",
+            "op": "^",
+            "right": {
+              "left": {
+                "name": "ICANON",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "|",
+              "right": {
+                "name": "ECHO",
+                "node": "Var"
+              }
+            }
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "consoleTermios",
+            "node": "Var"
+          },
+          "name": "c_lflag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "consoleCB",
+                "node": "Var"
+              },
+              "name": "fd",
+              "node": "Field"
+            },
+            {
+              "node": "IntLit",
+              "value": 0
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "consoleTermios",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "ConsoleTcSetAttr",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_consoleSpin",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_SpinUnlockRestore",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleCtrlCaptureChar",
+  "parameters": [
+    [
+      "consoleCB",
+      "CONSOLE_CB *consoleCB"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "consoleTermios",
+      "termios"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

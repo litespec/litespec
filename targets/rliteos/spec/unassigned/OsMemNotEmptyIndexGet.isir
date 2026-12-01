@@ -14,13 +14,21 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemNotEmptyIndexGet
     action:
-    - (write mask (select (field (read poolHead) freeListBitmap) (>> (read index)
-      5)))
-    - (write mask (& (read mask) (^ -1 (sub (<< 1 (& (read index) 31)) 1))))
-    - (write index (add (OsMemFFS (read mask)) (& (read index) -32)))
+    - (write mask (mem_read mem (add (add (read poolHead) 3) (>> index 5))))
+    - (write mask (& (read mask) (^ -1 (sub (<< 1 (& index 31)) 1))))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsMemFFS'' (no uninterpreted functions
+      in the InterScope DSL); write-to-input: ''index'' (C params are mutable; ISIR
+      inputs are not)'
   inputs:
   - name: poolHead
     direction: input
@@ -28,6 +36,19 @@ module:
   - name: index
     direction: input
     type: bits<32>
+  functions:
+  - name: OsMemFFS
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -47,4 +68,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

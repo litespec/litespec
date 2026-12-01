@@ -14,16 +14,100 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_MemDeInit
     action:
-    - (write tmpPool (read pool))
-    - (OsMemPoolDeInit (read tmpPool) (field (field (read tmpPool) info) totalSize))
-    - (OsHookCall (read LOS_HOOK_TYPE_MEM_DEINIT) (read tmpPool))
+    - (write tmpPool pool)
+    - (OsMemPoolDeInit (read tmpPool) (mem_read mem (add (add (read tmpPool) 0) 1)))
+    - (OsHookCall LOS_HOOK_TYPE_MEM_DEINIT (read tmpPool))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-register: read of ''OS_ERROR'' (not a module register/input);
+      unknown-operator: call ''OsMemPoolDeInit'' (no uninterpreted functions in the
+      InterScope DSL); unknown-operator: call ''OsHookCall'' (no uninterpreted functions
+      in the InterScope DSL); unknown-register: read of ''LOS_HOOK_TYPE_MEM_DEINIT''
+      (not a module register/input); unknown-register: read of ''LOS_OK'' (not a module
+      register/input)'
   inputs:
   - name: pool
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_HOOK_TYPE_MEM_DEINIT
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OS_ERROR
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsHookCall
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemPoolDeInit
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemPoolDelete
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -43,4 +127,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

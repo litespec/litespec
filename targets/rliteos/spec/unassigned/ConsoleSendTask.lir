@@ -1,0 +1,465 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "param",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "consoleCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "consoleCB",
+            "node": "Var"
+          },
+          "name": "cirBufSendCB",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "cirBufSendCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "base": {
+              "name": "cirBufSendCB",
+              "node": "Var"
+            },
+            "name": "cirBufCB",
+            "node": "Field"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "cirBufCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "buf",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "cirBufSendCB",
+                  "node": "Var"
+                },
+                "name": "sendEvent",
+                "node": "Field"
+              }
+            },
+            {
+              "node": "IntLit",
+              "value": 16
+            }
+          ],
+          "name": "LOS_EventWrite",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "base": {
+                        "name": "cirBufSendCB",
+                        "node": "Var"
+                      },
+                      "name": "sendEvent",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "node": "IntLit",
+                    "value": 6
+                  },
+                  {
+                    "left": {
+                      "name": "LOS_WAITMODE_OR",
+                      "node": "Var"
+                    },
+                    "node": "BinOp",
+                    "op": "|",
+                    "right": {
+                      "name": "LOS_WAITMODE_CLR",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "name": "LOS_WAIT_FOREVER",
+                    "node": "Var"
+                  }
+                ],
+                "name": "LOS_EventRead",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "ret",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 2
+                }
+              },
+              "else_": {
+                "items": [
+                  {
+                    "cond": {
+                      "left": {
+                        "name": "ret",
+                        "node": "Var"
+                      },
+                      "node": "Compare",
+                      "op": "=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 4
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "name": "__break__",
+                            "node": "Var"
+                          },
+                          "node": "ExprStmt"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "cirBufCB",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "LOS_CirBufUsedSize",
+                      "node": "Call"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "size",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "cond": {
+                      "left": {
+                        "name": "size",
+                        "node": "Var"
+                      },
+                      "node": "Compare",
+                      "op": "=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 0
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "name": "__continue__",
+                            "node": "Var"
+                          },
+                          "node": "ExprStmt"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "m_aucSysMem1",
+                          "node": "Var"
+                        },
+                        {
+                          "left": {
+                            "name": "size",
+                            "node": "Var"
+                          },
+                          "node": "BinOp",
+                          "op": "+",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 1
+                          }
+                        }
+                      ],
+                      "name": "LOS_MemAlloc",
+                      "node": "Call"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "buf",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "cond": {
+                      "left": {
+                        "name": "buf",
+                        "node": "Var"
+                      },
+                      "node": "Compare",
+                      "op": "=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 0
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "name": "__continue__",
+                            "node": "Var"
+                          },
+                          "node": "ExprStmt"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "buf",
+                          "node": "Var"
+                        },
+                        {
+                          "left": {
+                            "name": "size",
+                            "node": "Var"
+                          },
+                          "node": "BinOp",
+                          "op": "+",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        },
+                        {
+                          "left": {
+                            "name": "size",
+                            "node": "Var"
+                          },
+                          "node": "BinOp",
+                          "op": "+",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 1
+                          }
+                        }
+                      ],
+                      "name": "memset_s",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "cirBufCB",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "buf",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "size",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "LOS_CirBufRead",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "consoleCB",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "buf",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "size",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "WriteToTerminal",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "m_aucSysMem1",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "buf",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "LOS_MemFree",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "cond": {
+          "node": "IntLit",
+          "value": 1
+        },
+        "node": "While"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "cirBufSendCB",
+              "node": "Var"
+            }
+          ],
+          "name": "ConsoleCirBufDelete",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleSendTask",
+  "parameters": [
+    [
+      "param",
+      "UINTPTR param"
+    ]
+  ],
+  "return_type": "STATIC UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "consoleCB",
+      "CONSOLE_CB"
+    ],
+    [
+      "cirBufSendCB",
+      "CirBufSendCB"
+    ],
+    [
+      "cirBufCB",
+      "CirBuf"
+    ],
+    [
+      "ret",
+      "UINT32"
+    ],
+    [
+      "size",
+      "UINT32"
+    ],
+    [
+      "buf",
+      "CHAR"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

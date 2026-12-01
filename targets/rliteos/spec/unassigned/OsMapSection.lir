@@ -1,0 +1,377 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "mmuFlags",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lock",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "mmuFlags",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "args": [
+              {
+                "node": "Deref",
+                "ptr": {
+                  "base": {
+                    "name": "mmuMapInfo",
+                    "node": "Var"
+                  },
+                  "name": "flags",
+                  "node": "Field"
+                }
+              }
+            ],
+            "name": "OsCvtSecFlagsToAttrs",
+            "node": "Call"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "mmuFlags",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "base": {
+                  "name": "mmuMapInfo",
+                  "node": "Var"
+                },
+                "name": "archMmu",
+                "node": "Field"
+              },
+              "name": "physTtb",
+              "node": "Field"
+            },
+            {
+              "node": "Deref",
+              "ptr": {
+                "base": {
+                  "name": "mmuMapInfo",
+                  "node": "Var"
+                },
+                "name": "vaddr",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "OsGetPte1Paddr",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pte1Paddr",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "mmuMapInfo",
+                "node": "Var"
+              },
+              "name": "archMmu",
+              "node": "Field"
+            },
+            {
+              "name": "pte1Paddr",
+              "node": "Var"
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "intSave",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "OsGetPte1Lock",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lock",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "args": [
+                {
+                  "base": {
+                    "base": {
+                      "name": "mmuMapInfo",
+                      "node": "Var"
+                    },
+                    "name": "archMmu",
+                    "node": "Field"
+                  },
+                  "name": "virtTtb",
+                  "node": "Field"
+                },
+                {
+                  "node": "Deref",
+                  "ptr": {
+                    "base": {
+                      "name": "mmuMapInfo",
+                      "node": "Var"
+                    },
+                    "name": "vaddr",
+                    "node": "Field"
+                  }
+                }
+              ],
+              "name": "OsGetPte1Ptr",
+              "node": "Call"
+            },
+            {
+              "left": {
+                "left": {
+                  "args": [
+                    {
+                      "node": "Deref",
+                      "ptr": {
+                        "base": {
+                          "name": "mmuMapInfo",
+                          "node": "Var"
+                        },
+                        "name": "paddr",
+                        "node": "Field"
+                      }
+                    }
+                  ],
+                  "name": "OsTruncPte1",
+                  "node": "Call"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "mmuFlags",
+                  "node": "Var"
+                }
+              },
+              "node": "BinOp",
+              "op": "|",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L1_TYPE_SECTION",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "OsSavePte1",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "lock",
+              "node": "Var"
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "OsUnlockPte1",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "count",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "MMU_DESCRIPTOR_L2_NUMBERS_PER_L1",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "count",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "base": {
+                "name": "mmuMapInfo",
+                "node": "Var"
+              },
+              "name": "vaddr",
+              "node": "Field"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "MMU_DESCRIPTOR_L1_SMALL_SIZE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuMapInfo",
+              "node": "Var"
+            },
+            "name": "vaddr",
+            "node": "Field"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "base": {
+                "name": "mmuMapInfo",
+                "node": "Var"
+              },
+              "name": "paddr",
+              "node": "Field"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "MMU_DESCRIPTOR_L1_SMALL_SIZE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuMapInfo",
+              "node": "Var"
+            },
+            "name": "paddr",
+            "node": "Field"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "name": "MMU_DESCRIPTOR_L2_NUMBERS_PER_L1",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMapSection",
+  "parameters": [
+    [
+      "mmuMapInfo",
+      "MmuMapInfo *mmuMapInfo"
+    ],
+    [
+      "count",
+      "UINT32 *count"
+    ]
+  ],
+  "return_type": "STATIC UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "mmuFlags",
+      "UINT32"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "pte1Paddr",
+      "PADDR_T"
+    ],
+    [
+      "lock",
+      "SPIN_LOCK_S"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

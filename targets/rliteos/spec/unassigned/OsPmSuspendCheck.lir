@@ -1,0 +1,295 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "pmMode",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "sysMode",
+          "node": "Field"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "pm",
+              "node": "Var"
+            },
+            "name": "lock",
+            "node": "Field"
+          },
+          "node": "Compare",
+          "op": ">",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_SYS_NORMAL_SLEEP",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "pm",
+                  "node": "Var"
+                },
+                "name": "sysMode",
+                "node": "Field"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "name": "g_pmSpin",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "name": "LOS_SpinUnlock",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_NOK",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "isWake",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "sysMode",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "mode",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "base": {
+              "name": "pm",
+              "node": "Var"
+            },
+            "name": "sysctrl",
+            "node": "Field"
+          },
+          "name": "early",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "sysSuspendEarly",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "pm",
+              "node": "Var"
+            },
+            "name": "device",
+            "node": "Field"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "deviceSuspend",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "base": {
+                    "name": "pm",
+                    "node": "Var"
+                  },
+                  "name": "device",
+                  "node": "Field"
+                },
+                "name": "suspend",
+                "node": "Field"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "deviceSuspend",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsPmSuspendCheck",
+  "parameters": [
+    [
+      "pm",
+      "LosPmCB *pm"
+    ],
+    [
+      "sysSuspendEarly",
+      "Suspend *sysSuspendEarly"
+    ],
+    [
+      "deviceSuspend",
+      "Suspend *deviceSuspend"
+    ],
+    [
+      "mode",
+      "LOS_SysSleepEnum *mode"
+    ]
+  ],
+  "return_type": "STATIC UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

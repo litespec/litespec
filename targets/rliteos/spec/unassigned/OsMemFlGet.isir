@@ -9,14 +9,36 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemFlGet
     action: []
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsMemLog2'' (no uninterpreted functions
+      in the InterScope DSL)'
   inputs:
   - name: size
     direction: input
     type: bits<32>
+  functions:
+  - name: OsMemLog2
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -35,4 +57,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

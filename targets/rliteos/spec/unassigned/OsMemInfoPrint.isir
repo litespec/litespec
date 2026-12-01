@@ -18,21 +18,94 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemInfoPrint
     action:
-    - (write poolInfo (read pool))
+    - (write poolInfo pool)
     - (write status 0)
     - (PRINTK 0)
     - (PRINTK 0)
-    - (PRINTK 0 (field (field (read poolInfo) info) pool) (LOS_MemPoolSizeGet (read
-      pool)) (field (read status) totalUsedSize) (field (read status) totalFreeSize)
+    - (PRINTK 0 (mem_read mem (add (add (read poolInfo) 0) 0)) (LOS_MemPoolSizeGet
+      pool) (field (read status) totalUsedSize) (field (read status) totalFreeSize)
       (field (read status) maxFreeNodeSize) (field (read status) usedNodeNum) (field
       (read status) freeNodeNum))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''PRINTK'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''LOS_MemPoolSizeGet'' (no uninterpreted
+      functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_MemInfoGet
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_MemPoolSizeGet
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_NOK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINTK
+    arity: 8
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    - name: a4
+      type: bits<32>
+    - name: a5
+      type: bits<32>
+    - name: a6
+      type: bits<32>
+    - name: a7
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -54,4 +127,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

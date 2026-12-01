@@ -1,0 +1,105 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "left": {
+              "base": {
+                "name": "sentinelNode",
+                "node": "Var"
+              },
+              "name": "sizeAndFlag",
+              "node": "Field"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "node": "IntLit",
+              "value": 2147483648
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "left": {
+              "base": {
+                "name": "sentinelNode",
+                "node": "Var"
+              },
+              "name": "magic",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 2882395322
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 1
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemSentinelNodeCheck",
+  "parameters": [
+    [
+      "sentinelNode",
+      "struct OsMemNodeHead *sentinelNode"
+    ]
+  ],
+  "return_type": "BOOL",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

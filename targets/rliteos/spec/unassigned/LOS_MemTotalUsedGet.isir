@@ -30,26 +30,80 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: size
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_MemTotalUsedGet
     action:
     - (write tmpNode 0)
-    - (write poolInfo (read pool))
+    - (write poolInfo pool)
     - (write endNode 0)
     - (write memUsed 0)
-    - (LOS_SpinLockSave AddrOf(target=Field(base=Var(name='poolInfo'), name='spinlock'))
-      AddrOf(target=Var(name='intSave')))
-    - (write endNode (sub (add (read pool) (field (field (read poolInfo) info) totalSize))
+    - (LOS_SpinLockSave (add (read poolInfo) 233) (read intSave))
+    - (write endNode (sub (add pool (mem_read mem (add (add (read poolInfo) 0) 1)))
       3))
-    - (write tmpNode (add (read pool) 238))
-    - (write memUsed (add (read memUsed) (& (field (read tmpNode) sizeAndFlag) -3758096385)))
-    - (write tmpNode (add (read tmpNode) (& (field (read tmpNode) sizeAndFlag) -3758096385)))
-    - (LOS_SpinUnlockRestore AddrOf(target=Field(base=Var(name='poolInfo'), name='spinlock'))
-      (read intSave))
+    - (write tmpNode (add pool 234))
+    - (write memUsed (add (read memUsed) (& (mem_read mem (add (read tmpNode) 2))
+      -3758096385)))
+    - (write tmpNode (add (read tmpNode) (& (mem_read mem (add (read tmpNode) 2))
+      -3758096385)))
+    - (LOS_SpinUnlockRestore (add (read poolInfo) 233) (read intSave))
+    notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
+      emission | unsupported-op: unknown-register: read of ''LOS_NOK'' (not a module
+      register/input); unknown-operator: call ''LOS_SpinLockSave'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''LOS_SpinUnlockRestore''
+      (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_NOK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinLockSave
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinUnlockRestore
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -57,7 +111,7 @@ module:
       target: ISIR
       map_expr: lambda sigma. { sig_tmpNode := sigma.tmpNode, sig_poolInfo := sigma.poolInfo,
         sig_endNode := sigma.endNode, sig_memUsed := sigma.memUsed, sig_intSave :=
-        sigma.intSave }
+        sigma.intSave, sig_size := sigma.size }
       totality: true
       notes: null
     signals:
@@ -66,6 +120,16 @@ module:
     - sig_endNode
     - sig_memUsed
     - sig_intSave
+    - sig_size
+  conc_abstraction:
+    context: both
+    threads:
+    - task
+    - isr
+    rely: locked_state stable under environment
+    guarantee: locked_state invariant preserved
+    atomic_actions: []
+    notes: derived from 0 atomic action(s) + spin-lock section
   properties:
   - name: post_0
     kind: safety
@@ -75,4 +139,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

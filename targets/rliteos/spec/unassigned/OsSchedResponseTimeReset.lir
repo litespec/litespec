@@ -1,0 +1,35 @@
+{
+  "effect": {
+    "expr": {
+      "name": "responseTime",
+      "node": "Var"
+    },
+    "node": "Assign",
+    "target": {
+      "base": {
+        "args": [],
+        "name": "OsSchedRunqueue",
+        "node": "Call"
+      },
+      "name": "responseTime",
+      "node": "Field"
+    }
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedResponseTimeReset",
+  "parameters": [
+    [
+      "responseTime",
+      "UINT64 responseTime"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

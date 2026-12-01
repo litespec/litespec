@@ -1,0 +1,275 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [],
+          "name": "ArchCurrCpuid",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "cpuid",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            },
+            {
+              "name": "cpuid",
+              "node": "Var"
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "SCHEDULER_LOCK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsTickStart",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsSchedRunqueue",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "rq",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "rq",
+              "node": "Var"
+            }
+          ],
+          "name": "TopTaskGet",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "newTask",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "newTask",
+              "node": "Var"
+            },
+            "name": "taskStatus",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "OS_TASK_STATUS_RUNNING",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "newTask",
+            "node": "Var"
+          },
+          "name": "taskStatus",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "newTask",
+              "node": "Var"
+            }
+          ],
+          "name": "OsCurrTaskSet",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsGetCurrSchedTimeCycle",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "newTask",
+            "node": "Var"
+          },
+          "name": "startTime",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "newTask",
+                "node": "Var"
+              },
+              "name": "startTime",
+              "node": "Field"
+            }
+          ],
+          "name": "OsSwtmrResponseTimeReset",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "cpuid",
+              "node": "Var"
+            }
+          ],
+          "name": "OS_SCHEDULER_SET",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "OS_INVALID",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "rq",
+            "node": "Var"
+          },
+          "name": "responseID",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "newTask",
+              "node": "Var"
+            }
+          ],
+          "name": "newTask_ops_deadlineGet",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "deadline",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "newTask",
+                "node": "Var"
+              },
+              "name": "taskID",
+              "node": "Field"
+            },
+            {
+              "name": "deadline",
+              "node": "Var"
+            },
+            {
+              "name": "OS_INVALID",
+              "node": "Var"
+            }
+          ],
+          "name": "SchedNextExpireTimeSet",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "newTask",
+              "node": "Var"
+            }
+          ],
+          "name": "OsTaskContextLoad",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedStart",
+  "parameters": [],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [
+    [
+      "cpuid",
+      "UINT32"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "rq",
+      "SchedRunqueue"
+    ],
+    [
+      "newTask",
+      "LosTaskCB"
+    ],
+    [
+      "deadline",
+      "UINT64"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

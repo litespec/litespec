@@ -1,0 +1,225 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: userfaultfd
+  display_name: rliteos userfaultfd (UFFD) support — requirements-only
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_uffd_status_001
+  title: UFFD is not supportable today; this spec is requirements-only
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Current state (measured): rliteos has no user space (the process
+      model is dormant, REQ_pt_process_001), no syscall seam (REQ_boundary_syscall_001),
+      and the MMU HAL covers device-region mapping only (hal-core/src/mmu.rs — no
+      per-process address spaces, no page-fault path, no VMA concept). Linux userfaultfd
+      intercepts faults of USER processes and delegates handling to user space — with
+      no user processes to fault for, UFFD has no subject. LiteOS-A has the kernel-side
+      fault infrastructure (kernel/base/vm/los_vm_fault.c, los_vm_map.c) but no userfaultfd
+      itself.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: uffd_absent = true
+      description: no UFFD implementation exists
+    performance: []
+- id: REQ_uffd_prereq_001
+  title: UFFD requires an active user VMM, process model, and syscall seam
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Prerequisite chain: (1) the multi-process condition of REQ_pt_revisit_001
+      (process model + user mode + active syscall seam); (2) a user-VMM requirement
+      domain — per-process address spaces, VMAs, and page-fault kinds (missing/minor/write-protect)
+      beyond the current device-only Mmu trait; (3) the reserved syscall_mapping/ABIEntry
+      layers for the UFFDIO_* ioctl seam (kernel_user_boundary.yaml).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: uffd_feasible = multi_process_condition and user_vmm_domain and
+        syscall_seam
+      description: the feasibility condition is explicit
+    performance: []
+- id: REQ_uffd_fault_001
+  title: The kernel intercepts user page faults by kind before delegation
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Kernel-side interception semantics (LiteOS-A los_vm_fault.c is
+      the in-tree reference for the fault path): a user page fault is classified as
+      missing/minor/write-protect; faults on UFFD-registered ranges are queued for
+      the user-space handler instead of being resolved in-kernel; unregistered faults
+      follow the kernel''s normal path.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions:
+    - expression: fault_in_user_range
+      description: the faulting address is in a user address space
+    postconditions:
+    - expression: registered_implies_queued
+      description: faults on UFFD-registered ranges reach the user-space handler
+    invariants:
+    - expression: unregistered_faults_resolved_in_kernel
+      description: non-UFFD faults stay on the kernel path
+    performance: []
+- id: REQ_uffd_queue_001
+  title: Fault events are queued to the user-space handler without loss
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The delegation channel: each intercepted fault appends to the registered
+      handler''s queue and wakes it; the queue never loses an event between enqueue
+      and wake (state-driven, like the driver domain''s park/wake discipline). Abstraction
+      note: the LIR models the queue as a membership set (SetUpdate add/remove) —
+      the concrete refinement is a FIFO event list preserving enqueue order; drain
+      empties the set.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: fault in fault_queue
+      description: the fault is visible to the handler
+    invariants:
+    - expression: no_lost_fault_event
+      description: no fault event is lost between enqueue and wake
+    performance: []
+  state_machine:
+    state_variables:
+    - name: fault_queue
+      type: Set<Nat>
+      description: queued fault addresses
+    init:
+      description: Initial state
+      expression: fault_queue = {}
+    actions:
+    - name: REQ_uffd_queue_001
+      trigger: event
+      guard: 'true'
+      effect: seq { fault_queue' = (fault_queue \ {addr}) ∪ {addr} }
+      context: thread
+- id: REQ_uffd_api_001
+  title: The UFFDIO register/copy/zeropage/write-protect API is the user seam
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The user-space interface: UFFDIO_REGISTER (declare a monitored
+      range), UFFDIO_COPY (resolve a missing fault from user memory), UFFDIO_ZEROPAGE,
+      and write-protect modes; each op is a syscall_mapping/ABIEntry record with errno
+      behavior once the seam activates.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: uffdio_ops_via_syscall_seam = true
+      description: every UFFDIO operation maps through the reserved syscall layers
+    performance: []
+- id: REQ_uffd_source_001
+  title: UFFD provenance is the Linux interface over LiteOS-A's fault path
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Honest provenance: userfaultfd is a Linux extension — LiteOS-A
+      has no UFFD. The kernel-side fault interception follows LiteOS-A''s los_vm_fault.c/los_vm_map.c
+      (third_party/liteos @ 1b5d3de, function-linked extraction when the user-VMM
+      domain is scheduled); the user-space delegation API follows the Linux UFFDIO
+      semantics.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: extraction_source_pinned = true
+      description: third_party/liteos @ 1b5d3de is the pinned reference
+    performance: []
+- id: REQ_uffd_revisit_001
+  title: UFFD is re-evaluated when the multi-process condition and user VMM exist
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Revisit trigger: REQ_pt_revisit_001''s multi-process condition
+      holds AND a user-VMM requirement domain exists. At that point the kernel-side
+      fault interception is scheduled first (LiteOS-A extraction), then the UFFDIO
+      seam — mirroring the HAL-before-drivers and VFS-before-RHFS ordering used throughout
+      this corpus.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: revisit_trigger_explicit = true
+      description: the trigger is explicit
+    performance: []
+- id: REQ_uffd_impl_001
+  title: The kernel-side interception core is implemented; the UFFDIO seam stays dormant
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/uffd (no_std + alloc)
+      — FaultKind (missing/minor/write-protect), UffdRegistry (the future UFFDIO_REGISTER
+      surface, overlap-rejecting), FaultQueue (the LIR fault_queue with a state-driven
+      wake token, no lost events), and dispatch (registered → queued, unregistered
+      → kernel-resolved). The UFFDIO user seam is deliberately not implemented — REQ_uffd_status_001
+      and REQ_uffd_prereq_001 keep it dormant until the multi-process condition and
+      the user-VMM domain exist.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: uffdio_seam_dormant = true
+      description: uffdio_seam_dormant = true
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'uffd crate contract suite: 3 tests discharge fault dispatch, registry
+        semantics, and the no-lost-event queue'
+      verification_status: approximate
+    properties: []
+    refinement: []

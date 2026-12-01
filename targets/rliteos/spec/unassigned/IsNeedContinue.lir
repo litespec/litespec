@@ -1,0 +1,133 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "left": {
+                  "name": "ch",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 8
+                }
+              },
+              "node": "BinOp",
+              "op": "and",
+              "right": {
+                "left": {
+                  "base": {
+                    "base": {
+                      "name": "consoleCB",
+                      "node": "Var"
+                    },
+                    "name": "consoleTermios",
+                    "node": "Field"
+                  },
+                  "name": "c_lflag",
+                  "node": "Field"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "name": "ECHO",
+                  "node": "Var"
+                }
+              }
+            },
+            "node": "BinOp",
+            "op": "and",
+            "right": {
+              "args": [
+                {
+                  "name": "consoleCB",
+                  "node": "Var"
+                }
+              ],
+              "name": "ConsoleFifoEmpty",
+              "node": "Call"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "args": [
+                {
+                  "name": "ch",
+                  "node": "Var"
+                },
+                {
+                  "name": "lastTokenType",
+                  "node": "Var"
+                }
+              ],
+              "name": "UserShellCheckUDRL",
+              "node": "Call"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_OK",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_NOK",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "IsNeedContinue",
+  "parameters": [
+    [
+      "consoleCB",
+      "CONSOLE_CB *consoleCB"
+    ],
+    [
+      "ch",
+      "char ch"
+    ],
+    [
+      "lastTokenType",
+      "INT32 *lastTokenType"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

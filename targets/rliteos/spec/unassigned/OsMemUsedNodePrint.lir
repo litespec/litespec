@@ -1,0 +1,161 @@
+{
+  "effect": {
+    "cond": {
+      "left": {
+        "base": {
+          "name": "node",
+          "node": "Var"
+        },
+        "name": "sizeAndFlag",
+        "node": "Field"
+      },
+      "node": "BinOp",
+      "op": "&",
+      "right": {
+        "node": "IntLit",
+        "value": 2147483648
+      }
+    },
+    "else_": {
+      "node": "Skip"
+    },
+    "node": "Conditional",
+    "then": {
+      "items": [
+        {
+          "expr": {
+            "args": [
+              {
+                "node": "IntLit",
+                "value": 0
+              },
+              {
+                "name": "node",
+                "node": "Var"
+              }
+            ],
+            "name": "PRINTK",
+            "node": "Call"
+          },
+          "node": "ExprStmt"
+        },
+        {
+          "body": {
+            "items": [
+              {
+                "expr": {
+                  "args": [
+                    {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    {
+                      "base": {
+                        "base": {
+                          "name": "node",
+                          "node": "Var"
+                        },
+                        "name": "linkReg",
+                        "node": "Field"
+                      },
+                      "index": {
+                        "name": "count",
+                        "node": "Var"
+                      },
+                      "node": "Index"
+                    }
+                  ],
+                  "name": "PRINTK",
+                  "node": "Call"
+                },
+                "node": "ExprStmt"
+              }
+            ],
+            "node": "Sequence"
+          },
+          "guard": {
+            "left": {
+              "name": "count",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "<",
+            "right": {
+              "name": "LOS_RECORD_LR_CNT",
+              "node": "Var"
+            }
+          },
+          "init": {
+            "expr": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Assign",
+            "target": {
+              "name": "count",
+              "node": "Var"
+            }
+          },
+          "name": "count",
+          "node": "ForC",
+          "step": {
+            "expr": {
+              "left": {
+                "name": "count",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "+",
+              "right": {
+                "node": "IntLit",
+                "value": 1
+              }
+            },
+            "node": "Assign",
+            "target": {
+              "name": "count",
+              "node": "Var"
+            }
+          },
+          "type": "Nat"
+        },
+        {
+          "expr": {
+            "args": [
+              {
+                "node": "IntLit",
+                "value": 0
+              }
+            ],
+            "name": "PRINTK",
+            "node": "Call"
+          },
+          "node": "ExprStmt"
+        }
+      ],
+      "node": "Sequence"
+    }
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemUsedNodePrint",
+  "parameters": [
+    [
+      "node",
+      "struct OsMemNodeHead *node"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "count",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

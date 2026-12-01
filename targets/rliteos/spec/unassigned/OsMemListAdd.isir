@@ -14,16 +14,25 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemListAdd
     action:
-    - (write firstNode (select (field (read pool) freeList) (read listIndex)))
-    - (write (field (read firstNode) prev) (read node))
-    - (write (field (read node) prev) 0)
-    - (write (field (read node) next) (read firstNode))
-    - (write (select (field (read pool) freeList) (read listIndex)) (read node))
-    - (OsMemSetFreeListBit (read pool) (read listIndex))
-    - (write (field (field (read node) header) magic) 2882395322)
+    - (write firstNode (mem_read mem (add (add (read pool) 10) listIndex)))
+    - (mem_write mem (add (read firstNode) 3) node)
+    - (mem_write mem (add (read node) 3) 0)
+    - (mem_write mem (add (read node) 4) (read firstNode))
+    - (mem_write mem (add (add (read pool) 10) listIndex) node)
+    - (OsMemSetFreeListBit pool listIndex)
+    - (mem_write mem (add (add (read node) 0) 0) 2882395322)
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsMemSetFreeListBit'' (no uninterpreted
+      functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -34,6 +43,21 @@ module:
   - name: node
     direction: input
     type: bits<32>
+  functions:
+  - name: OsMemSetFreeListBit
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -53,4 +77,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

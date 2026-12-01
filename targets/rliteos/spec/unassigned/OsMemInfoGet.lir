@@ -1,0 +1,437 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "totalUsedSize",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "totalFreeSize",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "usedNodeNum",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "freeNodeNum",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "maxFreeSize",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "left": {
+              "base": {
+                "name": "node",
+                "node": "Var"
+              },
+              "name": "sizeAndFlag",
+              "node": "Field"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "node": "IntLit",
+              "value": 2147483648
+            }
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "node",
+                    "node": "Var"
+                  },
+                  "name": "sizeAndFlag",
+                  "node": "Field"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "node": "IntLit",
+                  "value": -3758096385
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "size",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "usedNodeNum",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "usedNodeNum",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "totalUsedSize",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "name": "size",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "totalUsedSize",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "node",
+                    "node": "Var"
+                  },
+                  "name": "sizeAndFlag",
+                  "node": "Field"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "node": "IntLit",
+                  "value": -3758096385
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "size",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "freeNodeNum",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "freeNodeNum",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "totalFreeSize",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "name": "size",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "totalFreeSize",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "maxFreeSize",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "<",
+                "right": {
+                  "name": "size",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "name": "size",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "maxFreeSize",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "poolStatus",
+              "node": "Var"
+            },
+            "name": "totalUsedSize",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "totalUsedSize",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "poolStatus",
+            "node": "Var"
+          },
+          "name": "totalUsedSize",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "poolStatus",
+              "node": "Var"
+            },
+            "name": "totalFreeSize",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "totalFreeSize",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "poolStatus",
+            "node": "Var"
+          },
+          "name": "totalFreeSize",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "poolStatus",
+                "node": "Var"
+              },
+              "name": "maxFreeNodeSize",
+              "node": "Field"
+            },
+            {
+              "name": "maxFreeSize",
+              "node": "Var"
+            }
+          ],
+          "name": "MAX",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "poolStatus",
+            "node": "Var"
+          },
+          "name": "maxFreeNodeSize",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "poolStatus",
+              "node": "Var"
+            },
+            "name": "usedNodeNum",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "usedNodeNum",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "poolStatus",
+            "node": "Var"
+          },
+          "name": "usedNodeNum",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "poolStatus",
+              "node": "Var"
+            },
+            "name": "freeNodeNum",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "freeNodeNum",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "poolStatus",
+            "node": "Var"
+          },
+          "name": "freeNodeNum",
+          "node": "Field"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemInfoGet",
+  "parameters": [
+    [
+      "poolInfo",
+      "struct OsMemPoolHead *poolInfo"
+    ],
+    [
+      "node",
+      "struct OsMemNodeHead *node"
+    ],
+    [
+      "poolStatus",
+      "LOS_MEM_POOL_STATUS *poolStatus"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "totalUsedSize",
+      "UINT32"
+    ],
+    [
+      "totalFreeSize",
+      "UINT32"
+    ],
+    [
+      "usedNodeNum",
+      "UINT32"
+    ],
+    [
+      "freeNodeNum",
+      "UINT32"
+    ],
+    [
+      "maxFreeSize",
+      "UINT32"
+    ],
+    [
+      "size",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

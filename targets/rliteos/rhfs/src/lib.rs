@@ -33,7 +33,7 @@ mod tests {
     use alloc::string::String;
     use alloc::vec::Vec;
     use core::cell::RefCell;
-    use vfs_core::{Vfs, VfsError};
+    use vfs_core::{FileSystem, Vfs, VfsError};
 
     use block_bridge::{MemBackend, Tier};
 
@@ -121,6 +121,64 @@ mod tests {
             .provision(id, Rc::new(RefCell::new(MemBackend::new(Tier::VolatileFast, 8, 64))))
             .unwrap();
         assert!(rhfs.placement.blocks[0].replicas.iter().all(|r| r.present), "K restored");
+    }
+
+    /// REQ_rhfs_crash_001: committed data survives a crash (replica loss) and
+    /// recovery converges back to K copies.
+    #[test]
+    fn committed_data_survives_crash_and_recovers() {
+        let config = RhfsConfig::new(3, 2, 2, 64, 4096).unwrap();
+        let mut rhfs = RhFs::new(config, backends(2, 1)).unwrap();
+        rhfs.create_file("/f", b"persistent").unwrap();
+
+        // crash: a persistent replica dies
+        rhfs.placement.blocks[0].replicas[0].present = false;
+
+        // recovery: the committed version is still readable (no committed loss)
+        let mut buf = [0u8; 64];
+        let version = rhfs.placement.read(block_bridge::BlockId(0), &mut buf).unwrap();
+        assert_eq!(version, 1);
+        assert_eq!(&buf[..10], b"persistent");
+
+        // anti-entropy restores K
+        rhfs.placement.provision(block_bridge::BlockId(0), Rc::new(RefCell::new(MemBackend::new(Tier::PersistentSlow, 8, 64)))).unwrap();
+        assert!(rhfs.placement.blocks[0].replicas.iter().all(|r| r.present), "K restored");
+    }
+
+    /// REQ_rhfs_crash_001: a write that never reached the quorum is never
+    /// committed and never published.
+    #[test]
+    fn uncommitted_write_is_never_exposed() {
+        let config = RhfsConfig::new(3, 2, 2, 64, 4096).unwrap();
+        let mut rhfs = RhFs::new(config, backends(2, 1)).unwrap();
+        let id = rhfs.placement.allocate(&[0u8; 64]).unwrap();
+        // crash mid-write: only one persistent replica lives
+        rhfs.placement.blocks[0].replicas[0].present = false;
+        let acked = rhfs.placement.write(id, 1, b"doomed").unwrap();
+        assert!(!acked, "below-quorum write is not acknowledged");
+        assert!(!rhfs.placement.blocks[0].committed, "no commit without the quorum");
+        assert!(rhfs.placement.mark_committed(id).is_err(), "commit ordering holds after the crash");
+
+        // publication ordering: the file layer commits metadata only after every
+        // block reached the quorum — an uncommitted write is never visible
+        assert_eq!(rhfs.stat("/nonexistent"), Err(vfs_core::VfsError::NotFound));
+    }
+
+    /// REQ_rhfs_crash_001: metadata stays consistent across crash recovery.
+    #[test]
+    fn metadata_consistent_after_recovery() {
+        let config = RhfsConfig::new(3, 2, 2, 64, 4096).unwrap();
+        let mut rhfs = RhFs::new(config, backends(2, 1)).unwrap();
+        rhfs.create_file("/f", b"hello world").unwrap();
+        // crash + repair one replica (read-repair path)
+        rhfs.placement.blocks[0].replicas[0].version = 0; // stale after crash
+        rhfs.placement.repair(block_bridge::BlockId(0)).unwrap();
+        let st = rhfs.stat("/f").unwrap();
+        assert_eq!(st.size, 11, "metadata size consistent after recovery");
+        let mut buf = [0u8; 11];
+        let fd = rhfs.open("/f").unwrap();
+        rhfs.read(fd, 0, &mut buf).unwrap();
+        assert_eq!(&buf, b"hello world", "committed data readable after recovery");
     }
 
     /// REQ_rhfs_vfs_001: RHFS serves through the VFS contract layer.

@@ -1,0 +1,63 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_taskSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOCKDEP_CHECK_OUT",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "g_taskSpin",
+                  "node": "Var"
+                },
+                "name": "rawLock",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "ArchSpinUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsSchedUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedToUserReleaseLock",
+  "parameters": [],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

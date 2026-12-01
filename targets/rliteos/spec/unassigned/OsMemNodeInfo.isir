@@ -18,33 +18,48 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemNodeInfo
     action:
     - (write usedNode 0)
     - (write freeNode 0)
     - (PRINTK 0)
-    - (write usedNode (read tmpNode))
-    - (PRINTK 0 (field (field (field (read usedNode) header) ptr) prev) (field (field
-      (read usedNode) header) magic) (field (field (read usedNode) header) sizeAndFlag))
-    - (write freeNode (read tmpNode))
-    - (PRINTK 0 (field (field (field (read freeNode) header) ptr) prev) (field (read
-      freeNode) next) (field (read freeNode) prev) (field (field (read freeNode) header)
-      magic) (field (field (read freeNode) header) sizeAndFlag))
-    - (write usedNode (read preNode))
-    - (PRINTK 0 (field (field (field (read usedNode) header) ptr) prev) (field (field
-      (read usedNode) header) magic) (field (field (read usedNode) header) sizeAndFlag))
-    - (write freeNode (read preNode))
-    - (PRINTK 0 (field (field (field (read freeNode) header) ptr) prev) (field (read
-      freeNode) next) (field (read freeNode) prev) (field (field (read freeNode) header)
-      magic) (field (field (read freeNode) header) sizeAndFlag))
+    - (write usedNode tmpNode)
+    - (PRINTK 0 (mem_read mem (add (add (add (read usedNode) 0) 1) 3)) (mem_read mem
+      (add (add (read usedNode) 0) 0)) (mem_read mem (add (add (read usedNode) 0)
+      2)))
+    - (write freeNode tmpNode)
+    - (PRINTK 0 (mem_read mem (add (add (add (read freeNode) 0) 1) 3)) (mem_read mem
+      (add (read freeNode) 4)) (mem_read mem (add (read freeNode) 3)) (mem_read mem
+      (add (add (read freeNode) 0) 0)) (mem_read mem (add (add (read freeNode) 0)
+      2)))
+    - (write usedNode preNode)
+    - (PRINTK 0 (mem_read mem (add (add (add (read usedNode) 0) 1) 3)) (mem_read mem
+      (add (add (read usedNode) 0) 0)) (mem_read mem (add (add (read usedNode) 0)
+      2)))
+    - (write freeNode preNode)
+    - (PRINTK 0 (mem_read mem (add (add (add (read freeNode) 0) 1) 3)) (mem_read mem
+      (add (read freeNode) 4)) (mem_read mem (add (read freeNode) 3)) (mem_read mem
+      (add (add (read freeNode) 0) 0)) (mem_read mem (add (add (read freeNode) 0)
+      2)))
     - (PRINTK 0)
-    - (PRINTK 0 (read tmpNode) (add (UINTPTR (read tmpNode)) 64))
-    - (OsDumpMemByte 64 (UINTPTR (read tmpNode)))
+    - (PRINTK 0 tmpNode (add tmpNode 64))
+    - (OsDumpMemByte 64 tmpNode)
     - (PRINTK 0)
-    - (PRINTK 0 (sub (UINTPTR (read tmpNode)) 64) (read tmpNode))
-    - (OsDumpMemByte 64 (sub (UINTPTR (read tmpNode)) 64))
+    - (PRINTK 0 (sub tmpNode 64) tmpNode)
+    - (OsDumpMemByte 64 (sub tmpNode 64))
     - (PRINTK 0)
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''PRINTK'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''UINTPTR'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''OsDumpMemByte'' (no
+      uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: tmpNode
     direction: input
@@ -52,6 +67,43 @@ module:
   - name: preNode
     direction: input
     type: bits<32>
+  functions:
+  - name: OsDumpMemByte
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINTK
+    arity: 6
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    - name: a4
+      type: bits<32>
+    - name: a5
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -73,4 +125,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

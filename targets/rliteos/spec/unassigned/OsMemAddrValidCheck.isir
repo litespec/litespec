@@ -14,10 +14,25 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: node
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: sentinel
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemAddrValidCheck
     action:
-    - (write size (field (field (read pool) info) totalSize))
+    - (write size (mem_read mem (add (add (read pool) 0) 1)))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission'
   inputs:
   - name: pool
     direction: input
@@ -30,11 +45,14 @@ module:
       name: alpha
       source: LIR
       target: ISIR
-      map_expr: lambda sigma. { sig_size := sigma.size }
+      map_expr: lambda sigma. { sig_size := sigma.size, sig_node := sigma.node, sig_sentinel
+        := sigma.sentinel }
       totality: true
       notes: null
     signals:
     - sig_size
+    - sig_node
+    - sig_sentinel
   properties:
   - name: post_0
     kind: safety
@@ -44,4 +62,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

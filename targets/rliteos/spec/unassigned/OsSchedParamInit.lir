@@ -1,0 +1,194 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "name": "policy",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_SCHED_FIFO",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "name": "policy",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_SCHED_RR",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "cond": {
+            "left": {
+              "name": "policy",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_SCHED_DEADLINE",
+              "node": "Var"
+            }
+          },
+          "else_": {
+            "cond": {
+              "left": {
+                "name": "policy",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "name": "LOS_SCHED_IDLE",
+                "node": "Var"
+              }
+            },
+            "else_": {
+              "items": [
+                {
+                  "expr": {
+                    "name": "LOS_NOK",
+                    "node": "Var"
+                  },
+                  "node": "Return"
+                }
+              ],
+              "node": "Sequence"
+            },
+            "node": "Conditional",
+            "then": {
+              "items": [
+                {
+                  "expr": {
+                    "args": [
+                      {
+                        "name": "taskCB",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "IdleTaskSchedParamInit",
+                    "node": "Call"
+                  },
+                  "node": "ExprStmt"
+                }
+              ],
+              "node": "Sequence"
+            }
+          },
+          "node": "Conditional",
+          "then": {
+            "items": [
+              {
+                "expr": {
+                  "args": [
+                    {
+                      "name": "taskCB",
+                      "node": "Var"
+                    },
+                    {
+                      "name": "policy",
+                      "node": "Var"
+                    },
+                    {
+                      "name": "parentParam",
+                      "node": "Var"
+                    },
+                    {
+                      "name": "param",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "EDFTaskSchedParamInit",
+                  "node": "Call"
+                },
+                "node": "Return"
+              }
+            ],
+            "node": "Sequence"
+          }
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "taskCB",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "policy",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "parentParam",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "param",
+                    "node": "Var"
+                  }
+                ],
+                "name": "HPFTaskSchedParamInit",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedParamInit",
+  "parameters": [
+    [
+      "taskCB",
+      "LosTaskCB *taskCB"
+    ],
+    [
+      "policy",
+      "UINT16 policy"
+    ],
+    [
+      "parentParam",
+      "const SchedParam *parentParam"
+    ],
+    [
+      "param",
+      "const LosSchedParam *param"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

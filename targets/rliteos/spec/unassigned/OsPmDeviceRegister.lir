@@ -1,0 +1,136 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "base": {
+                "name": "device",
+                "node": "Var"
+              },
+              "name": "suspend",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "base": {
+                "name": "device",
+                "node": "Var"
+              },
+              "name": "resume",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_EINVAL",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "device",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "device",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsPmDeviceRegister",
+  "parameters": [
+    [
+      "pm",
+      "LosPmCB *pm"
+    ],
+    [
+      "device",
+      "LosPmDevice *device"
+    ]
+  ],
+  "return_type": "STATIC UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

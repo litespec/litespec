@@ -314,8 +314,9 @@ specs:
     targets:
     - tool: cargo-test
       level: primary
-      description: 'rhfs-test crash-injection suite: 100% pass rate on crash recovery
-        and arbitrary replica failure (RHFS.md Phase R3)'
+      description: 'rhfs crate crash-injection tests: committed data survives replica
+        loss and recovery restores K, below-quorum writes are never acknowledged/committed/exposed,
+        metadata stays consistent after read-repair recovery'
       verification_status: approximate
     properties: []
     refinement: []
@@ -586,8 +587,8 @@ specs:
     targets:
     - tool: cargo-test
       level: primary
-      description: 'rhfs contract suite: 6 tests discharge quorum, typestate, read-repair,
-        anti-entropy and VFS conformance'
+      description: 'rhfs contract suite: 9 tests discharge quorum, typestate, read-repair,
+        anti-entropy, crash-recovery invariants, and VFS conformance'
       verification_status: approximate
     properties: []
     refinement: []

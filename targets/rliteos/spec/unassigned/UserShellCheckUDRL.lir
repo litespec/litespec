@@ -1,0 +1,479 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "ch",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 27
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "name": "ch",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 91
+                }
+              },
+              "else_": {
+                "items": [
+                  {
+                    "cond": {
+                      "left": {
+                        "name": "ch",
+                        "node": "Var"
+                      },
+                      "node": "Compare",
+                      "op": "=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 65
+                      }
+                    },
+                    "else_": {
+                      "items": [
+                        {
+                          "cond": {
+                            "left": {
+                              "name": "ch",
+                              "node": "Var"
+                            },
+                            "node": "Compare",
+                            "op": "=",
+                            "right": {
+                              "node": "IntLit",
+                              "value": 66
+                            }
+                          },
+                          "else_": {
+                            "items": [
+                              {
+                                "cond": {
+                                  "left": {
+                                    "name": "ch",
+                                    "node": "Var"
+                                  },
+                                  "node": "Compare",
+                                  "op": "=",
+                                  "right": {
+                                    "node": "IntLit",
+                                    "value": 67
+                                  }
+                                },
+                                "else_": {
+                                  "items": [
+                                    {
+                                      "cond": {
+                                        "left": {
+                                          "name": "ch",
+                                          "node": "Var"
+                                        },
+                                        "node": "Compare",
+                                        "op": "=",
+                                        "right": {
+                                          "node": "IntLit",
+                                          "value": 68
+                                        }
+                                      },
+                                      "else_": {
+                                        "node": "Skip"
+                                      },
+                                      "node": "Conditional",
+                                      "then": {
+                                        "items": [
+                                          {
+                                            "cond": {
+                                              "left": {
+                                                "node": "Deref",
+                                                "ptr": {
+                                                  "name": "lastTokenType",
+                                                  "node": "Var"
+                                                }
+                                              },
+                                              "node": "Compare",
+                                              "op": "=",
+                                              "right": {
+                                                "node": "IntLit",
+                                                "value": 2
+                                              }
+                                            },
+                                            "else_": {
+                                              "node": "Skip"
+                                            },
+                                            "node": "Conditional",
+                                            "then": {
+                                              "items": [
+                                                {
+                                                  "expr": {
+                                                    "node": "IntLit",
+                                                    "value": 0
+                                                  },
+                                                  "node": "Assign",
+                                                  "target": {
+                                                    "base": {
+                                                      "name": "lastTokenType",
+                                                      "node": "Var"
+                                                    },
+                                                    "index": {
+                                                      "node": "IntLit",
+                                                      "value": 0
+                                                    },
+                                                    "node": "Index"
+                                                  }
+                                                },
+                                                {
+                                                  "expr": {
+                                                    "name": "ret",
+                                                    "node": "Var"
+                                                  },
+                                                  "node": "Return"
+                                                }
+                                              ],
+                                              "node": "Sequence"
+                                            }
+                                          }
+                                        ],
+                                        "node": "Sequence"
+                                      }
+                                    }
+                                  ],
+                                  "node": "Sequence"
+                                },
+                                "node": "Conditional",
+                                "then": {
+                                  "items": [
+                                    {
+                                      "cond": {
+                                        "left": {
+                                          "node": "Deref",
+                                          "ptr": {
+                                            "name": "lastTokenType",
+                                            "node": "Var"
+                                          }
+                                        },
+                                        "node": "Compare",
+                                        "op": "=",
+                                        "right": {
+                                          "node": "IntLit",
+                                          "value": 2
+                                        }
+                                      },
+                                      "else_": {
+                                        "node": "Skip"
+                                      },
+                                      "node": "Conditional",
+                                      "then": {
+                                        "items": [
+                                          {
+                                            "expr": {
+                                              "node": "IntLit",
+                                              "value": 0
+                                            },
+                                            "node": "Assign",
+                                            "target": {
+                                              "base": {
+                                                "name": "lastTokenType",
+                                                "node": "Var"
+                                              },
+                                              "index": {
+                                                "node": "IntLit",
+                                                "value": 0
+                                              },
+                                              "node": "Index"
+                                            }
+                                          },
+                                          {
+                                            "expr": {
+                                              "name": "ret",
+                                              "node": "Var"
+                                            },
+                                            "node": "Return"
+                                          }
+                                        ],
+                                        "node": "Sequence"
+                                      }
+                                    }
+                                  ],
+                                  "node": "Sequence"
+                                }
+                              }
+                            ],
+                            "node": "Sequence"
+                          },
+                          "node": "Conditional",
+                          "then": {
+                            "items": [
+                              {
+                                "cond": {
+                                  "left": {
+                                    "node": "Deref",
+                                    "ptr": {
+                                      "name": "lastTokenType",
+                                      "node": "Var"
+                                    }
+                                  },
+                                  "node": "Compare",
+                                  "op": "=",
+                                  "right": {
+                                    "node": "IntLit",
+                                    "value": 2
+                                  }
+                                },
+                                "else_": {
+                                  "node": "Skip"
+                                },
+                                "node": "Conditional",
+                                "then": {
+                                  "items": [
+                                    {
+                                      "expr": {
+                                        "node": "IntLit",
+                                        "value": 0
+                                      },
+                                      "node": "Assign",
+                                      "target": {
+                                        "base": {
+                                          "name": "lastTokenType",
+                                          "node": "Var"
+                                        },
+                                        "index": {
+                                          "node": "IntLit",
+                                          "value": 0
+                                        },
+                                        "node": "Index"
+                                      }
+                                    },
+                                    {
+                                      "expr": {
+                                        "name": "ret",
+                                        "node": "Var"
+                                      },
+                                      "node": "Return"
+                                    }
+                                  ],
+                                  "node": "Sequence"
+                                }
+                              }
+                            ],
+                            "node": "Sequence"
+                          }
+                        }
+                      ],
+                      "node": "Sequence"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "cond": {
+                            "left": {
+                              "node": "Deref",
+                              "ptr": {
+                                "name": "lastTokenType",
+                                "node": "Var"
+                              }
+                            },
+                            "node": "Compare",
+                            "op": "=",
+                            "right": {
+                              "node": "IntLit",
+                              "value": 2
+                            }
+                          },
+                          "else_": {
+                            "node": "Skip"
+                          },
+                          "node": "Conditional",
+                          "then": {
+                            "items": [
+                              {
+                                "expr": {
+                                  "node": "IntLit",
+                                  "value": 0
+                                },
+                                "node": "Assign",
+                                "target": {
+                                  "base": {
+                                    "name": "lastTokenType",
+                                    "node": "Var"
+                                  },
+                                  "index": {
+                                    "node": "IntLit",
+                                    "value": 0
+                                  },
+                                  "node": "Index"
+                                }
+                              },
+                              {
+                                "expr": {
+                                  "name": "ret",
+                                  "node": "Var"
+                                },
+                                "node": "Return"
+                              }
+                            ],
+                            "node": "Sequence"
+                          }
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "cond": {
+                      "left": {
+                        "node": "Deref",
+                        "ptr": {
+                          "name": "lastTokenType",
+                          "node": "Var"
+                        }
+                      },
+                      "node": "Compare",
+                      "op": "=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "node": "IntLit",
+                            "value": 2
+                          },
+                          "node": "Assign",
+                          "target": {
+                            "base": {
+                              "name": "lastTokenType",
+                              "node": "Var"
+                            },
+                            "index": {
+                              "node": "IntLit",
+                              "value": 0
+                            },
+                            "node": "Index"
+                          }
+                        },
+                        {
+                          "expr": {
+                            "name": "ret",
+                            "node": "Var"
+                          },
+                          "node": "Return"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 1
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "lastTokenType",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            },
+            {
+              "expr": {
+                "name": "ret",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "LOS_NOK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "UserShellCheckUDRL",
+  "parameters": [
+    [
+      "ch",
+      "const CHAR ch"
+    ],
+    [
+      "lastTokenType",
+      "INT32 *lastTokenType"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "INT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

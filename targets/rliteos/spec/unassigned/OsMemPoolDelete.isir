@@ -22,26 +22,77 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemPoolDelete
     action:
-    - (write ret 1)
+    - (write ret LOS_NOK)
     - (write nextPool 0)
     - (write curPool 0)
-    - (write g_poolHead (field (read g_poolHead) nextPool))
-    - (write ret 0)
-    - (read __break__)
-    - (write curPool (read g_poolHead))
-    - (write nextPool (read g_poolHead))
+    - (write ret LOS_OK)
+    - (write curPool g_poolHead)
+    - (write nextPool g_poolHead)
     - (write (field (read curPool) nextPool) (field (read nextPool) nextPool))
-    - (write ret 0)
-    - (read __break__)
+    - (write ret LOS_OK)
     - (write curPool (read nextPool))
     - (write nextPool (field (read nextPool) nextPool))
+    notes: 'control-flow-flattened: Conditional, DoWhile, While — guards dropped by
+      single-rule emission | unsupported-op: unknown-register: read of ''LOS_NOK''
+      (not a module register/input); unknown-register: read of ''g_poolHead'' (not
+      a module register/input); write-to-unknown: ''g_poolHead''; unknown-register:
+      read of ''LOS_OK'' (not a module register/input); unknown-register: read of
+      ''__break__'' (not a module register/input); field-offset-unknown: no word offset
+      for Field target'
   inputs:
   - name: pool
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_NOK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __break__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: g_poolHead
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -64,4 +115,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

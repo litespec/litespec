@@ -1,0 +1,188 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "prepare",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "node": "IntLit",
+                "value": 0
+              }
+            },
+            "node": "BinOp",
+            "op": "and",
+            "right": {
+              "left": {
+                "base": {
+                  "name": "pm",
+                  "node": "Var"
+                },
+                "name": "device",
+                "node": "Field"
+              },
+              "node": "Compare",
+              "op": "!=",
+              "right": {
+                "node": "IntLit",
+                "value": 0
+              }
+            }
+          },
+          "node": "BinOp",
+          "op": "and",
+          "right": {
+            "left": {
+              "base": {
+                "base": {
+                  "name": "pm",
+                  "node": "Var"
+                },
+                "name": "device",
+                "node": "Field"
+              },
+              "name": "resume",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "mode",
+                    "node": "Var"
+                  }
+                ],
+                "name": "pm_device_resume",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "prepare",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "node": "IntLit",
+                "value": 0
+              }
+            },
+            "node": "BinOp",
+            "op": "or",
+            "right": {
+              "left": {
+                "name": "prepare",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "node": "IntLit",
+                "value": 2
+              }
+            }
+          },
+          "node": "BinOp",
+          "op": "and",
+          "right": {
+            "left": {
+              "base": {
+                "base": {
+                  "name": "pm",
+                  "node": "Var"
+                },
+                "name": "sysctrl",
+                "node": "Field"
+              },
+              "name": "late",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "mode",
+                    "node": "Var"
+                  }
+                ],
+                "name": "pm_sysctrl_late",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsPmResumePrepare",
+  "parameters": [
+    [
+      "pm",
+      "LosPmCB *pm"
+    ],
+    [
+      "mode",
+      "UINT32 mode"
+    ],
+    [
+      "prepare",
+      "UINT32 prepare"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -1,0 +1,120 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "deviceName",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "!=",
+              "right": {
+                "node": "IntLit",
+                "value": 0
+              }
+            },
+            "node": "BinOp",
+            "op": "and",
+            "right": {
+              "left": {
+                "args": [
+                  {
+                    "name": "deviceName",
+                    "node": "Var"
+                  }
+                ],
+                "name": "strlen",
+                "node": "Call"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "args": [
+                  {
+                    "name": "SERIAL",
+                    "node": "Var"
+                  }
+                ],
+                "name": "strlen",
+                "node": "Call"
+              }
+            }
+          },
+          "node": "BinOp",
+          "op": "and",
+          "right": {
+            "node": "Not",
+            "operand": {
+              "args": [
+                {
+                  "name": "deviceName",
+                  "node": "Var"
+                },
+                {
+                  "name": "SERIAL",
+                  "node": "Var"
+                },
+                {
+                  "args": [
+                    {
+                      "name": "SERIAL",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "strlen",
+                  "node": "Call"
+                }
+              ],
+              "name": "strncmp",
+              "node": "Call"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "CONSOLE_SERIAL",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": -1
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsGetConsoleID",
+  "parameters": [
+    [
+      "deviceName",
+      "const CHAR *deviceName"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

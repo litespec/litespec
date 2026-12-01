@@ -1,0 +1,329 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "newFreeNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "nextNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "allocNode",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "allocSize",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "newFreeNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "allocNode",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "base": {
+                "name": "newFreeNode",
+                "node": "Var"
+              },
+              "name": "header",
+              "node": "Field"
+            },
+            "name": "ptr",
+            "node": "Field"
+          },
+          "name": "prev",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "allocNode",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "allocSize",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "newFreeNode",
+              "node": "Var"
+            },
+            "name": "header",
+            "node": "Field"
+          },
+          "name": "sizeAndFlag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "allocSize",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "allocNode",
+            "node": "Var"
+          },
+          "name": "sizeAndFlag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "node": "AddrOf",
+            "target": {
+              "base": {
+                "name": "newFreeNode",
+                "node": "Var"
+              },
+              "name": "header",
+              "node": "Field"
+            }
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "left": {
+              "base": {
+                "node": "AddrOf",
+                "target": {
+                  "base": {
+                    "name": "newFreeNode",
+                    "node": "Var"
+                  },
+                  "name": "header",
+                  "node": "Field"
+                }
+              },
+              "name": "sizeAndFlag",
+              "node": "Field"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "node": "IntLit",
+              "value": -3758096385
+            }
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "nextNode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "left": {
+              "base": {
+                "name": "nextNode",
+                "node": "Var"
+              },
+              "name": "sizeAndFlag",
+              "node": "Field"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "node": "IntLit",
+              "value": 536870912
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "AddrOf",
+                "target": {
+                  "base": {
+                    "name": "newFreeNode",
+                    "node": "Var"
+                  },
+                  "name": "header",
+                  "node": "Field"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "base": {
+                    "name": "nextNode",
+                    "node": "Var"
+                  },
+                  "name": "ptr",
+                  "node": "Field"
+                },
+                "name": "prev",
+                "node": "Field"
+              }
+            },
+            {
+              "cond": {
+                "node": "Not",
+                "operand": {
+                  "left": {
+                    "base": {
+                      "name": "nextNode",
+                      "node": "Var"
+                    },
+                    "name": "sizeAndFlag",
+                    "node": "Field"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 2147483648
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "pool",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "nextNode",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "OsMemFreeNodeDelete",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "nextNode",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "OsMemMergeNode",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "name": "newFreeNode",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemFreeNodeAdd",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemSplitNode",
+  "parameters": [
+    [
+      "pool",
+      "VOID *pool"
+    ],
+    [
+      "allocNode",
+      "struct OsMemNodeHead *allocNode"
+    ],
+    [
+      "allocSize",
+      "UINT32 allocSize"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "newFreeNode",
+      "OsMemFreeNodeHead"
+    ],
+    [
+      "nextNode",
+      "OsMemNodeHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

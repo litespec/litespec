@@ -18,15 +18,63 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_MemPoolList
     action:
-    - (write nextPool (read g_poolHead))
+    - (write nextPool g_poolHead)
     - (write index 0)
     - (PRINTK 0 (read index))
     - (write index (add (read index) 1))
     - (OsMemInfoPrint (read nextPool))
     - (write nextPool (field (read nextPool) nextPool))
+    notes: 'control-flow-flattened: While — guards dropped by single-rule emission
+      | unsupported-op: unknown-register: read of ''g_poolHead'' (not a module register/input);
+      unknown-operator: call ''PRINTK'' (no uninterpreted functions in the InterScope
+      DSL); unknown-operator: call ''OsMemInfoPrint'' (no uninterpreted functions
+      in the InterScope DSL)'
+  functions:
+  - name: OsMemInfoPrint
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINTK
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: g_poolHead
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -48,4 +96,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

@@ -1,0 +1,426 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "pool",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": null,
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_MemIntegrityCheck",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": null,
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "pool",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "poolInfo",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tmpNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "endNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "count",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "count",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "LOS_RECORD_LR_CNT",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "count",
+            "node": "Var"
+          }
+        },
+        "name": "count",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "count",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "count",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "poolInfo",
+                  "node": "Var"
+                },
+                "name": "spinlock",
+                "node": "Field"
+              }
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "intSave",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLockSave",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "pool",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "base": {
+                "base": {
+                  "name": "poolInfo",
+                  "node": "Var"
+                },
+                "name": "info",
+                "node": "Field"
+              },
+              "name": "totalSize",
+              "node": "Field"
+            }
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "node": "IntLit",
+            "value": 3
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "endNode",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "tmpNode",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsMemUsedNodePrint",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "tmpNode",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "endNode",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "left": {
+              "name": "pool",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 234
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "tmpNode",
+            "node": "Var"
+          }
+        },
+        "name": "tmpNode",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "tmpNode",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "left": {
+                "base": {
+                  "name": "tmpNode",
+                  "node": "Var"
+                },
+                "name": "sizeAndFlag",
+                "node": "Field"
+              },
+              "node": "BinOp",
+              "op": "&",
+              "right": {
+                "node": "IntLit",
+                "value": -3758096385
+              }
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "tmpNode",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "poolInfo",
+                  "node": "Var"
+                },
+                "name": "spinlock",
+                "node": "Field"
+              }
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_SpinUnlockRestore",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemUsedNodeShow",
+  "parameters": [
+    [
+      "pool",
+      "VOID *pool"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "poolInfo",
+      "OsMemPoolHead"
+    ],
+    [
+      "tmpNode",
+      "OsMemNodeHead"
+    ],
+    [
+      "endNode",
+      "OsMemNodeHead"
+    ],
+    [
+      "size",
+      "UINT32"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "count",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

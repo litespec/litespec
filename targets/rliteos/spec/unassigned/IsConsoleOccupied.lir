@@ -1,0 +1,32 @@
+{
+  "effect": {
+    "expr": {
+      "args": [
+        {
+          "name": "consoleCB",
+          "node": "Var"
+        }
+      ],
+      "name": "ConsoleRefcountGet",
+      "node": "Call"
+    },
+    "node": "Return"
+  },
+  "format": "litespec-lir/1",
+  "function": "IsConsoleOccupied",
+  "parameters": [
+    [
+      "consoleCB",
+      "const CONSOLE_CB *consoleCB"
+    ]
+  ],
+  "return_type": "BOOL",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

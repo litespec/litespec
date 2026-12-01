@@ -1,0 +1,59 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "addr",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "node",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "node",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 3
+          }
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemCreateUsedNode",
+  "parameters": [
+    [
+      "addr",
+      "VOID *addr"
+    ]
+  ],
+  "return_type": "VOID *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "node",
+      "OsMemUsedNodeHead"
+    ],
+    [
+      "newNode",
+      "OsMemNodeHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

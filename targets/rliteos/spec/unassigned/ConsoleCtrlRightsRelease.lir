@@ -1,0 +1,204 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "args": [
+              {
+                "name": "consoleCB",
+                "node": "Var"
+              }
+            ],
+            "name": "ConsoleRefcountGet",
+            "node": "Call"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "consoleCB",
+                    "node": "Var"
+                  },
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "ConsoleRefcountSet",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "cond": {
+                "left": {
+                  "left": {
+                    "args": [
+                      {
+                        "name": "consoleCB",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "ConsoleRefcountGet",
+                    "node": "Call"
+                  },
+                  "node": "Compare",
+                  "op": "=",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                },
+                "node": "BinOp",
+                "op": "and",
+                "right": {
+                  "left": {
+                    "base": {
+                      "args": [],
+                      "name": "OsCurrTaskGet",
+                      "node": "Call"
+                    },
+                    "name": "taskID",
+                    "node": "Field"
+                  },
+                  "node": "Compare",
+                  "op": "!=",
+                  "right": {
+                    "base": {
+                      "name": "consoleCB",
+                      "node": "Var"
+                    },
+                    "name": "shellEntryId",
+                    "node": "Field"
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "base": {
+                            "name": "consoleCB",
+                            "node": "Var"
+                          },
+                          "name": "shellEntryId",
+                          "node": "Field"
+                        }
+                      ],
+                      "name": "LOS_TaskResume",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "PRINT_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "base": {
+                      "name": "consoleCB",
+                      "node": "Var"
+                    },
+                    "name": "consoleSem",
+                    "node": "Field"
+                  }
+                ],
+                "name": "LOS_SemPost",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_NOK",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "consoleCB",
+                "node": "Var"
+              },
+              "name": "consoleSem",
+              "node": "Field"
+            }
+          ],
+          "name": "LOS_SemPost",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleCtrlRightsRelease",
+  "parameters": [
+    [
+      "consoleCB",
+      "CONSOLE_CB *consoleCB"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

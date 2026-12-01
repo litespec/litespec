@@ -1,0 +1,206 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [],
+          "name": "LOS_GetKVmSpace",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "kSpace",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "g_firstPageTable",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "kSpace",
+              "node": "Var"
+            },
+            "name": "archMmu",
+            "node": "Field"
+          },
+          "name": "virtTtb",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "base": {
+                  "name": "kSpace",
+                  "node": "Var"
+                },
+                "name": "archMmu",
+                "node": "Field"
+              },
+              "name": "virtTtb",
+              "node": "Field"
+            }
+          ],
+          "name": "LOS_PaddrQuery",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "kSpace",
+              "node": "Var"
+            },
+            "name": "archMmu",
+            "node": "Field"
+          },
+          "name": "physTtb",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsArmReadTtbr0",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "oldTtPhyBase",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "oldTtPhyBase",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "name": "MMU_DESCRIPTOR_L2_SMALL_FRAME",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "oldTtPhyBase",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "left": {
+                "base": {
+                  "base": {
+                    "name": "kSpace",
+                    "node": "Var"
+                  },
+                  "name": "archMmu",
+                  "node": "Field"
+                },
+                "name": "physTtb",
+                "node": "Field"
+              },
+              "node": "BinOp",
+              "op": "|",
+              "right": {
+                "name": "MMU_TTBRx_FLAGS",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "OsArmWriteTtbr0",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ISB",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsCleanTLB",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "m_aucSysMem0",
+              "node": "Var"
+            },
+            {
+              "args": [
+                {
+                  "left": {
+                    "left": {
+                      "name": "oldTtPhyBase",
+                      "node": "Var"
+                    },
+                    "node": "BinOp",
+                    "op": "-",
+                    "right": {
+                      "name": "SYS_MEM_BASE",
+                      "node": "Var"
+                    }
+                  },
+                  "node": "BinOp",
+                  "op": "+",
+                  "right": {
+                    "name": "KERNEL_VMM_BASE",
+                    "node": "Var"
+                  }
+                }
+              ],
+              "name": "UINTPTR",
+              "node": "Call"
+            }
+          ],
+          "name": "LOS_MemFree",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsKSectionNewAttrEnable",
+  "parameters": [],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "kSpace",
+      "LosVmSpace"
+    ],
+    [
+      "oldTtPhyBase",
+      "paddr_t"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

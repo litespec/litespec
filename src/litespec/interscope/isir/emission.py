@@ -85,13 +85,15 @@ _SUPPORTED_OPS = frozenset(
 # right name space (``(read x)`` for registers, bare name for inputs).
 _STATE_NAMES: frozenset[str] = frozenset()
 _INPUT_NAMES: frozenset[str] = frozenset()
+_CONSTANT_NAMES: frozenset[str] = frozenset()
 
 
 def set_emission_context(state_names: list[str] | tuple[str, ...], input_names: list[str] | tuple[str, ...]) -> None:
     """Register the module's register names and input names for expression rendering."""
-    global _STATE_NAMES, _INPUT_NAMES
+    global _STATE_NAMES, _INPUT_NAMES, _CONSTANT_NAMES
     _STATE_NAMES = frozenset(state_names)
     _INPUT_NAMES = frozenset(input_names)
+    _CONSTANT_NAMES = frozenset()
 
 
 _OP_SYMS = {
@@ -131,12 +133,16 @@ def render_isir_expr(expr: Expr) -> str:
     if isinstance(expr, Var):
         if expr.name in _STATE_NAMES:
             return f"(read {expr.name})"
-        if expr.name in _INPUT_NAMES:
+        # Inputs and declared uninterpreted constants render as bare names;
+        # unknown vars keep the (read x) form (flagged by the notes walker).
+        if expr.name in _INPUT_NAMES or expr.name in _CONSTANT_NAMES:
             return expr.name
         return f"(read {expr.name})"
     if isinstance(expr, Call):
-        if expr.name in _SUPPORTED_OPS:
-            return f"({expr.name} {' '.join(render_isir_expr(a) for a in expr.args)})"
+        # Scalar-typedef casts (e.g. (UINTPTR)x) have identity semantics in the
+        # word model — render the operand instead of an uninterpreted call.
+        if len(expr.args) == 1 and _is_cast_identity(expr.name):
+            return render_isir_expr(expr.args[0])
         return f"({expr.name} {' '.join(render_isir_expr(a) for a in expr.args)})"
     if isinstance(expr, Not):
         return f"(not {render_isir_expr(expr.operand)})"
@@ -168,6 +174,54 @@ def render_isir_expr(expr: Expr) -> str:
     return str(expr)
 
 
+_EMISSION_FIELDS: dict[str, tuple[str, ...]] | None = None
+_EMISSION_SCALARS: frozenset[str] | None = None
+
+
+def _emission_layout():
+    """Derive struct field orders + scalar typedef names from the active type model.
+
+    The type model's ``c_typedefs`` carry the C struct definitions; field word
+    offsets follow declaration order (1 word per field — the word-addressable
+    convention the Rust lowering uses, e.g. ``Block { size, next }`` → 0, 1).
+    """
+    global _EMISSION_FIELDS, _EMISSION_SCALARS
+    if _EMISSION_FIELDS is not None:
+        return
+    import re
+
+    from litespec.lowering import rust_type_mapping
+
+    tm = rust_type_mapping.current_type_model()
+    fields: dict[str, tuple[str, ...]] = {}
+    scalars: set[str] = set()
+    for name, c_type in getattr(tm, "c_typedefs", {}).items():
+        m = re.search(r"struct\s*\{([^}]*)\}\s*;", c_type)
+        if m:
+            body = m.group(1)
+            names: list[str] = []
+            for part in body.split(";"):
+                part = part.strip()
+                if not part:
+                    continue
+                ident = part.replace("*", " ").replace("[", " ").split()[-1]
+                if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", ident):
+                    names.append(ident)
+            if names:
+                fields[name] = tuple(names)
+        else:
+            scalars.add(name)
+    scalars |= {"UINTPTR", "UINT32", "UINT64", "UINTPTR_T", "uintptr_t"}
+    _EMISSION_FIELDS = fields
+    _EMISSION_SCALARS = frozenset(scalars)
+
+
+def _is_cast_identity(name: str) -> bool:
+    """True when the call name is a scalar-typedef cast (identity semantics)."""
+    _emission_layout()
+    return name in (_EMISSION_SCALARS or frozenset())
+
+
 def _field_offset_of(base: Expr, name: str) -> int | None:
     """Word offset of ``base.name`` (scoped by the base's struct type when known)."""
     from litespec.lowering.effect_expr_to_rust import field_offsets, scoped_field_offsets, var_struct_types
@@ -182,7 +236,16 @@ def _field_offset_of(base: Expr, name: str) -> int | None:
     offset = field_offsets().get(name)
     if offset is not None:
         return offset
-    return scoped.get(name)
+    scoped_offset = scoped.get(name)
+    if scoped_offset is not None:
+        return scoped_offset
+    # Emission fallback: declaration-order word offset from the type model's
+    # struct typedefs (first struct containing the field wins).
+    _emission_layout()
+    for fields in (_EMISSION_FIELDS or {}).values():
+        if name in fields:
+            return fields.index(name)
+    return None
 
 
 def _addr_of(expr: Expr) -> str | None:
@@ -193,7 +256,11 @@ def _addr_of(expr: Expr) -> str | None:
         slot = addr_taken_slots().get(expr.name)
         if slot is not None:
             return str(slot)
-        return None  # non-address-taken variable: no word address
+        # Emission fallback: in the flat word-addressable model a variable's
+        # value IS its memory address (mirrors the Rust lowering's __read/__write
+        # model). This makes Field/Index lvalues addressable without the
+        # Rust-lowering tables.
+        return f"(read {expr.name})"
     if isinstance(expr, Deref):
         return render_isir_expr(expr.ptr)
     if isinstance(expr, Field):
@@ -458,6 +525,96 @@ def build_proof_obligations(contract: ContractLayer, backend: str = "acl2") -> l
     ]
 
 
+def collect_uninterpreted_calls(effect: EffectExpr) -> dict[str, dict[str, Any]]:
+    """Collect the call heads the effect uses that the ISIR DSL does not define.
+
+    Returns ``{name: {"arity": int, "effect": "pure"|"stateful"}}`` — the
+    declaration set for the module's ``functions`` section. Expression-position
+    calls are pure; action-position calls (``CallEffect``) are stateful and
+    follow the functional state-passing convention. Arity-0 entries (unknown
+    variable reads) register the module's uninterpreted constants so rendering
+    emits them bare.
+    """
+    global _CONSTANT_NAMES
+    from litespec.lir import Call, CallEffect, Expr
+
+    found: dict[str, dict[str, Any]] = {}
+
+    def visit_call(name: str, argc: int, stateful: bool) -> None:
+        if name in _SUPPORTED_OPS or _is_cast_identity(name):
+            return
+        entry = found.setdefault(name, {"arity": argc, "effect": "stateful" if stateful else "pure"})
+        entry["arity"] = max(entry["arity"], argc)
+        if stateful:
+            entry["effect"] = "stateful"
+
+    def walk_expr(e: Expr) -> None:
+        if isinstance(e, Var) and e.name not in _STATE_NAMES and e.name not in _INPUT_NAMES:
+            visit_call(e.name, 0, False)  # uninterpreted constant
+        if isinstance(e, Call):
+            visit_call(e.name, len(e.args), False)
+        for value in vars(e).values():
+            if isinstance(value, Expr):
+                walk_expr(value)
+            elif isinstance(value, tuple):
+                for item in value:
+                    if isinstance(item, Expr):
+                        walk_expr(item)
+
+    def walk(e: EffectExpr) -> None:
+        if isinstance(e, CallEffect):
+            visit_call(e.name, len(e.args), True)
+        if isinstance(e, Assign):
+            walk_expr(e.expr)
+            if isinstance(e.target, (Field, Index)):
+                walk_expr(e.target.base)
+        if isinstance(e, ExprStmt):
+            # A bare Call statement renders as a bare action application in
+            # effect_to_actions — action position, hence stateful (R10); its
+            # nested argument calls must be declared too.
+            if isinstance(e.expr, Call):
+                visit_call(e.expr.name, len(e.expr.args), True)
+                for arg in e.expr.args:
+                    walk_expr(arg)
+            else:
+                walk_expr(e.expr)
+        if isinstance(e, Return) and e.expr is not None:
+            walk_expr(e.expr)
+        # Conditions of control flow carry calls too (e.g. scheduler queries).
+        cond = getattr(e, "cond", None)
+        if isinstance(cond, Expr):
+            walk_expr(cond)
+        for value in vars(e).values():
+            if isinstance(value, EffectExpr):
+                walk(value)
+            elif isinstance(value, tuple):
+                for item in value:
+                    if isinstance(item, EffectExpr):
+                        walk(item)
+
+    walk(effect)
+    _CONSTANT_NAMES = frozenset(name for name, info in found.items() if info["arity"] == 0)
+    return found
+
+
+def build_functions(effect: EffectExpr) -> list[dict[str, Any]]:
+    """The ``functions`` module section: R1-shaped UF declarations."""
+    declared = []
+    for name, info in sorted(collect_uninterpreted_calls(effect).items()):
+        arity = info["arity"]
+        declared.append(
+            {
+                "name": name,
+                "arity": arity,
+                "inputs": [{"name": f"a{i}", "type": "bits<32>"} for i in range(arity)],
+                "output": {"type": "bits<32>"},
+                "effect": info["effect"],
+                "contract": {"preconditions": [], "postconditions": [], "frame": {}, "axioms": []},
+            }
+        )
+    return declared
+
+
 def emit_isir_module(
     name: str,
     state_vars: list[tuple[str, str]],
@@ -476,6 +633,7 @@ def emit_isir_module(
     # Register the name space so expressions render registers as (read x) and
     # inputs as bare names, and so writes to inputs are flagged.
     set_emission_context([n for n, _ in state_vars], [n for n, _ in (params or [])])
+    _emitted_functions = collect_uninterpreted_calls(effect)
     module: dict[str, Any] = {
         "name": name,
         "clocks": clocks,
@@ -485,6 +643,19 @@ def emit_isir_module(
     }
     if params:
         module["inputs"] = build_inputs(params)
+    functions = [
+        {
+            "name": name,
+            "arity": info["arity"],
+            "inputs": [{"name": f"a{i}", "type": "bits<32>"} for i in range(info["arity"])],
+            "output": "bits<32>",
+            "effect": info["effect"],
+            "contract": {"pre": [], "post": [], "frame": [], "axioms": []},
+        }
+        for name, info in sorted(_emitted_functions.items())
+    ]
+    if functions:
+        module["functions"] = functions
     # Emit the LIR→ISIR abstraction relation α: the α map
     # expression + its signal scope, so the lir_to_isir seam can check coherence.
     from litespec.abstraction import derive_abstraction_relation, synthesize_signal_scope

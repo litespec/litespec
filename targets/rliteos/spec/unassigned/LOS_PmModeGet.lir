@@ -1,0 +1,96 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "name": "g_pmCB",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pm",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "pmMode",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "mode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "mode",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_PmModeGet",
+  "parameters": [],
+  "return_type": "LOS_SysSleepEnum",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [
+    [
+      "mode",
+      "LOS_SysSleepEnum"
+    ],
+    [
+      "pm",
+      "LosPmCB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

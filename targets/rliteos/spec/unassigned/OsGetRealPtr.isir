@@ -18,16 +18,27 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsGetRealPtr
     action:
-    - (write realPtr (read ptr))
-    - (write gapSize Deref(ptr=BinOp(op='-', left=Call(name='UINTPTR', args=(Var(name='ptr'),)),
-      right=IntLit(value=1))))
-    - (PRINT_ERR 0 (read __FUNCTION__) (read __LINE__) (read gapSize))
+    - (write realPtr ptr)
+    - (write gapSize (mem_read mem (sub ptr 1)))
+    - (PRINT_ERR 0 __FUNCTION__ __LINE__ (read gapSize))
     - (write gapSize (& (read gapSize) -1073741825))
-    - (PRINT_ERR 0 (read __FUNCTION__) (read __LINE__) (read gapSize))
-    - (write realPtr (sub (UINTPTR (read ptr)) (UINTPTR (read gapSize))))
+    - (PRINT_ERR 0 __FUNCTION__ __LINE__ (read gapSize))
+    - (write realPtr (sub ptr (read gapSize)))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''UINTPTR'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''PRINT_ERR'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''__FUNCTION__''
+      (not a module register/input); unknown-register: read of ''__LINE__'' (not a
+      module register/input)'
   inputs:
   - name: pool
     direction: input
@@ -35,6 +46,45 @@ module:
   - name: ptr
     direction: input
     type: bits<32>
+  functions:
+  - name: PRINT_ERR
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __FUNCTION__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __LINE__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -56,4 +106,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

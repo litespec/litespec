@@ -129,7 +129,7 @@ auto-activated for the commands that need it.
 | EC-complete | all equivalence-checking seams discharged |
 | ISIR-complete | every in-scope function has an emitted `.isir` |
 
-## 📜 License
+## 📄 License
 
 MIT Licensed - See [LICENSE](LICENSE) for details.
 

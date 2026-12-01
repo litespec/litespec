@@ -1,0 +1,195 @@
+{
+  "effect": {
+    "items": [
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "base": {
+                    "name": "archMmu",
+                    "node": "Var"
+                  },
+                  "name": "virtTtb",
+                  "node": "Field"
+                },
+                "index": {
+                  "left": {
+                    "args": [
+                      {
+                        "name": "l1Index",
+                        "node": "Var"
+                      },
+                      {
+                        "name": "MMU_DESCRIPTOR_L1_SMALL_L2_TABLES_PER_PAGE",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "ROUNDDOWN",
+                    "node": "Call"
+                  },
+                  "node": "BinOp",
+                  "op": "+",
+                  "right": {
+                    "name": "index",
+                    "node": "Var"
+                  }
+                },
+                "node": "Index"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ttEntry",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "left": {
+                    "name": "ttEntry",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "name": "MMU_DESCRIPTOR_L1_TYPE_MASK",
+                    "node": "Var"
+                  }
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "MMU_DESCRIPTOR_L1_TYPE_PAGE_TABLE",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": null,
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "index",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "MMU_DESCRIPTOR_L1_SMALL_L2_TABLES_PER_PAGE",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "name": "index",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "index",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "OS_SYS_MEM_ADDR",
+              "node": "Var"
+            },
+            {
+              "args": [
+                {
+                  "name": "l2Paddr",
+                  "node": "Var"
+                }
+              ],
+              "name": "LOS_PaddrToKVaddr",
+              "node": "Call"
+            }
+          ],
+          "name": "LOS_MemFree",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsPutL2Table",
+  "parameters": [
+    [
+      "archMmu",
+      "const LosArchMmu *archMmu"
+    ],
+    [
+      "l1Index",
+      "UINT32 l1Index"
+    ],
+    [
+      "l2Paddr",
+      "paddr_t l2Paddr"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "index",
+      "UINT32"
+    ],
+    [
+      "ttEntry",
+      "PTE_T"
+    ],
+    [
+      "vmPage",
+      "LosVmPage"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

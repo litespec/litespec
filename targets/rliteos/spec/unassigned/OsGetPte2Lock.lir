@@ -1,0 +1,75 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pte1",
+              "node": "Var"
+            }
+          ],
+          "name": "MMU_DESCRIPTOR_L1_PAGE_TABLE_ADDR",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pa",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "archMmu",
+              "node": "Var"
+            },
+            {
+              "name": "pa",
+              "node": "Var"
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "OsGetPteLock",
+          "node": "Call"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsGetPte2Lock",
+  "parameters": [
+    [
+      "archMmu",
+      "LosArchMmu *archMmu"
+    ],
+    [
+      "pte1",
+      "PTE_T pte1"
+    ],
+    [
+      "intSave",
+      "UINT32 *intSave"
+    ]
+  ],
+  "return_type": "SPIN_LOCK_S *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "pa",
+      "PADDR_T"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -1,0 +1,262 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "cond": {
+            "left": {
+              "name": "bufLen",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "<",
+            "right": {
+              "base": {
+                "name": "console",
+                "node": "Var"
+              },
+              "name": "currentLen",
+              "node": "Field"
+            }
+          },
+          "else_": {
+            "base": {
+              "name": "console",
+              "node": "Var"
+            },
+            "name": "currentLen",
+            "node": "Field"
+          },
+          "node": "Ternary",
+          "then": {
+            "name": "bufLen",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "readNum",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "buffer",
+              "node": "Var"
+            },
+            {
+              "name": "bufLen",
+              "node": "Var"
+            },
+            {
+              "left": {
+                "base": {
+                  "name": "console",
+                  "node": "Var"
+                },
+                "name": "fifo",
+                "node": "Field"
+              },
+              "node": "BinOp",
+              "op": "+",
+              "right": {
+                "base": {
+                  "name": "console",
+                  "node": "Var"
+                },
+                "name": "fifoOut",
+                "node": "Field"
+              }
+            },
+            {
+              "name": "readNum",
+              "node": "Var"
+            }
+          ],
+          "name": "memcpy_s",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "ret",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "EOK",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "__FUNCTION__",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "__LINE__",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": -1
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "console",
+              "node": "Var"
+            },
+            "name": "fifoOut",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "readNum",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "console",
+            "node": "Var"
+          },
+          "name": "fifoOut",
+          "node": "Field"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "console",
+              "node": "Var"
+            }
+          ],
+          "name": "ConsoleFifoEmpty",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "console",
+                    "node": "Var"
+                  }
+                ],
+                "name": "ConsoleFifoClearup",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "console",
+              "node": "Var"
+            }
+          ],
+          "name": "ConsoleFifoLenUpdate",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "readNum",
+              "node": "Var"
+            }
+          ],
+          "name": "INT32",
+          "node": "Call"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleReadFifo",
+  "parameters": [
+    [
+      "buffer",
+      "CHAR *buffer"
+    ],
+    [
+      "console",
+      "CONSOLE_CB *console"
+    ],
+    [
+      "bufLen",
+      "size_t bufLen"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "INT32"
+    ],
+    [
+      "readNum",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

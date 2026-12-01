@@ -1,0 +1,34 @@
+{
+  "effect": {
+    "expr": {
+      "base": {
+        "base": {
+          "name": "node",
+          "node": "Var"
+        },
+        "name": "ptr",
+        "node": "Field"
+      },
+      "name": "next",
+      "node": "Field"
+    },
+    "node": "Return"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemSentinelNodeGet",
+  "parameters": [
+    [
+      "node",
+      "struct OsMemNodeHead *node"
+    ]
+  ],
+  "return_type": "VOID *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

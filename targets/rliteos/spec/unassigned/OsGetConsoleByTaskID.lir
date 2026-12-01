@@ -1,0 +1,60 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "base": {
+            "name": "g_taskConsoleIDArray",
+            "node": "Var"
+          },
+          "index": {
+            "name": "taskID",
+            "node": "Var"
+          },
+          "node": "Index"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "consoleID",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "consoleID",
+              "node": "Var"
+            }
+          ],
+          "name": "OsGetConsoleByID",
+          "node": "Call"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsGetConsoleByTaskID",
+  "parameters": [
+    [
+      "taskID",
+      "UINT32 taskID"
+    ]
+  ],
+  "return_type": "CONSOLE_CB *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "consoleID",
+      "INT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

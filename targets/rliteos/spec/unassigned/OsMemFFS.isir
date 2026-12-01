@@ -9,15 +9,36 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemFFS
-    action:
-    - (write bitmap (& (read bitmap) (add (^ -1 (read bitmap)) 1)))
+    action: []
+    notes: 'unsupported-op: write-to-input: ''bitmap'' (C params are mutable; ISIR
+      inputs are not); unknown-operator: call ''CLZ'' (no uninterpreted functions
+      in the InterScope DSL)'
   inputs:
   - name: bitmap
     direction: input
     type: bits<32>
+  functions:
+  - name: CLZ
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -36,4 +57,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

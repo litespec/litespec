@@ -1,0 +1,56 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [],
+          "name": "OsSchedRunqueue",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "rq",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "idleTask",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "rq",
+            "node": "Var"
+          },
+          "name": "idleTask",
+          "node": "Field"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedRunqueueIdleInit",
+  "parameters": [
+    [
+      "idleTask",
+      "LosTaskCB *idleTask"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [
+    [
+      "rq",
+      "SchedRunqueue"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

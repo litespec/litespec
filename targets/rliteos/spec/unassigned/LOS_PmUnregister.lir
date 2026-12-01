@@ -1,0 +1,205 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "name": "g_pmCB",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pm",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "node",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_EINVAL",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "type",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "LOS_PM_TYPE_DEVICE",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "cond": {
+            "left": {
+              "name": "type",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_PM_TYPE_TICK_TIMER",
+              "node": "Var"
+            }
+          },
+          "else_": {
+            "cond": {
+              "left": {
+                "name": "type",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "name": "LOS_PM_TYPE_SYSCTRL",
+                "node": "Var"
+              }
+            },
+            "else_": {
+              "node": "Skip"
+            },
+            "node": "Conditional",
+            "then": {
+              "items": [
+                {
+                  "expr": {
+                    "args": [
+                      {
+                        "name": "pm",
+                        "node": "Var"
+                      },
+                      {
+                        "name": "node",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "OsPmSysctrlUnregister",
+                    "node": "Call"
+                  },
+                  "node": "Return"
+                }
+              ],
+              "node": "Sequence"
+            }
+          },
+          "node": "Conditional",
+          "then": {
+            "items": [
+              {
+                "expr": {
+                  "args": [
+                    {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    {
+                      "name": "type",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "PRINT_ERR",
+                  "node": "Call"
+                },
+                "node": "ExprStmt"
+              },
+              {
+                "expr": {
+                  "name": "LOS_EINVAL",
+                  "node": "Var"
+                },
+                "node": "Return"
+              }
+            ],
+            "node": "Sequence"
+          }
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "pm",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "node",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsPmDeviceUnregister",
+                "node": "Call"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "LOS_EINVAL",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_PmUnregister",
+  "parameters": [
+    [
+      "type",
+      "LOS_PmNodeType type"
+    ],
+    [
+      "node",
+      "VOID *node"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [
+    [
+      "pm",
+      "LosPmCB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

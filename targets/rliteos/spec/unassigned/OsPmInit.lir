@@ -1,0 +1,147 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "name": "g_pmCB",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pm",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pm",
+              "node": "Var"
+            },
+            {
+              "node": "IntLit",
+              "value": 8
+            },
+            {
+              "node": "IntLit",
+              "value": 0
+            },
+            {
+              "node": "IntLit",
+              "value": 8
+            }
+          ],
+          "name": "memset_s",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_SYS_NORMAL_SLEEP",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "pmMode",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "pm",
+                  "node": "Var"
+                },
+                "name": "lockList",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "LOS_ListInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmEvent",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_EventInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "OsPmSysctrlInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "sysctrl",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsPmInit",
+  "parameters": [],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [
+    [
+      "pm",
+      "LosPmCB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

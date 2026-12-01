@@ -1,0 +1,431 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tmpNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "flag",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "base": {
+                "base": {
+                  "name": "pool",
+                  "node": "Var"
+                },
+                "name": "info",
+                "node": "Field"
+              },
+              "name": "pool",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "name": "pool",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "node": "Not",
+            "operand": {
+              "node": "Not",
+              "operand": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "pool",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "UINTPTR",
+                  "node": "Call"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "left": {
+                    "args": [
+                      {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    ],
+                    "name": "UINTPTR",
+                    "node": "Call"
+                  },
+                  "node": "BinOp",
+                  "op": "-",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "pool",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "__FUNCTION__",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "__LINE__",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINT_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": null,
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "body": {
+                "items": [
+                  {
+                    "cond": {
+                      "args": [
+                        {
+                          "name": "pool",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "tmpNode",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "OsMemFreeListNodeCheck",
+                      "node": "Call"
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "node": "IntLit",
+                            "value": 1
+                          },
+                          "node": "Assign",
+                          "target": {
+                            "name": "flag",
+                            "node": "Var"
+                          }
+                        },
+                        {
+                          "expr": {
+                            "args": [
+                              {
+                                "node": "IntLit",
+                                "value": 0
+                              },
+                              {
+                                "name": "index",
+                                "node": "Var"
+                              },
+                              {
+                                "name": "tmpNode",
+                                "node": "Var"
+                              },
+                              {
+                                "base": {
+                                  "base": {
+                                    "base": {
+                                      "name": "tmpNode",
+                                      "node": "Var"
+                                    },
+                                    "name": "header",
+                                    "node": "Field"
+                                  },
+                                  "name": "ptr",
+                                  "node": "Field"
+                                },
+                                "name": "prev",
+                                "node": "Field"
+                              },
+                              {
+                                "base": {
+                                  "name": "tmpNode",
+                                  "node": "Var"
+                                },
+                                "name": "prev",
+                                "node": "Field"
+                              },
+                              {
+                                "base": {
+                                  "name": "tmpNode",
+                                  "node": "Var"
+                                },
+                                "name": "next",
+                                "node": "Field"
+                              }
+                            ],
+                            "name": "PRINT_ERR",
+                            "node": "Call"
+                          },
+                          "node": "ExprStmt"
+                        },
+                        {
+                          "expr": {
+                            "name": "__goto_OUT",
+                            "node": "Var"
+                          },
+                          "node": "ExprStmt"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              },
+              "guard": {
+                "left": {
+                  "name": "tmpNode",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "init": {
+                "expr": {
+                  "base": {
+                    "base": {
+                      "name": "pool",
+                      "node": "Var"
+                    },
+                    "name": "freeList",
+                    "node": "Field"
+                  },
+                  "index": {
+                    "name": "index",
+                    "node": "Var"
+                  },
+                  "node": "Index"
+                },
+                "node": "Assign",
+                "target": {
+                  "name": "tmpNode",
+                  "node": "Var"
+                }
+              },
+              "name": "tmpNode",
+              "node": "ForC",
+              "step": {
+                "expr": {
+                  "base": {
+                    "name": "tmpNode",
+                    "node": "Var"
+                  },
+                  "name": "next",
+                  "node": "Field"
+                },
+                "node": "Assign",
+                "target": {
+                  "name": "tmpNode",
+                  "node": "Var"
+                }
+              },
+              "type": "Nat"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "index",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "node": "IntLit",
+            "value": 223
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "name": "index",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "index",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "name": "__label_OUT",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "name": "flag",
+          "node": "Var"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "pool",
+                    "node": "Var"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "pool",
+                        "node": "Var"
+                      },
+                      "name": "info",
+                      "node": "Field"
+                    },
+                    "name": "totalSize",
+                    "node": "Field"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemPoolHeadCheck",
+  "parameters": [
+    [
+      "pool",
+      "const struct OsMemPoolHead *pool"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "tmpNode",
+      "OsMemFreeNodeHead"
+    ],
+    [
+      "index",
+      "UINT32"
+    ],
+    [
+      "flag",
+      "UINT32"
+    ],
+    [
+      "size",
+      "UINT32"
+    ],
+    [
+      "node",
+      "OsMemNodeHead"
+    ],
+    [
+      "sentinel",
+      "OsMemNodeHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -1,0 +1,320 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "filep",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "node": "IntLit",
+                "value": 0
+              }
+            },
+            "node": "BinOp",
+            "op": "or",
+            "right": {
+              "left": {
+                "base": {
+                  "name": "filep",
+                  "node": "Var"
+                },
+                "name": "f_vnode",
+                "node": "Field"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "node": "IntLit",
+                "value": 0
+              }
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "base": {
+                "base": {
+                  "name": "filep",
+                  "node": "Var"
+                },
+                "name": "f_vnode",
+                "node": "Field"
+              },
+              "name": "data",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "EINVAL",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "name": "__goto_ERROUT",
+                "node": "Var"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "base": {
+              "name": "filep",
+              "node": "Var"
+            },
+            "name": "f_vnode",
+            "node": "Field"
+          },
+          "name": "data",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "drv",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "drv",
+            "node": "Var"
+          },
+          "name": "priv",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "privFilep",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "base": {
+                "node": "Deref",
+                "ptr": {
+                  "name": "privFilep",
+                  "node": "Var"
+                }
+              },
+              "name": "f_vnode",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "base": {
+                "base": {
+                  "node": "Deref",
+                  "ptr": {
+                    "name": "privFilep",
+                    "node": "Var"
+                  }
+                },
+                "name": "f_vnode",
+                "node": "Field"
+              },
+              "name": "data",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "EINVAL",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "name": "__goto_ERROUT",
+                "node": "Var"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "base": {
+              "node": "Deref",
+              "ptr": {
+                "name": "privFilep",
+                "node": "Var"
+              }
+            },
+            "name": "f_vnode",
+            "node": "Field"
+          },
+          "name": "data",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "drv",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "drv",
+            "node": "Var"
+          },
+          "name": "ops",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "filepOps",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "name": "ENOERR",
+          "node": "Var"
+        },
+        "node": "Return"
+      },
+      {
+        "expr": {
+          "name": "__label_ERROUT",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "ret",
+              "node": "Var"
+            }
+          ],
+          "name": "set_errno",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "VFS_ERROR",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "GetFilepOps",
+  "parameters": [
+    [
+      "filep",
+      "const struct file *filep"
+    ],
+    [
+      "privFilep",
+      "struct file **privFilep"
+    ],
+    [
+      "filepOps",
+      "const struct file_operations_vfs **filepOps"
+    ]
+  ],
+  "return_type": "INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "INT32"
+    ],
+    [
+      "drv",
+      "drv_data"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

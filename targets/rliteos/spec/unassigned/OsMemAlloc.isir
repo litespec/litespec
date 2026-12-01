@@ -18,25 +18,44 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: ret
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemAlloc
     action:
     - (write allocNode 0)
-    - (write allocSize (& (sub (add (UINTPTR (add (read size) 3)) 1) 1) (^ -1 (UINTPTR
-      0))))
-    - (write allocNode (OsMemFreeNodeGet (read pool) (read allocSize)))
-    - (LOS_SpinUnlockRestore AddrOf(target=Field(base=Var(name='pool'), name='spinlock'))
-      (read intSave))
+    - (write allocSize (& (sub (add (add size 3) 1) 1) (^ -1 0)))
+    - (write allocNode (OsMemFreeNodeGet pool (read allocSize)))
+    - (LOS_SpinUnlockRestore (add (read pool) 233) intSave)
     - (PRINT_ERR 0)
-    - (OsMemInfoPrint (read pool))
-    - (PRINT_ERR 0 (read __FUNCTION__) (read allocSize))
+    - (OsMemInfoPrint pool)
+    - (PRINT_ERR 0 __FUNCTION__ (read allocSize))
     - (PRINT_ERR 0)
-    - (LOS_SpinLockSave AddrOf(target=Field(base=Var(name='pool'), name='spinlock'))
-      AddrOf(target=Var(name='intSave')))
-    - (OsMemSplitNode (read pool) (read allocNode) (read allocSize))
-    - (write (field (read allocNode) sizeAndFlag) (| (field (read allocNode) sizeAndFlag)
-      2147483648))
-    - (OsMemWaterUsedRecord (read pool) (& (field (read allocNode) sizeAndFlag) -3758096385))
+    - (LOS_SpinLockSave (add (read pool) 233) (read intSave))
+    - (OsMemSplitNode pool (read allocNode) (read allocSize))
+    - (mem_write mem (add (read allocNode) 2) (| (mem_read mem (add (read allocNode)
+      2)) 2147483648))
+    - (OsMemWaterUsedRecord pool (& (mem_read mem (add (read allocNode) 2)) -3758096385))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''UINTPTR'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''OsMemFreeNodeGet'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''LOS_SpinUnlockRestore''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''PRINT_ERR''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemInfoPrint''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''__FUNCTION__'' (not a module register/input); unknown-operator: call ''LOS_SpinLockSave''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemSplitNode''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemWaterUsedRecord''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemCreateUsedNode''
+      (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -47,18 +66,151 @@ module:
   - name: intSave
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_SpinLockSave
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinUnlockRestore
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemCreateUsedNode
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFreeNodeGet
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemInfoPrint
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemSplitNode
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemWaterUsedRecord
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINT_ERR
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __FUNCTION__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
       source: LIR
       target: ISIR
       map_expr: lambda sigma. { sig_allocNode := sigma.allocNode, sig_allocSize :=
-        sigma.allocSize }
+        sigma.allocSize, sig_ret := sigma.ret }
       totality: true
       notes: null
     signals:
     - sig_allocNode
     - sig_allocSize
+    - sig_ret
+  conc_abstraction:
+    context: both
+    threads:
+    - task
+    - isr
+    rely: locked_state stable under environment
+    guarantee: locked_state invariant preserved
+    atomic_actions: []
+    notes: derived from 0 atomic action(s) + spin-lock section
   properties:
   - name: post_0
     kind: safety
@@ -68,4 +220,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

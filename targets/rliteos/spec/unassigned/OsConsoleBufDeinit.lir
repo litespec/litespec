@@ -1,0 +1,83 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "base": {
+            "name": "consoleCB",
+            "node": "Var"
+          },
+          "name": "cirBufSendCB",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "cirBufSendCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "consoleCB",
+            "node": "Var"
+          },
+          "name": "cirBufSendCB",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "cirBufSendCB",
+                  "node": "Var"
+                },
+                "name": "sendEvent",
+                "node": "Field"
+              }
+            },
+            {
+              "node": "IntLit",
+              "value": 4
+            }
+          ],
+          "name": "LOS_EventWrite",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsConsoleBufDeinit",
+  "parameters": [
+    [
+      "consoleCB",
+      "CONSOLE_CB *consoleCB"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "cirBufSendCB",
+      "CirBufSendCB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

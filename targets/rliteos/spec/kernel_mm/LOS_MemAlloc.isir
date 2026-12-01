@@ -10,11 +10,15 @@ module:
     async: false
     affects: all
   state:
-  - name: result
+  - name: poolHead
     kind: register
     type: bits<32>
     initial: 0
-  - name: cursor
+  - name: ptr
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: intSave
     kind: register
     type: bits<32>
     initial: 0
@@ -27,12 +31,22 @@ module:
   rules:
   - name: LOS_MemAlloc
     action:
-    - (write result 0)
-    - (write cursor pool)
-    - (write cursor (mem_read mem (add (read cursor) 1)))
-    - (write result (read cursor))
-    notes: 'control-flow-flattened: Conditional, While — guards dropped by single-rule
-      emission'
+    - (write poolHead pool)
+    - (write ptr 0)
+    - (LOS_SpinLockSave (add (read poolHead) 233) (read intSave))
+    - (write ptr (OsMemAlloc (read poolHead) size (read intSave)))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
+    - (OsHookCall LOS_HOOK_TYPE_MEM_ALLOC pool (read ptr) size)
+    notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule
+      emission | unsupported-op: unknown-operator: call ''OsVmBootMemAlloc'' (no uninterpreted
+      functions in the InterScope DSL); write-to-input: ''size'' (C params are mutable;
+      ISIR inputs are not); unknown-register: read of ''__break__'' (not a module
+      register/input); unknown-operator: call ''LOS_SpinLockSave'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''OsMemAlloc'' (no
+      uninterpreted functions in the InterScope DSL); unknown-operator: call ''LOS_SpinUnlockRestore''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsHookCall''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''LOS_HOOK_TYPE_MEM_ALLOC'' (not a module register/input)'
   inputs:
   - name: pool
     direction: input
@@ -40,18 +54,123 @@ module:
   - name: size
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_HOOK_TYPE_MEM_ALLOC
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinLockSave
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinUnlockRestore
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsHookCall
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemAlloc
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsVmBootMemAlloc
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __break__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
       source: LIR
       target: ISIR
-      map_expr: lambda sigma. { sig_result := sigma.result, sig_cursor := sigma.cursor
-        }
+      map_expr: lambda sigma. { sig_poolHead := sigma.poolHead, sig_ptr := sigma.ptr,
+        sig_intSave := sigma.intSave }
       totality: true
       notes: null
     signals:
-    - sig_result
-    - sig_cursor
+    - sig_poolHead
+    - sig_ptr
+    - sig_intSave
+  conc_abstraction:
+    context: both
+    threads:
+    - task
+    - isr
+    rely: locked_state stable under environment
+    guarantee: locked_state invariant preserved
+    atomic_actions: []
+    notes: derived from 0 atomic action(s) + spin-lock section
   properties:
   - name: post_0
     kind: safety

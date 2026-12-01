@@ -9,11 +9,19 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemPoolDeInit
     action:
-    - (memset_s (read pool) (read size) 0 238)
+    - (memset_s pool size 0 234)
+    notes: 'unsupported-op: unknown-operator: call ''memset_s'' (no uninterpreted
+      functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -21,6 +29,25 @@ module:
   - name: size
     direction: input
     type: bits<32>
+  functions:
+  - name: memset_s
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -39,4 +66,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

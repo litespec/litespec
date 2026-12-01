@@ -1,56 +1,599 @@
 {
   "effect": {
-    "cond": {
-      "left": {
-        "name": "ptr",
-        "node": "Var"
-      },
-      "node": "Compare",
-      "op": "!=",
-      "right": {
-        "node": "IntLit",
-        "value": 0
-      }
-    },
-    "else_": {
-      "node": "Skip"
-    },
-    "node": "Conditional",
-    "then": {
-      "items": [
-        {
-          "expr": {
-            "node": "IntLit",
-            "value": 0
-          },
-          "node": "Assign",
-          "target": {
-            "name": "ptr",
-            "node": "Var"
-          }
+    "items": [
+      {
+        "expr": {
+          "name": "LOS_NOK",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
         }
-      ],
-      "node": "Sequence"
-    }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "left": {
+                  "name": "pool",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "node": "BinOp",
+              "op": "or",
+              "right": {
+                "left": {
+                  "name": "ptr",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              }
+            },
+            "node": "BinOp",
+            "op": "or",
+            "right": {
+              "node": "Not",
+              "operand": {
+                "node": "Not",
+                "operand": {
+                  "left": {
+                    "args": [
+                      {
+                        "name": "pool",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "UINTPTR",
+                    "node": "Call"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "left": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 1
+                        }
+                      ],
+                      "name": "UINTPTR",
+                      "node": "Call"
+                    },
+                    "node": "BinOp",
+                    "op": "-",
+                    "right": {
+                      "node": "IntLit",
+                      "value": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "node": "Not",
+            "operand": {
+              "node": "Not",
+              "operand": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "ptr",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "UINTPTR",
+                  "node": "Call"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "left": {
+                    "args": [
+                      {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    ],
+                    "name": "UINTPTR",
+                    "node": "Call"
+                  },
+                  "node": "BinOp",
+                  "op": "-",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "ret",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "LOS_HOOK_TYPE_MEM_FREE",
+              "node": "Var"
+            },
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "name": "ptr",
+              "node": "Var"
+            }
+          ],
+          "name": "OsHookCall",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "pool",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "poolHead",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "node",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "node": "Deref",
+                "ptr": {
+                  "left": {
+                    "args": [
+                      {
+                        "name": "ptr",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "UINTPTR",
+                    "node": "Call"
+                  },
+                  "node": "BinOp",
+                  "op": "-",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 1
+                  }
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "gapSize",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "left": {
+                    "name": "gapSize",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 1073741824
+                  }
+                },
+                "node": "BinOp",
+                "op": "and",
+                "right": {
+                  "left": {
+                    "name": "gapSize",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 2147483648
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        },
+                        {
+                          "name": "__FUNCTION__",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "__LINE__",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "gapSize",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "PRINT_ERR",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "name": "__break__",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "ptr",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "UINTPTR",
+                  "node": "Call"
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "node": "IntLit",
+                  "value": 3
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "node",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "gapSize",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1073741824
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "name": "gapSize",
+                        "node": "Var"
+                      },
+                      "node": "BinOp",
+                      "op": "&",
+                      "right": {
+                        "node": "IntLit",
+                        "value": -1073741825
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "gapSize",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "cond": {
+                      "left": {
+                        "left": {
+                          "name": "gapSize",
+                          "node": "Var"
+                        },
+                        "node": "BinOp",
+                        "op": "&",
+                        "right": {
+                          "node": "IntLit",
+                          "value": 0
+                        }
+                      },
+                      "node": "BinOp",
+                      "op": "or",
+                      "right": {
+                        "left": {
+                          "name": "gapSize",
+                          "node": "Var"
+                        },
+                        "node": "Compare",
+                        "op": ">",
+                        "right": {
+                          "left": {
+                            "args": [
+                              {
+                                "name": "ptr",
+                                "node": "Var"
+                              }
+                            ],
+                            "name": "UINTPTR",
+                            "node": "Call"
+                          },
+                          "node": "BinOp",
+                          "op": "-",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 3
+                          }
+                        }
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "args": [
+                              {
+                                "node": "IntLit",
+                                "value": 0
+                              },
+                              {
+                                "name": "gapSize",
+                                "node": "Var"
+                              }
+                            ],
+                            "name": "PRINT_ERR",
+                            "node": "Call"
+                          },
+                          "node": "ExprStmt"
+                        },
+                        {
+                          "expr": {
+                            "name": "__break__",
+                            "node": "Var"
+                          },
+                          "node": "ExprStmt"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "left": {
+                        "left": {
+                          "args": [
+                            {
+                              "name": "ptr",
+                              "node": "Var"
+                            }
+                          ],
+                          "name": "UINTPTR",
+                          "node": "Call"
+                        },
+                        "node": "BinOp",
+                        "op": "-",
+                        "right": {
+                          "name": "gapSize",
+                          "node": "Var"
+                        }
+                      },
+                      "node": "BinOp",
+                      "op": "-",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 3
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "node",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "base": {
+                        "name": "poolHead",
+                        "node": "Var"
+                      },
+                      "name": "spinlock",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "name": "intSave",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "name": "LOS_SpinLockSave",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "poolHead",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "node",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsMemFree",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "base": {
+                        "name": "poolHead",
+                        "node": "Var"
+                      },
+                      "name": "spinlock",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "name": "intSave",
+                    "node": "Var"
+                  }
+                ],
+                "name": "LOS_SpinUnlockRestore",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "cond": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "DoWhile"
+      },
+      {
+        "expr": {
+          "name": "ret",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
   },
   "format": "litespec-lir/1",
   "function": "LOS_MemFree",
   "parameters": [
     [
       "pool",
-      "void *pool"
+      "VOID *pool"
     ],
     [
       "ptr",
-      "void *ptr"
+      "VOID *ptr"
     ]
   ],
-  "return_type": "void",
+  "return_type": "UINT32",
   "source": {
     "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
-    "file": "examples/kernel_mm/los_memory.c"
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
   },
-  "state_vars": [],
+  "state_vars": [
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "ret",
+      "UINT32"
+    ],
+    [
+      "poolHead",
+      "OsMemPoolHead"
+    ],
+    [
+      "node",
+      "OsMemNodeHead"
+    ],
+    [
+      "gapSize",
+      "UINT32"
+    ]
+  ],
   "target": "liteos",
   "type_model": "default",
   "word_bits": 64

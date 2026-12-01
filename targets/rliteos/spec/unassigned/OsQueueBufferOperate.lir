@@ -1,0 +1,823 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "queueNode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "args": [
+              {
+                "name": "operateType",
+                "node": "Var"
+              }
+            ],
+            "name": "OS_QUEUE_OPERATE_GET",
+            "node": "Call"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "OS_QUEUE_READ_HEAD",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "cond": {
+            "left": {
+              "args": [
+                {
+                  "name": "operateType",
+                  "node": "Var"
+                }
+              ],
+              "name": "OS_QUEUE_OPERATE_GET",
+              "node": "Call"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "OS_QUEUE_WRITE_HEAD",
+              "node": "Var"
+            }
+          },
+          "else_": {
+            "cond": {
+              "left": {
+                "args": [
+                  {
+                    "name": "operateType",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OS_QUEUE_OPERATE_GET",
+                "node": "Call"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "name": "OS_QUEUE_WRITE_TAIL",
+                "node": "Var"
+              }
+            },
+            "else_": {
+              "items": [
+                {
+                  "expr": {
+                    "args": [
+                      {
+                        "node": "IntLit",
+                        "value": 0
+                      }
+                    ],
+                    "name": "PRINT_ERR",
+                    "node": "Call"
+                  },
+                  "node": "ExprStmt"
+                },
+                {
+                  "expr": null,
+                  "node": "Return"
+                }
+              ],
+              "node": "Sequence"
+            },
+            "node": "Conditional",
+            "then": {
+              "items": [
+                {
+                  "expr": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "queueTail",
+                    "node": "Field"
+                  },
+                  "node": "Assign",
+                  "target": {
+                    "name": "queuePosition",
+                    "node": "Var"
+                  }
+                },
+                {
+                  "cond": {
+                    "left": {
+                      "left": {
+                        "base": {
+                          "name": "queueCB",
+                          "node": "Var"
+                        },
+                        "name": "queueTail",
+                        "node": "Field"
+                      },
+                      "node": "BinOp",
+                      "op": "+",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    },
+                    "node": "Compare",
+                    "op": "=",
+                    "right": {
+                      "base": {
+                        "name": "queueCB",
+                        "node": "Var"
+                      },
+                      "name": "queueLen",
+                      "node": "Field"
+                    }
+                  },
+                  "else_": {
+                    "expr": {
+                      "left": {
+                        "base": {
+                          "name": "queueCB",
+                          "node": "Var"
+                        },
+                        "name": "queueTail",
+                        "node": "Field"
+                      },
+                      "node": "BinOp",
+                      "op": "+",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "queueCB",
+                        "node": "Var"
+                      },
+                      "name": "queueTail",
+                      "node": "Field"
+                    }
+                  },
+                  "node": "Conditional",
+                  "then": {
+                    "expr": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "queueCB",
+                        "node": "Var"
+                      },
+                      "name": "queueTail",
+                      "node": "Field"
+                    }
+                  }
+                }
+              ],
+              "node": "Sequence"
+            }
+          },
+          "node": "Conditional",
+          "then": {
+            "items": [
+              {
+                "cond": {
+                  "left": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "queueHead",
+                    "node": "Field"
+                  },
+                  "node": "Compare",
+                  "op": "=",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                },
+                "else_": {
+                  "expr": {
+                    "left": {
+                      "base": {
+                        "name": "queueCB",
+                        "node": "Var"
+                      },
+                      "name": "queueHead",
+                      "node": "Field"
+                    },
+                    "node": "BinOp",
+                    "op": "+",
+                    "right": {
+                      "node": "IntLit",
+                      "value": -1
+                    }
+                  },
+                  "node": "Assign",
+                  "target": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "queueHead",
+                    "node": "Field"
+                  }
+                },
+                "node": "Conditional",
+                "then": {
+                  "expr": {
+                    "left": {
+                      "base": {
+                        "name": "queueCB",
+                        "node": "Var"
+                      },
+                      "name": "queueLen",
+                      "node": "Field"
+                    },
+                    "node": "BinOp",
+                    "op": "-",
+                    "right": {
+                      "node": "IntLit",
+                      "value": 1
+                    }
+                  },
+                  "node": "Assign",
+                  "target": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "queueHead",
+                    "node": "Field"
+                  }
+                }
+              },
+              {
+                "expr": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "queueHead",
+                  "node": "Field"
+                },
+                "node": "Assign",
+                "target": {
+                  "name": "queuePosition",
+                  "node": "Var"
+                }
+              }
+            ],
+            "node": "Sequence"
+          }
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "name": "queueCB",
+                  "node": "Var"
+                },
+                "name": "queueHead",
+                "node": "Field"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "queuePosition",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "left": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "queueHead",
+                    "node": "Field"
+                  },
+                  "node": "BinOp",
+                  "op": "+",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 1
+                  }
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "queueLen",
+                  "node": "Field"
+                }
+              },
+              "else_": {
+                "expr": {
+                  "left": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "queueHead",
+                    "node": "Field"
+                  },
+                  "node": "BinOp",
+                  "op": "+",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 1
+                  }
+                },
+                "node": "Assign",
+                "target": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "queueHead",
+                  "node": "Field"
+                }
+              },
+              "node": "Conditional",
+              "then": {
+                "expr": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Assign",
+                "target": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "queueHead",
+                  "node": "Field"
+                }
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "base": {
+              "base": {
+                "name": "queueCB",
+                "node": "Var"
+              },
+              "name": "queueHandle",
+              "node": "Field"
+            },
+            "index": {
+              "left": {
+                "name": "queuePosition",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "*",
+              "right": {
+                "base": {
+                  "name": "queueCB",
+                  "node": "Var"
+                },
+                "name": "queueSize",
+                "node": "Field"
+              }
+            },
+            "node": "Index"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "queueNode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "operateType",
+              "node": "Var"
+            }
+          ],
+          "name": "OS_QUEUE_IS_READ",
+          "node": "Call"
+        },
+        "else_": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "queueNode",
+                      "node": "Var"
+                    },
+                    {
+                      "base": {
+                        "name": "queueCB",
+                        "node": "Var"
+                      },
+                      "name": "queueSize",
+                      "node": "Field"
+                    },
+                    {
+                      "name": "bufferAddr",
+                      "node": "Var"
+                    },
+                    {
+                      "node": "Deref",
+                      "ptr": {
+                        "name": "bufferSize",
+                        "node": "Var"
+                      }
+                    }
+                  ],
+                  "name": "memcpy_s",
+                  "node": "Call"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "name": "EOK",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        }
+                      ],
+                      "name": "PRINT_ERR",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": null,
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "args": [
+                    {
+                      "left": {
+                        "left": {
+                          "name": "queueNode",
+                          "node": "Var"
+                        },
+                        "node": "BinOp",
+                        "op": "+",
+                        "right": {
+                          "base": {
+                            "name": "queueCB",
+                            "node": "Var"
+                          },
+                          "name": "queueSize",
+                          "node": "Field"
+                        }
+                      },
+                      "node": "BinOp",
+                      "op": "-",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "node": "IntLit",
+                      "value": 1
+                    },
+                    {
+                      "name": "bufferSize",
+                      "node": "Var"
+                    },
+                    {
+                      "node": "IntLit",
+                      "value": 1
+                    }
+                  ],
+                  "name": "memcpy_s",
+                  "node": "Call"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "name": "EOK",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        }
+                      ],
+                      "name": "PRINT_ERR",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": null,
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "args": [
+                    {
+                      "node": "AddrOf",
+                      "target": {
+                        "name": "msgDataSize",
+                        "node": "Var"
+                      }
+                    },
+                    {
+                      "node": "IntLit",
+                      "value": 1
+                    },
+                    {
+                      "left": {
+                        "left": {
+                          "name": "queueNode",
+                          "node": "Var"
+                        },
+                        "node": "BinOp",
+                        "op": "+",
+                        "right": {
+                          "base": {
+                            "name": "queueCB",
+                            "node": "Var"
+                          },
+                          "name": "queueSize",
+                          "node": "Field"
+                        }
+                      },
+                      "node": "BinOp",
+                      "op": "-",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    },
+                    {
+                      "node": "IntLit",
+                      "value": 1
+                    }
+                  ],
+                  "name": "memcpy_s",
+                  "node": "Call"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "name": "EOK",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        }
+                      ],
+                      "name": "PRINT_ERR",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": null,
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "cond": {
+                  "left": {
+                    "node": "Deref",
+                    "ptr": {
+                      "name": "bufferSize",
+                      "node": "Var"
+                    }
+                  },
+                  "node": "Compare",
+                  "op": "<",
+                  "right": {
+                    "name": "msgDataSize",
+                    "node": "Var"
+                  }
+                },
+                "else_": {
+                  "name": "msgDataSize",
+                  "node": "Var"
+                },
+                "node": "Ternary",
+                "then": {
+                  "node": "Deref",
+                  "ptr": {
+                    "name": "bufferSize",
+                    "node": "Var"
+                  }
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "msgDataSize",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "bufferAddr",
+                      "node": "Var"
+                    },
+                    {
+                      "node": "Deref",
+                      "ptr": {
+                        "name": "bufferSize",
+                        "node": "Var"
+                      }
+                    },
+                    {
+                      "name": "queueNode",
+                      "node": "Var"
+                    },
+                    {
+                      "name": "msgDataSize",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "memcpy_s",
+                  "node": "Call"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "name": "EOK",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        }
+                      ],
+                      "name": "PRINT_ERR",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": null,
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "name": "msgDataSize",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "bufferSize",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsQueueBufferOperate",
+  "parameters": [
+    [
+      "queueCB",
+      "LosQueueCB *queueCB"
+    ],
+    [
+      "operateType",
+      "UINT32 operateType"
+    ],
+    [
+      "bufferAddr",
+      "VOID *bufferAddr"
+    ],
+    [
+      "bufferSize",
+      "UINT32 *bufferSize"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/ipc/los_queue.c"
+  },
+  "state_vars": [
+    [
+      "queueNode",
+      "UINT8"
+    ],
+    [
+      "msgDataSize",
+      "UINT32"
+    ],
+    [
+      "queuePosition",
+      "UINT16"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

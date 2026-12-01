@@ -1,0 +1,40 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_uffd_queue_001",
+    "trigger": "event"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "addr",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "addr",
+          "node": "Var"
+        },
+        "source": "fault_queue",
+        "target": "fault_queue"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "userfaultfd",
+  "requirement": "REQ_uffd_queue_001",
+  "source": {
+    "file": "requirements/userfaultfd.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "queued fault addresses",
+      "name": "fault_queue",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "Fault events are queued to the user-space handler without loss"
+}

@@ -14,12 +14,23 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemFreeNodeAdd
     action:
-    - (write index (OsMemFreeListIndexGet (field (field (read node) header) sizeAndFlag)))
+    - (write index (OsMemFreeListIndexGet (mem_read mem (add (add (read node) 0) 2))))
     - (LOS_Panic 0 (read index))
-    - (OsMemListAdd (read pool) (read index) (read node))
+    - (OsMemListAdd pool (read index) node)
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsMemFreeListIndexGet'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''LOS_Panic'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''OsMemListAdd'' (no
+      uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -27,6 +38,49 @@ module:
   - name: node
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_Panic
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFreeListIndexGet
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemListAdd
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -46,4 +100,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

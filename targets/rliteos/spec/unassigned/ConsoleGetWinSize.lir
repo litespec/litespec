@@ -1,0 +1,114 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 80
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "kws",
+            "node": "Var"
+          },
+          "name": "ws_col",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 24
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "kws",
+            "node": "Var"
+          },
+          "name": "ws_row",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "cond": {
+            "left": {
+              "args": [
+                {
+                  "name": "arg",
+                  "node": "Var"
+                },
+                {
+                  "node": "IntLit",
+                  "value": 1
+                },
+                {
+                  "node": "AddrOf",
+                  "target": {
+                    "name": "kws",
+                    "node": "Var"
+                  }
+                },
+                {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              ],
+              "name": "LOS_CopyFromKernel",
+              "node": "Call"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "else_": {
+            "name": "LOS_OK",
+            "node": "Var"
+          },
+          "node": "Ternary",
+          "then": {
+            "left": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "BinOp",
+            "op": "-",
+            "right": {
+              "name": "EFAULT",
+              "node": "Var"
+            }
+          }
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleGetWinSize",
+  "parameters": [
+    [
+      "arg",
+      "unsigned long arg"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "kws",
+      "winsize"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

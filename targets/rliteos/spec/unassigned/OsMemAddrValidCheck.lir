@@ -1,0 +1,165 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "addr",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 1
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "base": {
+              "name": "pool",
+              "node": "Var"
+            },
+            "name": "info",
+            "node": "Field"
+          },
+          "name": "totalSize",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "size",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "pool",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "+",
+              "right": {
+                "node": "IntLit",
+                "value": 1
+              }
+            },
+            "node": "Compare",
+            "op": "<=",
+            "right": {
+              "name": "addr",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "and",
+          "right": {
+            "left": {
+              "name": "addr",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "<",
+            "right": {
+              "left": {
+                "args": [
+                  {
+                    "name": "pool",
+                    "node": "Var"
+                  }
+                ],
+                "name": "UINTPTR",
+                "node": "Call"
+              },
+              "node": "BinOp",
+              "op": "+",
+              "right": {
+                "name": "size",
+                "node": "Var"
+              }
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 1
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemAddrValidCheck",
+  "parameters": [
+    [
+      "pool",
+      "const struct OsMemPoolHead *pool"
+    ],
+    [
+      "addr",
+      "const VOID *addr"
+    ]
+  ],
+  "return_type": "BOOL",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "size",
+      "UINT32"
+    ],
+    [
+      "node",
+      "OsMemNodeHead"
+    ],
+    [
+      "sentinel",
+      "OsMemNodeHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

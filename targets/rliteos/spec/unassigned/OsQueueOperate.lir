@@ -1,0 +1,747 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "operateType",
+              "node": "Var"
+            }
+          ],
+          "name": "OS_QUEUE_READ_WRITE_GET",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "readWrite",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "LOS_HOOK_TYPE_QUEUE_READ",
+              "node": "Var"
+            },
+            {
+              "args": [
+                {
+                  "name": "queueID",
+                  "node": "Var"
+                }
+              ],
+              "name": "GET_QUEUE_HANDLE",
+              "node": "Call"
+            },
+            {
+              "name": "operateType",
+              "node": "Var"
+            },
+            {
+              "node": "Deref",
+              "ptr": {
+                "name": "bufferSize",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "timeout",
+              "node": "Var"
+            }
+          ],
+          "name": "OsHookCall",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "SCHEDULER_LOCK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "queueID",
+              "node": "Var"
+            }
+          ],
+          "name": "GET_QUEUE_HANDLE",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "queueCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "queueCB",
+              "node": "Var"
+            },
+            {
+              "name": "queueID",
+              "node": "Var"
+            },
+            {
+              "name": "operateType",
+              "node": "Var"
+            },
+            {
+              "name": "bufferSize",
+              "node": "Var"
+            }
+          ],
+          "name": "OsQueueOperateParamCheck",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "ret",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "LOS_OK",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "__goto_QUEUE_END",
+                "node": "Var"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "base": {
+                "name": "queueCB",
+                "node": "Var"
+              },
+              "name": "readWriteableCnt",
+              "node": "Field"
+            },
+            "index": {
+              "name": "readWrite",
+              "node": "Var"
+            },
+            "node": "Index"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "readWriteableCnt",
+                    "node": "Field"
+                  },
+                  "index": {
+                    "name": "readWrite",
+                    "node": "Var"
+                  },
+                  "node": "Index"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "node": "IntLit",
+                  "value": -1
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "readWriteableCnt",
+                  "node": "Field"
+                },
+                "index": {
+                  "name": "readWrite",
+                  "node": "Var"
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "name": "timeout",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "LOS_NO_WAIT",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "cond": {
+                        "args": [
+                          {
+                            "name": "operateType",
+                            "node": "Var"
+                          }
+                        ],
+                        "name": "OS_QUEUE_IS_READ",
+                        "node": "Call"
+                      },
+                      "else_": {
+                        "name": "LOS_ERRNO_QUEUE_ISFULL",
+                        "node": "Var"
+                      },
+                      "node": "Ternary",
+                      "then": {
+                        "name": "LOS_ERRNO_QUEUE_ISEMPTY",
+                        "node": "Var"
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "ret",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "__goto_QUEUE_END",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "cond": {
+                "node": "Not",
+                "operand": {
+                  "args": [],
+                  "name": "OsPreemptableInSched",
+                  "node": "Call"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "name": "LOS_ERRNO_QUEUE_PEND_IN_LOCK",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "ret",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "__goto_QUEUE_END",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "args": [],
+                "name": "OsCurrTaskGet",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "runTask",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "OS_TASK_WAIT_QUEUE",
+                    "node": "Var"
+                  },
+                  {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "queueID",
+                    "node": "Field"
+                  },
+                  {
+                    "name": "timeout",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsTaskWaitSetPendMask",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "runTask",
+                    "node": "Var"
+                  },
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "base": {
+                        "base": {
+                          "name": "queueCB",
+                          "node": "Var"
+                        },
+                        "name": "readWriteList",
+                        "node": "Field"
+                      },
+                      "index": {
+                        "name": "readWrite",
+                        "node": "Var"
+                      },
+                      "node": "Index"
+                    }
+                  },
+                  {
+                    "name": "timeout",
+                    "node": "Var"
+                  }
+                ],
+                "name": "runTask_ops_wait",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "ret",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "LOS_ERRNO_TSK_TIMEOUT",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "name": "LOS_ERRNO_QUEUE_TIMEOUT",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "ret",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "__goto_QUEUE_END",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "queueCB",
+              "node": "Var"
+            },
+            {
+              "name": "operateType",
+              "node": "Var"
+            },
+            {
+              "name": "bufferAddr",
+              "node": "Var"
+            },
+            {
+              "name": "bufferSize",
+              "node": "Var"
+            }
+          ],
+          "name": "OsQueueBufferOperate",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "args": [
+              {
+                "node": "AddrOf",
+                "target": {
+                  "base": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "readWriteList",
+                    "node": "Field"
+                  },
+                  "index": {
+                    "node": "Not",
+                    "operand": {
+                      "name": "readWrite",
+                      "node": "Var"
+                    }
+                  },
+                  "node": "Index"
+                }
+              }
+            ],
+            "name": "LOS_ListEmpty",
+            "node": "Call"
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "base": {
+                      "name": "queueCB",
+                      "node": "Var"
+                    },
+                    "name": "readWriteableCnt",
+                    "node": "Field"
+                  },
+                  "index": {
+                    "node": "Not",
+                    "operand": {
+                      "name": "readWrite",
+                      "node": "Var"
+                    }
+                  },
+                  "node": "Index"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "readWriteableCnt",
+                  "node": "Field"
+                },
+                "index": {
+                  "node": "Not",
+                  "operand": {
+                    "name": "readWrite",
+                    "node": "Var"
+                  }
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "node": "AddrOf",
+                        "target": {
+                          "base": {
+                            "base": {
+                              "name": "queueCB",
+                              "node": "Var"
+                            },
+                            "name": "readWriteList",
+                            "node": "Field"
+                          },
+                          "index": {
+                            "node": "Not",
+                            "operand": {
+                              "name": "readWrite",
+                              "node": "Var"
+                            }
+                          },
+                          "node": "Index"
+                        }
+                      }
+                    ],
+                    "name": "LOS_DL_LIST_FIRST",
+                    "node": "Call"
+                  }
+                ],
+                "name": "OS_TCB_FROM_PENDLIST",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "resumedTask",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "resumedTask",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsTaskWakeClearPendMask",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "resumedTask",
+                    "node": "Var"
+                  }
+                ],
+                "name": "resumedTask_ops_wake",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "intSave",
+                    "node": "Var"
+                  }
+                ],
+                "name": "SCHEDULER_UNLOCK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "OS_MP_CPU_ALL",
+                    "node": "Var"
+                  }
+                ],
+                "name": "LOS_MpSchedule",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [],
+                "name": "LOS_Schedule",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_OK",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "__label_QUEUE_END",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "SCHEDULER_UNLOCK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ret",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsQueueOperate",
+  "parameters": [
+    [
+      "queueID",
+      "UINT32 queueID"
+    ],
+    [
+      "operateType",
+      "UINT32 operateType"
+    ],
+    [
+      "bufferAddr",
+      "VOID *bufferAddr"
+    ],
+    [
+      "bufferSize",
+      "UINT32 *bufferSize"
+    ],
+    [
+      "timeout",
+      "UINT32 timeout"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/ipc/los_queue.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "UINT32"
+    ],
+    [
+      "readWrite",
+      "UINT32"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "queueCB",
+      "LosQueueCB"
+    ],
+    [
+      "runTask",
+      "LosTaskCB"
+    ],
+    [
+      "resumedTask",
+      "LosTaskCB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

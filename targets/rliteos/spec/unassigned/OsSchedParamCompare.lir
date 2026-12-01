@@ -1,0 +1,212 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "base": {
+              "name": "task1",
+              "node": "Var"
+            },
+            "name": "sp",
+            "node": "Field"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "rp1",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "base": {
+              "name": "task2",
+              "node": "Var"
+            },
+            "name": "sp",
+            "node": "Field"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "rp2",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "rp1",
+              "node": "Var"
+            },
+            "name": "policy",
+            "node": "Field"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "base": {
+              "name": "rp2",
+              "node": "Var"
+            },
+            "name": "policy",
+            "node": "Field"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "base": {
+                        "name": "task1",
+                        "node": "Var"
+                      },
+                      "name": "sp",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "base": {
+                        "name": "task2",
+                        "node": "Var"
+                      },
+                      "name": "sp",
+                      "node": "Field"
+                    }
+                  }
+                ],
+                "name": "task1_ops_schedParamCompare",
+                "node": "Call"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "rp1",
+              "node": "Var"
+            },
+            "name": "policy",
+            "node": "Field"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "LOS_SCHED_IDLE",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "rp2",
+                    "node": "Var"
+                  },
+                  "name": "policy",
+                  "node": "Field"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "LOS_SCHED_IDLE",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "node": "IntLit",
+                      "value": -1
+                    },
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 1
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedParamCompare",
+  "parameters": [
+    [
+      "task1",
+      "const LosTaskCB *task1"
+    ],
+    [
+      "task2",
+      "const LosTaskCB *task2"
+    ]
+  ],
+  "return_type": "INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [
+    [
+      "rp1",
+      "SchedHPF"
+    ],
+    [
+      "rp2",
+      "SchedHPF"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

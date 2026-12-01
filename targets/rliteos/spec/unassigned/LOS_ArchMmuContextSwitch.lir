@@ -1,0 +1,182 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [],
+          "name": "OsArmReadTtbcr",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ttbcr",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "name": "archMmu",
+          "node": "Var"
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ttbr",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "ttbcr",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "MMU_DESCRIPTOR_TTBCR_PD0",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ttbcr",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "name": "MMU_TTBRx_FLAGS",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "base": {
+                    "name": "archMmu",
+                    "node": "Var"
+                  },
+                  "name": "physTtb",
+                  "node": "Field"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ttbr",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "ttbcr",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "left": {
+                    "node": "IntLit",
+                    "value": -1
+                  },
+                  "node": "BinOp",
+                  "op": "^",
+                  "right": {
+                    "name": "MMU_DESCRIPTOR_TTBCR_PD0",
+                    "node": "Var"
+                  }
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ttbcr",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "ttbr",
+              "node": "Var"
+            }
+          ],
+          "name": "OsArmWriteTtbr0",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ISB",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "ttbcr",
+              "node": "Var"
+            }
+          ],
+          "name": "OsArmWriteTtbcr",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ISB",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_ArchMmuContextSwitch",
+  "parameters": [
+    [
+      "archMmu",
+      "LosArchMmu *archMmu"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "ttbr",
+      "UINT32"
+    ],
+    [
+      "ttbcr",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

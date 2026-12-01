@@ -1,0 +1,209 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "args": [
+              {
+                "base": {
+                  "name": "runTask",
+                  "node": "Var"
+                },
+                "name": "topOfStack",
+                "node": "Field"
+              }
+            ],
+            "name": "OS_STACK_MAGIC_CHECK",
+            "node": "Call"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "base": {
+                      "name": "runTask",
+                      "node": "Var"
+                    },
+                    "name": "taskName",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "runTask",
+                      "node": "Var"
+                    },
+                    "name": "taskID",
+                    "node": "Field"
+                  }
+                ],
+                "name": "LOS_Panic",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "args": [
+                {
+                  "base": {
+                    "name": "newTask",
+                    "node": "Var"
+                  },
+                  "name": "stackPointer",
+                  "node": "Field"
+                }
+              ],
+              "name": "UINTPTR",
+              "node": "Call"
+            },
+            "node": "Compare",
+            "op": "<=",
+            "right": {
+              "base": {
+                "name": "newTask",
+                "node": "Var"
+              },
+              "name": "topOfStack",
+              "node": "Field"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "args": [
+                {
+                  "base": {
+                    "name": "newTask",
+                    "node": "Var"
+                  },
+                  "name": "stackPointer",
+                  "node": "Field"
+                }
+              ],
+              "name": "UINTPTR",
+              "node": "Call"
+            },
+            "node": "Compare",
+            "op": ">",
+            "right": {
+              "left": {
+                "base": {
+                  "name": "newTask",
+                  "node": "Var"
+                },
+                "name": "topOfStack",
+                "node": "Field"
+              },
+              "node": "BinOp",
+              "op": "+",
+              "right": {
+                "base": {
+                  "name": "newTask",
+                  "node": "Var"
+                },
+                "name": "stackSize",
+                "node": "Field"
+              }
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "base": {
+                      "name": "newTask",
+                      "node": "Var"
+                    },
+                    "name": "taskName",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "newTask",
+                      "node": "Var"
+                    },
+                    "name": "taskID",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "newTask",
+                      "node": "Var"
+                    },
+                    "name": "stackPointer",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "newTask",
+                      "node": "Var"
+                    },
+                    "name": "topOfStack",
+                    "node": "Field"
+                  }
+                ],
+                "name": "LOS_Panic",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "TaskStackCheck",
+  "parameters": [
+    [
+      "runTask",
+      "LosTaskCB *runTask"
+    ],
+    [
+      "newTask",
+      "LosTaskCB *newTask"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

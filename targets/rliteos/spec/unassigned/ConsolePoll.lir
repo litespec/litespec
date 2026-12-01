@@ -1,0 +1,235 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "privFilep",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "fileOps",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "filep",
+              "node": "Var"
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "privFilep",
+                "node": "Var"
+              }
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "fileOps",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "GetFilepOps",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "ret",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "ENOERR",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "EINVAL",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "name": "__goto_ERROUT",
+                "node": "Var"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "privFilep",
+              "node": "Var"
+            },
+            {
+              "name": "fileOps",
+              "node": "Var"
+            },
+            {
+              "name": "fds",
+              "node": "Var"
+            }
+          ],
+          "name": "FilepPoll",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "ret",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "EPERM",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "name": "__goto_ERROUT",
+                "node": "Var"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "ret",
+          "node": "Var"
+        },
+        "node": "Return"
+      },
+      {
+        "expr": {
+          "name": "__label_ERROUT",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "ret",
+              "node": "Var"
+            }
+          ],
+          "name": "set_errno",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "VFS_ERROR",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsolePoll",
+  "parameters": [
+    [
+      "filep",
+      "struct file *filep"
+    ],
+    [
+      "fds",
+      "poll_table *fds"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "INT32"
+    ],
+    [
+      "privFilep",
+      "file"
+    ],
+    [
+      "fileOps",
+      "file_operations_vfs"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

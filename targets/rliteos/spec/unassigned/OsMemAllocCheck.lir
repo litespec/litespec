@@ -1,0 +1,133 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tmpNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "preNode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "tmpNode",
+                "node": "Var"
+              }
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "preNode",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "OsMemIntegrityCheck",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "pool",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "tmpNode",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "preNode",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "intSave",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsMemIntegrityCheckError",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_NOK",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemAllocCheck",
+  "parameters": [
+    [
+      "pool",
+      "struct OsMemPoolHead *pool"
+    ],
+    [
+      "intSave",
+      "UINT32 intSave"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "tmpNode",
+      "OsMemNodeHead"
+    ],
+    [
+      "preNode",
+      "OsMemNodeHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

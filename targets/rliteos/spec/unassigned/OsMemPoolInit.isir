@@ -22,28 +22,43 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: resize
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemPoolInit
     action:
-    - (write poolHead (read pool))
+    - (write poolHead pool)
     - (write newNode 0)
     - (write endNode 0)
-    - (memset_s (read poolHead) 238 0 238)
-    - (LOS_SpinInit AddrOf(target=Field(base=Var(name='poolHead'), name='spinlock')))
-    - (write (field (field (read poolHead) info) pool) (read pool))
-    - (write (field (field (read poolHead) info) totalSize) (read size))
-    - (write (field (field (read poolHead) info) attr) 2)
-    - (write newNode (add (read pool) 238))
-    - (write (field (read newNode) sizeAndFlag) (sub (sub (read size) 238) 3))
-    - (write (field (field (read newNode) ptr) prev) 0)
-    - (write (field (read newNode) magic) 2882395322)
-    - (OsMemFreeNodeAdd (read pool) (read newNode))
-    - (write endNode (sub (add (read pool) (read size)) 3))
-    - (write (field (read endNode) magic) 2882395322)
-    - (write (field (read endNode) sizeAndFlag) 0)
-    - (write (field (field (read endNode) ptr) prev) (read newNode))
-    - (write (field (read endNode) sizeAndFlag) (| (field (read endNode) sizeAndFlag)
+    - (memset_s (read poolHead) 234 0 234)
+    - (LOS_SpinInit (add (read poolHead) 233))
+    - (mem_write mem (add (add (read poolHead) 0) 0) pool)
+    - (mem_write mem (add (add (read poolHead) 0) 1) size)
+    - (mem_write mem (add (add (read poolHead) 0) 2) 2)
+    - (write newNode (add pool 234))
+    - (mem_write mem (add (read newNode) 2) (sub (sub size 234) 3))
+    - (mem_write mem (add (add (read newNode) 1) 3) 0)
+    - (mem_write mem (add (read newNode) 0) 2882395322)
+    - (OsMemFreeNodeAdd pool (read newNode))
+    - (write endNode (sub (add pool size) 3))
+    - (mem_write mem (add (read endNode) 0) 2882395322)
+    - (mem_write mem (add (read endNode) 2) 0)
+    - (mem_write mem (add (add (read endNode) 1) 3) (read newNode))
+    - (mem_write mem (add (read endNode) 2) (| (mem_read mem (add (read endNode) 2))
       2147483648))
+    notes: 'unsupported-op: unknown-operator: call ''memset_s'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''LOS_SpinInit'' (no
+      uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemFreeNodeAdd''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''LOS_OK'' (not a module register/input)'
   inputs:
   - name: pool
     direction: input
@@ -51,19 +66,75 @@ module:
   - name: size
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinInit
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFreeNodeAdd
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: memset_s
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
       source: LIR
       target: ISIR
       map_expr: lambda sigma. { sig_poolHead := sigma.poolHead, sig_newNode := sigma.newNode,
-        sig_endNode := sigma.endNode }
+        sig_endNode := sigma.endNode, sig_resize := sigma.resize }
       totality: true
       notes: null
     signals:
     - sig_poolHead
     - sig_newNode
     - sig_endNode
+    - sig_resize
   properties:
   - name: post_0
     kind: safety
@@ -73,4 +144,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

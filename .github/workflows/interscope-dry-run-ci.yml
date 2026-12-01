@@ -20,14 +20,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: ./install.sh --python-only
-      # Clone InterScope at the pinned commit (mirrors scripts/interscope.sh
-      # without the opam/Coq/ACL2 toolchains, which dry-run does not need).
-      - name: Clone InterScope at pin
+      # Clone InterScope (mirrors scripts/interscope.sh without the
+      # opam/Coq/ACL2 toolchains, which dry-run does not need). The default
+      # branch HEAD is authoritative — no pin.
+      - name: Clone InterScope
         run: |
           git clone --filter=blob:none https://github.com/ywci/interscope third_party/interscope
-          cd third_party/interscope
-          git fetch --depth 1 origin "$(python -c "import yaml;print(yaml.safe_load(open('../../config/interscope/interscope_pin.yaml'))['interscope']['commit'])")"
-          git checkout FETCH_HEAD
           uv venv --python 3.12 --seed .venv
           VIRTUAL_ENV=.venv uv pip install "jsonschema>=4.0" "pyyaml>=6.0" "click>=8.0"
       - name: Dry-run validate all committed .isir artifacts

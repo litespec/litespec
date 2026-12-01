@@ -1,0 +1,622 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "flags",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "l1Entry",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "name": "MMU_DESCRIPTOR_L1_SECTION_NON_SECURE",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "flags",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  "node": "Index"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "VM_MAP_REGION_FLAG_NS",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "flags",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "name": "l1Entry",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L1_TEX_TYPE_MASK",
+              "node": "Var"
+            }
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "MMU_DESCRIPTOR_L1_TYPE_STRONGLY_ORDERED",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "cond": {
+            "left": {
+              "left": {
+                "name": "l1Entry",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "&",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L1_TEX_TYPE_MASK",
+                "node": "Var"
+              }
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L1_TYPE_NORMAL_NOCACHE",
+              "node": "Var"
+            }
+          },
+          "else_": {
+            "cond": {
+              "left": {
+                "left": {
+                  "left": {
+                    "name": "l1Entry",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "name": "MMU_DESCRIPTOR_L1_TEX_TYPE_MASK",
+                    "node": "Var"
+                  }
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "MMU_DESCRIPTOR_L1_TYPE_DEVICE_SHARED",
+                  "node": "Var"
+                }
+              },
+              "node": "BinOp",
+              "op": "or",
+              "right": {
+                "left": {
+                  "left": {
+                    "name": "l1Entry",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "name": "MMU_DESCRIPTOR_L1_TEX_TYPE_MASK",
+                    "node": "Var"
+                  }
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "MMU_DESCRIPTOR_L1_TYPE_DEVICE_NON_SHARED",
+                  "node": "Var"
+                }
+              }
+            },
+            "else_": {
+              "node": "Skip"
+            },
+            "node": "Conditional",
+            "then": {
+              "items": [
+                {
+                  "expr": {
+                    "left": {
+                      "base": {
+                        "name": "flags",
+                        "node": "Var"
+                      },
+                      "index": {
+                        "node": "IntLit",
+                        "value": 0
+                      },
+                      "node": "Index"
+                    },
+                    "node": "BinOp",
+                    "op": "|",
+                    "right": {
+                      "name": "VM_MAP_REGION_FLAG_UNCACHED_DEVICE",
+                      "node": "Var"
+                    }
+                  },
+                  "node": "Assign",
+                  "target": {
+                    "base": {
+                      "name": "flags",
+                      "node": "Var"
+                    },
+                    "index": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Index"
+                  }
+                }
+              ],
+              "node": "Sequence"
+            }
+          },
+          "node": "Conditional",
+          "then": {
+            "items": [
+              {
+                "expr": {
+                  "left": {
+                    "base": {
+                      "name": "flags",
+                      "node": "Var"
+                    },
+                    "index": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Index"
+                  },
+                  "node": "BinOp",
+                  "op": "|",
+                  "right": {
+                    "name": "VM_MAP_REGION_FLAG_UNCACHED",
+                    "node": "Var"
+                  }
+                },
+                "node": "Assign",
+                "target": {
+                  "base": {
+                    "name": "flags",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  "node": "Index"
+                }
+              }
+            ],
+            "node": "Sequence"
+          }
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "flags",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  "node": "Index"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "VM_MAP_REGION_FLAG_STRONGLY_ORDERED",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "flags",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "flags",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "VM_MAP_REGION_FLAG_PERM_READ",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "flags",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "l1Entry",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "&",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L1_AP_MASK",
+                "node": "Var"
+              }
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L1_AP_P_RO_U_NA",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "left": {
+                "name": "l1Entry",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "&",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L1_AP_MASK",
+                "node": "Var"
+              }
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L1_AP_P_RW_U_NA",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "cond": {
+            "left": {
+              "left": {
+                "name": "l1Entry",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "&",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L1_AP_MASK",
+                "node": "Var"
+              }
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L1_AP_P_RO_U_RO",
+              "node": "Var"
+            }
+          },
+          "else_": {
+            "cond": {
+              "left": {
+                "left": {
+                  "name": "l1Entry",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "name": "MMU_DESCRIPTOR_L1_AP_MASK",
+                  "node": "Var"
+                }
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L1_AP_P_RW_U_RW",
+                "node": "Var"
+              }
+            },
+            "else_": {
+              "node": "Skip"
+            },
+            "node": "Conditional",
+            "then": {
+              "items": [
+                {
+                  "expr": {
+                    "left": {
+                      "base": {
+                        "name": "flags",
+                        "node": "Var"
+                      },
+                      "index": {
+                        "node": "IntLit",
+                        "value": 0
+                      },
+                      "node": "Index"
+                    },
+                    "node": "BinOp",
+                    "op": "|",
+                    "right": {
+                      "left": {
+                        "name": "VM_MAP_REGION_FLAG_PERM_USER",
+                        "node": "Var"
+                      },
+                      "node": "BinOp",
+                      "op": "|",
+                      "right": {
+                        "name": "VM_MAP_REGION_FLAG_PERM_WRITE",
+                        "node": "Var"
+                      }
+                    }
+                  },
+                  "node": "Assign",
+                  "target": {
+                    "base": {
+                      "name": "flags",
+                      "node": "Var"
+                    },
+                    "index": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Index"
+                  }
+                }
+              ],
+              "node": "Sequence"
+            }
+          },
+          "node": "Conditional",
+          "then": {
+            "items": [
+              {
+                "expr": {
+                  "left": {
+                    "base": {
+                      "name": "flags",
+                      "node": "Var"
+                    },
+                    "index": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Index"
+                  },
+                  "node": "BinOp",
+                  "op": "|",
+                  "right": {
+                    "name": "VM_MAP_REGION_FLAG_PERM_USER",
+                    "node": "Var"
+                  }
+                },
+                "node": "Assign",
+                "target": {
+                  "base": {
+                    "name": "flags",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  "node": "Index"
+                }
+              }
+            ],
+            "node": "Sequence"
+          }
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "flags",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  "node": "Index"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "VM_MAP_REGION_FLAG_PERM_WRITE",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "flags",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "left": {
+              "name": "l1Entry",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L1_SECTION_XN",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "flags",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  "node": "Index"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "VM_MAP_REGION_FLAG_PERM_EXECUTE",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "flags",
+                  "node": "Var"
+                },
+                "index": {
+                  "node": "IntLit",
+                  "value": 0
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsCvtSecAttsToFlags",
+  "parameters": [
+    [
+      "l1Entry",
+      "PTE_T l1Entry"
+    ],
+    [
+      "flags",
+      "UINT32 *flags"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

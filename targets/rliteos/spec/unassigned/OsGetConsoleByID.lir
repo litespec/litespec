@@ -1,0 +1,80 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "consoleID",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "CONSOLE_TELNET",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "CONSOLE_SERIAL",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "consoleID",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "g_console",
+            "node": "Var"
+          },
+          "index": {
+            "left": {
+              "name": "consoleID",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "-",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Index"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsGetConsoleByID",
+  "parameters": [
+    [
+      "consoleID",
+      "INT32 consoleID"
+    ]
+  ],
+  "return_type": "CONSOLE_CB *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

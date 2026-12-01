@@ -1,0 +1,129 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "base": {
+                "name": "pool",
+                "node": "Var"
+              },
+              "name": "info",
+              "node": "Field"
+            },
+            "name": "curUsedSize",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "size",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "pool",
+              "node": "Var"
+            },
+            "name": "info",
+            "node": "Field"
+          },
+          "name": "curUsedSize",
+          "node": "Field"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "base": {
+                "name": "pool",
+                "node": "Var"
+              },
+              "name": "info",
+              "node": "Field"
+            },
+            "name": "curUsedSize",
+            "node": "Field"
+          },
+          "node": "Compare",
+          "op": ">",
+          "right": {
+            "base": {
+              "base": {
+                "name": "pool",
+                "node": "Var"
+              },
+              "name": "info",
+              "node": "Field"
+            },
+            "name": "waterLine",
+            "node": "Field"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "base": {
+                    "name": "pool",
+                    "node": "Var"
+                  },
+                  "name": "info",
+                  "node": "Field"
+                },
+                "name": "curUsedSize",
+                "node": "Field"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "base": {
+                    "name": "pool",
+                    "node": "Var"
+                  },
+                  "name": "info",
+                  "node": "Field"
+                },
+                "name": "waterLine",
+                "node": "Field"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemWaterUsedRecord",
+  "parameters": [
+    [
+      "pool",
+      "struct OsMemPoolHead *pool"
+    ],
+    [
+      "size",
+      "UINT32 size"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

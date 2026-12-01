@@ -1,0 +1,96 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "name": "newTaskID",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": ">=",
+            "right": {
+              "name": "LOSCFG_BASE_CORE_TSK_LIMIT",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "name": "curTaskID",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": ">=",
+            "right": {
+              "name": "LOSCFG_BASE_CORE_TSK_LIMIT",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": null,
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "g_taskConsoleIDArray",
+            "node": "Var"
+          },
+          "index": {
+            "name": "curTaskID",
+            "node": "Var"
+          },
+          "node": "Index"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_taskConsoleIDArray",
+            "node": "Var"
+          },
+          "index": {
+            "name": "newTaskID",
+            "node": "Var"
+          },
+          "node": "Index"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSetConsoleID",
+  "parameters": [
+    [
+      "newTaskID",
+      "UINT32 newTaskID"
+    ],
+    [
+      "curTaskID",
+      "UINT32 curTaskID"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

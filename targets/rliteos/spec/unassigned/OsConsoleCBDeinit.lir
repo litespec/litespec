@@ -1,0 +1,77 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "m_aucSysMem0",
+              "node": "Var"
+            },
+            {
+              "base": {
+                "name": "consoleCB",
+                "node": "Var"
+              },
+              "name": "name",
+              "node": "Field"
+            }
+          ],
+          "name": "LOS_MemFree",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "consoleCB",
+            "node": "Var"
+          },
+          "name": "name",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "m_aucSysMem0",
+              "node": "Var"
+            },
+            {
+              "name": "consoleCB",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_MemFree",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsConsoleCBDeinit",
+  "parameters": [
+    [
+      "consoleCB",
+      "CONSOLE_CB *consoleCB"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

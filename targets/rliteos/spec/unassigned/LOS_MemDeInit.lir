@@ -1,0 +1,195 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "pool",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tmpPool",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "tmpPool",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "node": "IntLit",
+                "value": 0
+              }
+            },
+            "node": "BinOp",
+            "op": "or",
+            "right": {
+              "left": {
+                "base": {
+                  "base": {
+                    "name": "tmpPool",
+                    "node": "Var"
+                  },
+                  "name": "info",
+                  "node": "Field"
+                },
+                "name": "pool",
+                "node": "Field"
+              },
+              "node": "Compare",
+              "op": "!=",
+              "right": {
+                "name": "pool",
+                "node": "Var"
+              }
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "base": {
+                "base": {
+                  "name": "tmpPool",
+                  "node": "Var"
+                },
+                "name": "info",
+                "node": "Field"
+              },
+              "name": "totalSize",
+              "node": "Field"
+            },
+            "node": "Compare",
+            "op": "<=",
+            "right": {
+              "node": "IntLit",
+              "value": 237
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "OS_ERROR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "tmpPool",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemPoolDelete",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "OS_ERROR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "tmpPool",
+              "node": "Var"
+            },
+            {
+              "base": {
+                "base": {
+                  "name": "tmpPool",
+                  "node": "Var"
+                },
+                "name": "info",
+                "node": "Field"
+              },
+              "name": "totalSize",
+              "node": "Field"
+            }
+          ],
+          "name": "OsMemPoolDeInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "LOS_HOOK_TYPE_MEM_DEINIT",
+              "node": "Var"
+            },
+            {
+              "name": "tmpPool",
+              "node": "Var"
+            }
+          ],
+          "name": "OsHookCall",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_MemDeInit",
+  "parameters": [
+    [
+      "pool",
+      "VOID *pool"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "tmpPool",
+      "OsMemPoolHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

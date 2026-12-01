@@ -9,17 +9,26 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemListDelete
     action:
-    - (write (select (field (read pool) freeList) (read listIndex)) (field (read node)
-      next))
-    - (OsMemClearFreeListBit (read pool) (read listIndex))
-    - (write (field (field (read node) next) prev) 0)
-    - (write (field (field (read node) prev) next) (field (read node) next))
-    - (write (field (field (read node) next) prev) (field (read node) prev))
-    - (write (field (field (read node) header) magic) 2882395322)
+    - (mem_write mem (add (add (read pool) 10) listIndex) (mem_read mem (add (read
+      node) 4)))
+    - (OsMemClearFreeListBit pool listIndex)
+    - (mem_write mem (add (add (read node) 4) 3) 0)
+    - (mem_write mem (add (add (read node) 3) 4) (mem_read mem (add (read node) 4)))
+    - (mem_write mem (add (add (read node) 4) 3) (mem_read mem (add (read node) 3)))
+    - (mem_write mem (add (add (read node) 0) 0) 2882395322)
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsMemClearFreeListBit'' (no uninterpreted
+      functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -30,6 +39,21 @@ module:
   - name: node
     direction: input
     type: bits<32>
+  functions:
+  - name: OsMemClearFreeListBit
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -48,4 +72,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

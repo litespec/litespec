@@ -1,0 +1,343 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "runTask",
+              "node": "Var"
+            },
+            {
+              "name": "newTask",
+              "node": "Var"
+            }
+          ],
+          "name": "SchedSwitchCheck",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "runTask",
+              "node": "Var"
+            },
+            "name": "taskStatus",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "left": {
+              "node": "IntLit",
+              "value": -1
+            },
+            "node": "BinOp",
+            "op": "^",
+            "right": {
+              "name": "OS_TASK_STATUS_RUNNING",
+              "node": "Var"
+            }
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "runTask",
+            "node": "Var"
+          },
+          "name": "taskStatus",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "newTask",
+              "node": "Var"
+            },
+            "name": "taskStatus",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "OS_TASK_STATUS_RUNNING",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "newTask",
+            "node": "Var"
+          },
+          "name": "taskStatus",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "newTask",
+              "node": "Var"
+            }
+          ],
+          "name": "OsCurrTaskSet",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "runTask",
+              "node": "Var"
+            },
+            "name": "taskStatus",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "name": "OS_TASK_STATUS_READY",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "args": [],
+                "name": "OsGetCurrSchedTimeCycle",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "newTask",
+                  "node": "Var"
+                },
+                "name": "startTime",
+                "node": "Field"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "rq",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "runTask",
+                    "node": "Var"
+                  },
+                  {
+                    "base": {
+                      "name": "newTask",
+                      "node": "Var"
+                    },
+                    "name": "startTime",
+                    "node": "Field"
+                  }
+                ],
+                "name": "runTask_ops_timeSliceUpdate",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "runTask",
+                    "node": "Var"
+                  },
+                  "name": "taskStatus",
+                  "node": "Field"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "left": {
+                    "name": "OS_TASK_STATUS_PEND_TIME",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "|",
+                  "right": {
+                    "name": "OS_TASK_STATUS_DELAY",
+                    "node": "Var"
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "runTask",
+                          "node": "Var"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "runTask",
+                              "node": "Var"
+                            }
+                          ],
+                          "name": "runTask_ops_waitTimeGet",
+                          "node": "Call"
+                        }
+                      ],
+                      "name": "OsSchedTimeoutQueueAdd",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "name": "runTask",
+                  "node": "Var"
+                },
+                "name": "startTime",
+                "node": "Field"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "newTask",
+                  "node": "Var"
+                },
+                "name": "startTime",
+                "node": "Field"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "newTask",
+              "node": "Var"
+            }
+          ],
+          "name": "newTask_ops_deadlineGet",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "deadline",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "newTask",
+                "node": "Var"
+              },
+              "name": "taskID",
+              "node": "Field"
+            },
+            {
+              "name": "deadline",
+              "node": "Var"
+            },
+            {
+              "base": {
+                "name": "runTask",
+                "node": "Var"
+              },
+              "name": "taskID",
+              "node": "Field"
+            }
+          ],
+          "name": "SchedNextExpireTimeSet",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "newTask",
+              "node": "Var"
+            },
+            {
+              "name": "runTask",
+              "node": "Var"
+            }
+          ],
+          "name": "OsTaskSchedule",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "SchedTaskSwitch",
+  "parameters": [
+    [
+      "rq",
+      "SchedRunqueue *rq"
+    ],
+    [
+      "runTask",
+      "LosTaskCB *runTask"
+    ],
+    [
+      "newTask",
+      "LosTaskCB *newTask"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [
+    [
+      "waitStartTime",
+      "UINT64"
+    ],
+    [
+      "deadline",
+      "UINT64"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -38,28 +38,40 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemFindNextSuitableBlock
     action:
-    - (write poolHead (read pool))
-    - (write fl (OsMemFlGet (read size)))
+    - (write poolHead pool)
+    - (write fl (OsMemFlGet size))
     - (write curIndex 223)
     - (write index (read fl))
-    - (write sl (OsMemSlGet (read size) (read fl)))
+    - (write sl (OsMemSlGet size (read fl)))
     - (write curIndex (add (add (<< (sub (read fl) 7) 3) (read sl)) 31))
     - (write index (add (read curIndex) 1))
     - (write tmp (OsMemNotEmptyIndexGet (read poolHead) (read index)))
     - (write index (read tmp))
-    - (read __goto_DONE)
     - (write index (LOS_Align (add (read index) 1) 32))
     - (write index (add (read index) 32))
-    - (write mask (select (field (read poolHead) freeListBitmap) (>> (read index)
-      5)))
+    - (write mask (mem_read mem (add (add (read poolHead) 3) (>> (read index) 5))))
     - (write index (add (OsMemFFS (read mask)) (read index)))
-    - (read __goto_DONE)
-    - (write (select (read outIndex) 0) (read curIndex))
-    - (read __label_DONE)
-    - (write (select (read outIndex) 0) (read index))
+    - (mem_write mem (add (read outIndex) 0) (read curIndex))
+    - (mem_write mem (add (read outIndex) 0) (read index))
+    notes: 'control-flow-flattened: Conditional, DoWhile, ForC — guards dropped by
+      single-rule emission | unsupported-op: unknown-operator: call ''OsMemFlGet''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemSlGet''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemNotEmptyIndexGet''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''__goto_DONE'' (not a module register/input); unknown-operator: call ''LOS_Align''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemFFS''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemFindCurSuitableBlock''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''__label_DONE'' (not a module register/input)'
   inputs:
   - name: pool
     direction: input
@@ -70,6 +82,109 @@ module:
   - name: outIndex
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_Align
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFFS
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFindCurSuitableBlock
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFlGet
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemNotEmptyIndexGet
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemSlGet
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __goto_DONE
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __label_DONE
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -97,4 +212,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

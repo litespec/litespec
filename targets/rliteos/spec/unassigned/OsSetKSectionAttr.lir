@@ -1,0 +1,1601 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "left": {
+            "name": "virtAddr",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "KERNEL_VMM_BASE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "offset",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "args": [
+              {
+                "node": "AddrOf",
+                "target": {
+                  "name": "__text_start",
+                  "node": "Var"
+                }
+              }
+            ],
+            "name": "UINTPTR",
+            "node": "Call"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "offset",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "textStart",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "args": [
+              {
+                "node": "AddrOf",
+                "target": {
+                  "name": "__text_end",
+                  "node": "Var"
+                }
+              }
+            ],
+            "name": "UINTPTR",
+            "node": "Call"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "offset",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "textEnd",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "args": [
+              {
+                "node": "AddrOf",
+                "target": {
+                  "name": "__rodata_start",
+                  "node": "Var"
+                }
+              }
+            ],
+            "name": "UINTPTR",
+            "node": "Call"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "offset",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "rodataStart",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "args": [
+              {
+                "node": "AddrOf",
+                "target": {
+                  "name": "__rodata_end",
+                  "node": "Var"
+                }
+              }
+            ],
+            "name": "UINTPTR",
+            "node": "Call"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "offset",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "rodataEnd",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "args": [
+              {
+                "node": "AddrOf",
+                "target": {
+                  "name": "__ram_data_start",
+                  "node": "Var"
+                }
+              }
+            ],
+            "name": "UINTPTR",
+            "node": "Call"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "offset",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ramDataStart",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "args": [
+              {
+                "node": "AddrOf",
+                "target": {
+                  "name": "__bss_end",
+                  "node": "Var"
+                }
+              }
+            ],
+            "name": "UINTPTR",
+            "node": "Call"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "offset",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "bssEnd",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "bssEnd",
+              "node": "Var"
+            },
+            {
+              "name": "MB",
+              "node": "Var"
+            }
+          ],
+          "name": "ROUNDUP",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "bssEndBoundary",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "SYS_MEM_BASE",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "name": "textStart",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "virtAddr",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "name": "phys",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "textStart",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "name": "virt",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "left": {
+                "name": "textEnd",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "textStart",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "MMU_DESCRIPTOR_L2_SMALL_SIZE",
+              "node": "Var"
+            }
+          ],
+          "name": "ROUNDUP",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "name": "size",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "VM_MAP_REGION_FLAG_PERM_READ",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "VM_MAP_REGION_FLAG_PERM_EXECUTE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "name": "flags",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "name": "name",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "SYS_MEM_BASE",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "name": "rodataStart",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "virtAddr",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 1
+            },
+            "node": "Index"
+          },
+          "name": "phys",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "rodataStart",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 1
+            },
+            "node": "Index"
+          },
+          "name": "virt",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "left": {
+                "name": "rodataEnd",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "rodataStart",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "MMU_DESCRIPTOR_L2_SMALL_SIZE",
+              "node": "Var"
+            }
+          ],
+          "name": "ROUNDUP",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 1
+            },
+            "node": "Index"
+          },
+          "name": "size",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "VM_MAP_REGION_FLAG_PERM_READ",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 1
+            },
+            "node": "Index"
+          },
+          "name": "flags",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 1
+            },
+            "node": "Index"
+          },
+          "name": "name",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "SYS_MEM_BASE",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "name": "ramDataStart",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "virtAddr",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 2
+            },
+            "node": "Index"
+          },
+          "name": "phys",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "ramDataStart",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 2
+            },
+            "node": "Index"
+          },
+          "name": "virt",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "left": {
+                "name": "bssEndBoundary",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "ramDataStart",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "MMU_DESCRIPTOR_L2_SMALL_SIZE",
+              "node": "Var"
+            }
+          ],
+          "name": "ROUNDUP",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 2
+            },
+            "node": "Index"
+          },
+          "name": "size",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "VM_MAP_REGION_FLAG_PERM_READ",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "VM_MAP_REGION_FLAG_PERM_WRITE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 2
+            },
+            "node": "Index"
+          },
+          "name": "flags",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "mmuKernelMappings",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 2
+            },
+            "node": "Index"
+          },
+          "name": "name",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [],
+          "name": "LOS_GetKVmSpace",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "kSpace",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "kernelMap",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "g_firstPageTable",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "kSpace",
+              "node": "Var"
+            },
+            "name": "archMmu",
+            "node": "Field"
+          },
+          "name": "virtTtb",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "base": {
+                  "name": "kSpace",
+                  "node": "Var"
+                },
+                "name": "archMmu",
+                "node": "Field"
+              },
+              "name": "virtTtb",
+              "node": "Field"
+            }
+          ],
+          "name": "LOS_PaddrQuery",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "kSpace",
+              "node": "Var"
+            },
+            "name": "archMmu",
+            "node": "Field"
+          },
+          "name": "physTtb",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "kSpace",
+                  "node": "Var"
+                },
+                "name": "archMmu",
+                "node": "Field"
+              }
+            },
+            {
+              "name": "virtAddr",
+              "node": "Var"
+            },
+            {
+              "left": {
+                "left": {
+                  "name": "bssEndBoundary",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "name": "virtAddr",
+                  "node": "Var"
+                }
+              },
+              "node": "BinOp",
+              "op": ">>",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_ArchMmuUnmap",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "status",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "status",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "left": {
+              "left": {
+                "name": "bssEndBoundary",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "virtAddr",
+                "node": "Var"
+              }
+            },
+            "node": "BinOp",
+            "op": ">>",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "status",
+                    "node": "Var"
+                  }
+                ],
+                "name": "VM_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": null,
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "VM_MAP_REGION_FLAG_PERM_READ",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "|",
+            "right": {
+              "name": "VM_MAP_REGION_FLAG_PERM_WRITE",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "VM_MAP_REGION_FLAG_PERM_EXECUTE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "flags",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "name": "uncached",
+          "node": "Var"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "name": "flags",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "VM_MAP_REGION_FLAG_UNCACHED",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "flags",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "kSpace",
+                  "node": "Var"
+                },
+                "name": "archMmu",
+                "node": "Field"
+              }
+            },
+            {
+              "name": "virtAddr",
+              "node": "Var"
+            },
+            {
+              "name": "SYS_MEM_BASE",
+              "node": "Var"
+            },
+            {
+              "left": {
+                "left": {
+                  "name": "textStart",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "name": "virtAddr",
+                  "node": "Var"
+                }
+              },
+              "node": "BinOp",
+              "op": ">>",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "flags",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_ArchMmuMap",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "status",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "status",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "left": {
+              "left": {
+                "name": "textStart",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "virtAddr",
+                "node": "Var"
+              }
+            },
+            "node": "BinOp",
+            "op": ">>",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "status",
+                    "node": "Var"
+                  }
+                ],
+                "name": "VM_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": null,
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 1
+        },
+        "node": "Assign",
+        "target": {
+          "name": "length",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "node": "AddrOf",
+                "target": {
+                  "base": {
+                    "name": "mmuKernelMappings",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "name": "i",
+                    "node": "Var"
+                  },
+                  "node": "Index"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "kernelMap",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "name": "uncached",
+                "node": "Var"
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "base": {
+                          "name": "kernelMap",
+                          "node": "Var"
+                        },
+                        "name": "flags",
+                        "node": "Field"
+                      },
+                      "node": "BinOp",
+                      "op": "|",
+                      "right": {
+                        "name": "VM_MAP_REGION_FLAG_UNCACHED",
+                        "node": "Var"
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "kernelMap",
+                        "node": "Var"
+                      },
+                      "name": "flags",
+                      "node": "Field"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "base": {
+                        "name": "kSpace",
+                        "node": "Var"
+                      },
+                      "name": "archMmu",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "kernelMap",
+                      "node": "Var"
+                    },
+                    "name": "virt",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "kernelMap",
+                      "node": "Var"
+                    },
+                    "name": "phys",
+                    "node": "Field"
+                  },
+                  {
+                    "left": {
+                      "base": {
+                        "name": "kernelMap",
+                        "node": "Var"
+                      },
+                      "name": "size",
+                      "node": "Field"
+                    },
+                    "node": "BinOp",
+                    "op": ">>",
+                    "right": {
+                      "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "base": {
+                      "name": "kernelMap",
+                      "node": "Var"
+                    },
+                    "name": "flags",
+                    "node": "Field"
+                  }
+                ],
+                "name": "LOS_ArchMmuMap",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "status",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "status",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "left": {
+                    "base": {
+                      "name": "kernelMap",
+                      "node": "Var"
+                    },
+                    "name": "size",
+                    "node": "Field"
+                  },
+                  "node": "BinOp",
+                  "op": ">>",
+                  "right": {
+                    "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+                    "node": "Var"
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        },
+                        {
+                          "name": "status",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "VM_ERR",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": null,
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "kSpace",
+                    "node": "Var"
+                  },
+                  {
+                    "base": {
+                      "name": "kernelMap",
+                      "node": "Var"
+                    },
+                    "name": "size",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "kernelMap",
+                      "node": "Var"
+                    },
+                    "name": "virt",
+                    "node": "Field"
+                  }
+                ],
+                "name": "LOS_VmSpaceReserve",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "i",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "length",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "name": "i",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "i",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "virtAddr",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "name": "SYS_MEM_SIZE_DEFAULT",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "bssEndBoundary",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "kmallocLength",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "VM_MAP_REGION_FLAG_PERM_READ",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "VM_MAP_REGION_FLAG_PERM_WRITE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "flags",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "name": "uncached",
+          "node": "Var"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "name": "flags",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "VM_MAP_REGION_FLAG_UNCACHED",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "flags",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "kSpace",
+                  "node": "Var"
+                },
+                "name": "archMmu",
+                "node": "Field"
+              }
+            },
+            {
+              "name": "bssEndBoundary",
+              "node": "Var"
+            },
+            {
+              "left": {
+                "left": {
+                  "name": "SYS_MEM_BASE",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "name": "bssEndBoundary",
+                  "node": "Var"
+                }
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "virtAddr",
+                "node": "Var"
+              }
+            },
+            {
+              "left": {
+                "name": "kmallocLength",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": ">>",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+                "node": "Var"
+              }
+            },
+            {
+              "name": "flags",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_ArchMmuMap",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "status",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "status",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "left": {
+              "name": "kmallocLength",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": ">>",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "status",
+                    "node": "Var"
+                  }
+                ],
+                "name": "VM_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": null,
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "kSpace",
+              "node": "Var"
+            },
+            {
+              "name": "kmallocLength",
+              "node": "Var"
+            },
+            {
+              "name": "bssEndBoundary",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_VmSpaceReserve",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSetKSectionAttr",
+  "parameters": [
+    [
+      "virtAddr",
+      "UINTPTR virtAddr"
+    ],
+    [
+      "uncached",
+      "BOOL uncached"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "offset",
+      "UINT32"
+    ],
+    [
+      "textStart",
+      "UINTPTR"
+    ],
+    [
+      "textEnd",
+      "UINTPTR"
+    ],
+    [
+      "rodataStart",
+      "UINTPTR"
+    ],
+    [
+      "rodataEnd",
+      "UINTPTR"
+    ],
+    [
+      "ramDataStart",
+      "UINTPTR"
+    ],
+    [
+      "bssEnd",
+      "UINTPTR"
+    ],
+    [
+      "bssEndBoundary",
+      "UINT32"
+    ],
+    [
+      "mmuKernelMappings",
+      "LosArchMmuInitMapping"
+    ],
+    [
+      "kSpace",
+      "LosVmSpace"
+    ],
+    [
+      "status",
+      "status_t"
+    ],
+    [
+      "length",
+      "UINT32"
+    ],
+    [
+      "i",
+      "INT32"
+    ],
+    [
+      "kernelMap",
+      "LosArchMmuInitMapping"
+    ],
+    [
+      "kmallocLength",
+      "UINT32"
+    ],
+    [
+      "flags",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

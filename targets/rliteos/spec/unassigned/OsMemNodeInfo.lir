@@ -1,0 +1,627 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "usedNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "freeNode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "tmpNode",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "preNode",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "tmpNode",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "node": "IntLit",
+            "value": 2147483648
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "name": "tmpNode",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "freeNode",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "base": {
+                          "name": "freeNode",
+                          "node": "Var"
+                        },
+                        "name": "header",
+                        "node": "Field"
+                      },
+                      "name": "ptr",
+                      "node": "Field"
+                    },
+                    "name": "prev",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "freeNode",
+                      "node": "Var"
+                    },
+                    "name": "next",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "freeNode",
+                      "node": "Var"
+                    },
+                    "name": "prev",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "freeNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "magic",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "freeNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "sizeAndFlag",
+                    "node": "Field"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "tmpNode",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "usedNode",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "base": {
+                          "name": "usedNode",
+                          "node": "Var"
+                        },
+                        "name": "header",
+                        "node": "Field"
+                      },
+                      "name": "ptr",
+                      "node": "Field"
+                    },
+                    "name": "prev",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "usedNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "magic",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "usedNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "sizeAndFlag",
+                    "node": "Field"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "preNode",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "node": "IntLit",
+            "value": 2147483648
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "name": "preNode",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "freeNode",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "base": {
+                          "name": "freeNode",
+                          "node": "Var"
+                        },
+                        "name": "header",
+                        "node": "Field"
+                      },
+                      "name": "ptr",
+                      "node": "Field"
+                    },
+                    "name": "prev",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "freeNode",
+                      "node": "Var"
+                    },
+                    "name": "next",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "name": "freeNode",
+                      "node": "Var"
+                    },
+                    "name": "prev",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "freeNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "magic",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "freeNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "sizeAndFlag",
+                    "node": "Field"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "preNode",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "usedNode",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "base": {
+                          "name": "usedNode",
+                          "node": "Var"
+                        },
+                        "name": "header",
+                        "node": "Field"
+                      },
+                      "name": "ptr",
+                      "node": "Field"
+                    },
+                    "name": "prev",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "usedNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "magic",
+                    "node": "Field"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "usedNode",
+                        "node": "Var"
+                      },
+                      "name": "header",
+                      "node": "Field"
+                    },
+                    "name": "sizeAndFlag",
+                    "node": "Field"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            },
+            {
+              "name": "tmpNode",
+              "node": "Var"
+            },
+            {
+              "left": {
+                "args": [
+                  {
+                    "name": "tmpNode",
+                    "node": "Var"
+                  }
+                ],
+                "name": "UINTPTR",
+                "node": "Call"
+              },
+              "node": "BinOp",
+              "op": "+",
+              "right": {
+                "node": "IntLit",
+                "value": 64
+              }
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 64
+            },
+            {
+              "args": [
+                {
+                  "name": "tmpNode",
+                  "node": "Var"
+                }
+              ],
+              "name": "UINTPTR",
+              "node": "Call"
+            }
+          ],
+          "name": "OsDumpMemByte",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "preNode",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "tmpNode",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "left": {
+                      "args": [
+                        {
+                          "name": "tmpNode",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "UINTPTR",
+                      "node": "Call"
+                    },
+                    "node": "BinOp",
+                    "op": "-",
+                    "right": {
+                      "node": "IntLit",
+                      "value": 64
+                    }
+                  },
+                  {
+                    "name": "tmpNode",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 64
+                  },
+                  {
+                    "left": {
+                      "args": [
+                        {
+                          "name": "tmpNode",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "UINTPTR",
+                      "node": "Call"
+                    },
+                    "node": "BinOp",
+                    "op": "-",
+                    "right": {
+                      "node": "IntLit",
+                      "value": 64
+                    }
+                  }
+                ],
+                "name": "OsDumpMemByte",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemNodeInfo",
+  "parameters": [
+    [
+      "tmpNode",
+      "const struct OsMemNodeHead *tmpNode"
+    ],
+    [
+      "preNode",
+      "const struct OsMemNodeHead *preNode"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "usedNode",
+      "OsMemUsedNodeHead"
+    ],
+    [
+      "freeNode",
+      "OsMemFreeNodeHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

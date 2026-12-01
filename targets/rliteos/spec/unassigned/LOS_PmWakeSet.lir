@@ -1,0 +1,89 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "name": "g_pmCB",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pm",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 1
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "pm",
+            "node": "Var"
+          },
+          "name": "isWake",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": null,
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_PmWakeSet",
+  "parameters": [],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [
+    [
+      "pm",
+      "LosPmCB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

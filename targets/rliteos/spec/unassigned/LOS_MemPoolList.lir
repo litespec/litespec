@@ -1,0 +1,141 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "g_poolHead",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "nextPool",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "index",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "index",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "index",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "index",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "nextPool",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsMemInfoPrint",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "base": {
+                  "name": "nextPool",
+                  "node": "Var"
+                },
+                "name": "nextPool",
+                "node": "Field"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "nextPool",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "cond": {
+          "left": {
+            "name": "nextPool",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "node": "While"
+      },
+      {
+        "expr": {
+          "name": "index",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_MemPoolList",
+  "parameters": [],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "nextPool",
+      "VOID"
+    ],
+    [
+      "index",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

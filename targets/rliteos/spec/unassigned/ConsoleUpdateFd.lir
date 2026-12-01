@@ -1,0 +1,359 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "args": [],
+            "name": "OsCurrTaskGet",
+            "node": "Call"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": -1
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "name": "g_taskConsoleIDArray",
+                  "node": "Var"
+                },
+                "index": {
+                  "base": {
+                    "args": [],
+                    "name": "OsCurrTaskGet",
+                    "node": "Call"
+                  },
+                  "name": "taskID",
+                  "node": "Field"
+                },
+                "node": "Index"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "consoleID",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "g_uart_fputc_en",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "name": "consoleID",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "cond": {
+                      "left": {
+                        "base": {
+                          "name": "g_console",
+                          "node": "Var"
+                        },
+                        "index": {
+                          "left": {
+                            "name": "CONSOLE_SERIAL",
+                            "node": "Var"
+                          },
+                          "node": "BinOp",
+                          "op": "-",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 1
+                          }
+                        },
+                        "node": "Index"
+                      },
+                      "node": "Compare",
+                      "op": "!=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 0
+                      }
+                    },
+                    "else_": {
+                      "items": [
+                        {
+                          "cond": {
+                            "left": {
+                              "base": {
+                                "name": "g_console",
+                                "node": "Var"
+                              },
+                              "index": {
+                                "left": {
+                                  "name": "CONSOLE_TELNET",
+                                  "node": "Var"
+                                },
+                                "node": "BinOp",
+                                "op": "-",
+                                "right": {
+                                  "node": "IntLit",
+                                  "value": 1
+                                }
+                              },
+                              "node": "Index"
+                            },
+                            "node": "Compare",
+                            "op": "!=",
+                            "right": {
+                              "node": "IntLit",
+                              "value": 0
+                            }
+                          },
+                          "else_": {
+                            "items": [
+                              {
+                                "expr": {
+                                  "args": [
+                                    {
+                                      "node": "IntLit",
+                                      "value": 0
+                                    }
+                                  ],
+                                  "name": "PRINTK",
+                                  "node": "Call"
+                                },
+                                "node": "ExprStmt"
+                              },
+                              {
+                                "expr": {
+                                  "node": "IntLit",
+                                  "value": -1
+                                },
+                                "node": "Return"
+                              }
+                            ],
+                            "node": "Sequence"
+                          },
+                          "node": "Conditional",
+                          "then": {
+                            "items": [
+                              {
+                                "expr": {
+                                  "name": "CONSOLE_TELNET",
+                                  "node": "Var"
+                                },
+                                "node": "Assign",
+                                "target": {
+                                  "name": "consoleID",
+                                  "node": "Var"
+                                }
+                              }
+                            ],
+                            "node": "Sequence"
+                          }
+                        }
+                      ],
+                      "node": "Sequence"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "name": "CONSOLE_SERIAL",
+                            "node": "Var"
+                          },
+                          "node": "Assign",
+                          "target": {
+                            "name": "consoleID",
+                            "node": "Var"
+                          }
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "g_console",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "left": {
+                      "name": "CONSOLE_TELNET",
+                      "node": "Var"
+                    },
+                    "node": "BinOp",
+                    "op": "-",
+                    "right": {
+                      "node": "IntLit",
+                      "value": 1
+                    }
+                  },
+                  "node": "Index"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "name": "CONSOLE_TELNET",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "consoleID",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "cond": {
+            "left": {
+              "base": {
+                "name": "g_console",
+                "node": "Var"
+              },
+              "index": {
+                "left": {
+                  "name": "consoleID",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              },
+              "node": "Index"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "else_": {
+            "node": "IntLit",
+            "value": -1
+          },
+          "node": "Ternary",
+          "then": {
+            "base": {
+              "base": {
+                "name": "g_console",
+                "node": "Var"
+              },
+              "index": {
+                "left": {
+                  "name": "consoleID",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "node": "IntLit",
+                  "value": 1
+                }
+              },
+              "node": "Index"
+            },
+            "name": "fd",
+            "node": "Field"
+          }
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleUpdateFd",
+  "parameters": [],
+  "return_type": "INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [
+    [
+      "consoleID",
+      "INT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

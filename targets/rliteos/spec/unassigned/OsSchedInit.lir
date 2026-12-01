@@ -1,0 +1,134 @@
+{
+  "effect": {
+    "items": [
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "cpuid",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsSchedRunqueueByID",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "rq",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "rq",
+                    "node": "Var"
+                  }
+                ],
+                "name": "EDFSchedPolicyInit",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "rq",
+                    "node": "Var"
+                  }
+                ],
+                "name": "HPFSchedPolicyInit",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "cpuid",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "LOSCFG_KERNEL_CORE_NUM",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "cpuid",
+            "node": "Var"
+          }
+        },
+        "name": "cpuid",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "cpuid",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "cpuid",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedInit",
+  "parameters": [],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [
+    [
+      "cpuid",
+      "UINT16"
+    ],
+    [
+      "rq",
+      "SchedRunqueue"
+    ],
+    [
+      "ret",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

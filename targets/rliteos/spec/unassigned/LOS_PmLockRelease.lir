@@ -1,0 +1,800 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "LOS_EINVAL",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "name": "g_pmCB",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pm",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lock",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "base": {
+              "name": "pm",
+              "node": "Var"
+            },
+            "name": "lockList",
+            "node": "Field"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "head",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "head",
+            "node": "Var"
+          },
+          "name": "pstNext",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "list",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lockFree",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "isRelease",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "name",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_EINVAL",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "name": "OS_INT_ACTIVE",
+          "node": "Var"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_EINTR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "pm",
+              "node": "Var"
+            },
+            "name": "lock",
+            "node": "Field"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "name": "g_pmSpin",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "name": "LOS_SpinUnlock",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_EINVAL",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "pm",
+                "node": "Var"
+              },
+              "name": "pmMode",
+              "node": "Field"
+            }
+          ],
+          "name": "UINT32",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "mode",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "list",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "OsPmLockCB",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "list",
+                    "node": "Var"
+                  }
+                ],
+                "name": "LOS_DL_LIST_ENTRY",
+                "node": "Call"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "listNode",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "name",
+                      "node": "Var"
+                    },
+                    {
+                      "base": {
+                        "name": "listNode",
+                        "node": "Var"
+                      },
+                      "name": "name",
+                      "node": "Field"
+                    }
+                  ],
+                  "name": "strcmp",
+                  "node": "Call"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "name": "listNode",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "lock",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "__break__",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "base": {
+                  "name": "list",
+                  "node": "Var"
+                },
+                "name": "pstNext",
+                "node": "Field"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "list",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "cond": {
+          "left": {
+            "name": "list",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "name": "head",
+            "node": "Var"
+          }
+        },
+        "node": "While"
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "lock",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "lock",
+                    "node": "Var"
+                  },
+                  "name": "count",
+                  "node": "Field"
+                },
+                "node": "Compare",
+                "op": ">",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "base": {
+                          "name": "lock",
+                          "node": "Var"
+                        },
+                        "name": "count",
+                        "node": "Field"
+                      },
+                      "node": "BinOp",
+                      "op": "+",
+                      "right": {
+                        "node": "IntLit",
+                        "value": -1
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "lock",
+                        "node": "Var"
+                      },
+                      "name": "count",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "cond": {
+                      "left": {
+                        "base": {
+                          "name": "lock",
+                          "node": "Var"
+                        },
+                        "name": "count",
+                        "node": "Field"
+                      },
+                      "node": "Compare",
+                      "op": "=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 0
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "args": [
+                              {
+                                "node": "AddrOf",
+                                "target": {
+                                  "base": {
+                                    "name": "lock",
+                                    "node": "Var"
+                                  },
+                                  "name": "list",
+                                  "node": "Field"
+                                }
+                              }
+                            ],
+                            "name": "LOS_ListDelete",
+                            "node": "Call"
+                          },
+                          "node": "ExprStmt"
+                        },
+                        {
+                          "expr": {
+                            "name": "lock",
+                            "node": "Var"
+                          },
+                          "node": "Assign",
+                          "target": {
+                            "name": "lockFree",
+                            "node": "Var"
+                          }
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "name": "g_pmSpin",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "name": "LOS_SpinUnlock",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_EINVAL",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "pm",
+              "node": "Var"
+            },
+            "name": "lock",
+            "node": "Field"
+          },
+          "node": "Compare",
+          "op": ">",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "pm",
+                    "node": "Var"
+                  },
+                  "name": "lock",
+                  "node": "Field"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "node": "IntLit",
+                  "value": -1
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "pm",
+                  "node": "Var"
+                },
+                "name": "lock",
+                "node": "Field"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "pm",
+                    "node": "Var"
+                  },
+                  "name": "lock",
+                  "node": "Field"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "node": "IntLit",
+                      "value": 1
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "isRelease",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "name": "LOS_OK",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ret",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_pmSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "lockFree",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "base": {
+                      "name": "lockFree",
+                      "node": "Var"
+                    },
+                    "name": "swtmrID",
+                    "node": "Field"
+                  }
+                ],
+                "name": "LOS_SwtmrDelete",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "OS_SYS_MEM_ADDR",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "lockFree",
+                    "node": "Var"
+                  }
+                ],
+                "name": "LOS_MemFree",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "isRelease",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "and",
+          "right": {
+            "left": {
+              "name": "mode",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": ">",
+            "right": {
+              "name": "LOS_SYS_NORMAL_SLEEP",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "AddrOf",
+                    "target": {
+                      "name": "g_pmEvent",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "node": "IntLit",
+                    "value": 1
+                  }
+                ],
+                "name": "LOS_EventWrite",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "name": "ret",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_PmLockRelease",
+  "parameters": [
+    [
+      "name",
+      "const CHAR *name"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "UINT32"
+    ],
+    [
+      "pm",
+      "LosPmCB"
+    ],
+    [
+      "lock",
+      "OsPmLockCB"
+    ],
+    [
+      "head",
+      "LOS_DL_LIST"
+    ],
+    [
+      "list",
+      "LOS_DL_LIST"
+    ],
+    [
+      "lockFree",
+      "OsPmLockCB"
+    ],
+    [
+      "isRelease",
+      "BOOL"
+    ],
+    [
+      "mode",
+      "UINT32"
+    ],
+    [
+      "listNode",
+      "OsPmLockCB"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

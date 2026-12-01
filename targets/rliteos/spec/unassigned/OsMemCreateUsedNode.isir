@@ -14,10 +14,20 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: newNode
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemCreateUsedNode
     action:
-    - (write node (read addr))
+    - (write node addr)
   inputs:
   - name: addr
     direction: input
@@ -27,11 +37,13 @@ module:
       name: alpha
       source: LIR
       target: ISIR
-      map_expr: lambda sigma. { sig_node := sigma.node }
+      map_expr: lambda sigma. { sig_node := sigma.node, sig_newNode := sigma.newNode
+        }
       totality: true
       notes: null
     signals:
     - sig_node
+    - sig_newNode
   properties:
   - name: post_0
     kind: safety
@@ -41,4 +53,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

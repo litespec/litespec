@@ -1,0 +1,169 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "early",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "late",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "OsPmSuspendDefaultHandler",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "normalSuspend",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "normalResume",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "OsPmSuspendDefaultHandler",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "lightSuspend",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "lightResume",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "OsPmSuspendDefaultHandler",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "deepSuspend",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "deepResume",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "shutdownSuspend",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "g_sysctrl",
+            "node": "Var"
+          },
+          "name": "shutdownResume",
+          "node": "Field"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsPmSysctrlInit",
+  "parameters": [],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/extended/power/los_pm.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

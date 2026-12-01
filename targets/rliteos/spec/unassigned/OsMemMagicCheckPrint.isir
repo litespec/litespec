@@ -9,16 +9,64 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemMagicCheckPrint
     action:
-    - (PRINT_ERR 0 (read __FUNCTION__) (read __LINE__) (field Deref(ptr=Var(name='tmpNode'))
-      magic))
+    - (PRINT_ERR 0 __FUNCTION__ __LINE__ (mem_read mem (add tmpNode 0)))
+    notes: 'unsupported-op: unknown-operator: call ''PRINT_ERR'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''__FUNCTION__''
+      (not a module register/input); unknown-register: read of ''__LINE__'' (not a
+      module register/input)'
   inputs:
   - name: tmpNode
     direction: input
     type: bits<32>
+  functions:
+  - name: PRINT_ERR
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __FUNCTION__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __LINE__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -37,4 +85,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

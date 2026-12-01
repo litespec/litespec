@@ -1,0 +1,202 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "node",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "base": {
+              "name": "sentinelNode",
+              "node": "Var"
+            },
+            "name": "ptr",
+            "node": "Field"
+          },
+          "name": "next",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ptr",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "sentinelNode",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "node": "IntLit",
+            "value": -3758096385
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "size",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "left": {
+                    "name": "ptr",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "+",
+                  "right": {
+                    "name": "size",
+                    "node": "Var"
+                  }
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "node": "IntLit",
+                  "value": 3
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "node",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "base": {
+                  "base": {
+                    "name": "node",
+                    "node": "Var"
+                  },
+                  "name": "ptr",
+                  "node": "Field"
+                },
+                "name": "next",
+                "node": "Field"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "ptr",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "node",
+                    "node": "Var"
+                  },
+                  "name": "sizeAndFlag",
+                  "node": "Field"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "node": "IntLit",
+                  "value": -3758096385
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "size",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "cond": {
+          "left": {
+            "left": {
+              "name": "ptr",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "node": "BinOp",
+          "op": "and",
+          "right": {
+            "left": {
+              "name": "size",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          }
+        },
+        "node": "While"
+      },
+      {
+        "expr": {
+          "name": "node",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemLastSentinelNodeGet",
+  "parameters": [
+    [
+      "sentinelNode",
+      "const struct OsMemNodeHead *sentinelNode"
+    ]
+  ],
+  "return_type": "struct OsMemNodeHead *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "node",
+      "OsMemNodeHead"
+    ],
+    [
+      "ptr",
+      "VOID"
+    ],
+    [
+      "size",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

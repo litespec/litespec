@@ -1,0 +1,273 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "LOS_NOK",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "nextPool",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "curPool",
+          "node": "Var"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "name": "pool",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "g_poolHead",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "base": {
+                        "name": "g_poolHead",
+                        "node": "Var"
+                      },
+                      "name": "nextPool",
+                      "node": "Field"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "g_poolHead",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "LOS_OK",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "ret",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "__break__",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "name": "g_poolHead",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "curPool",
+                "node": "Var"
+              }
+            },
+            {
+              "expr": {
+                "name": "g_poolHead",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "nextPool",
+                "node": "Var"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "cond": {
+                      "left": {
+                        "name": "pool",
+                        "node": "Var"
+                      },
+                      "node": "Compare",
+                      "op": "=",
+                      "right": {
+                        "name": "nextPool",
+                        "node": "Var"
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "base": {
+                              "name": "nextPool",
+                              "node": "Var"
+                            },
+                            "name": "nextPool",
+                            "node": "Field"
+                          },
+                          "node": "Assign",
+                          "target": {
+                            "base": {
+                              "name": "curPool",
+                              "node": "Var"
+                            },
+                            "name": "nextPool",
+                            "node": "Field"
+                          }
+                        },
+                        {
+                          "expr": {
+                            "name": "LOS_OK",
+                            "node": "Var"
+                          },
+                          "node": "Assign",
+                          "target": {
+                            "name": "ret",
+                            "node": "Var"
+                          }
+                        },
+                        {
+                          "expr": {
+                            "name": "__break__",
+                            "node": "Var"
+                          },
+                          "node": "ExprStmt"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "nextPool",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "curPool",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "base": {
+                        "name": "nextPool",
+                        "node": "Var"
+                      },
+                      "name": "nextPool",
+                      "node": "Field"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "nextPool",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              },
+              "cond": {
+                "left": {
+                  "name": "nextPool",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "!=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "node": "While"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "cond": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "DoWhile"
+      },
+      {
+        "expr": {
+          "name": "ret",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemPoolDelete",
+  "parameters": [
+    [
+      "pool",
+      "const VOID *pool"
+    ]
+  ],
+  "return_type": "STATIC UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "ret",
+      "UINT32"
+    ],
+    [
+      "nextPool",
+      "VOID"
+    ],
+    [
+      "curPool",
+      "VOID"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

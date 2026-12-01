@@ -95,7 +95,7 @@ def test_rhfs_contract_suite_passes(rlibs):
     assert r.returncode == 0, r.stderr[:800]
     run = subprocess.run(["/tmp/rhfs_tests"], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stdout
-    assert "test result: ok. 6 passed" in run.stdout
+    assert "test result: ok. 9 passed" in run.stdout
 
 
 def test_requirement_lir_is_load_bearing_for_rhfs():

@@ -50,16 +50,19 @@ def test_installed_clone_has_a_git_head():
     assert result.stdout.strip()
 
 
-def test_client_verify_acl2_reports_skipped_actions_or_missing_toolchain():
-    # Without ACL2/LLM endpoints the run must either report skipped actions
-    # (which LiteSpec treats as failure) or fail at toolchain/LLM init — it must
-    # never exit 0 pretending the design was proved.
+def test_client_verify_acl2_never_pretends_without_evidence():
+    # Exit 0 is acceptable only with proof evidence; otherwise the run must
+    # report skipped actions (treated as failure) or fail at toolchain/LLM
+    # init. With the UF mechanism LOS_Schedule proves cleanly (exit 0,
+    # "All properties hold"); a design with residual gaps still exits nonzero.
     result = run_interscope(
         ["--verify", str(_artifact("kernel_sched/LOS_Schedule.isir")), "--backend", "acl2", "--no-llm"]
     )
     combined = result.stdout + result.stderr
-    assert result.exit_code != 0 or ("Skipping action" in result.stderr and "Unknown operator" in result.stderr)
-    assert "Skipping action" in combined or "Failed to initialize" in combined or "not found" in combined
+    if result.exit_code == 0:
+        assert "All properties hold" in combined, combined
+    else:
+        assert "Skipping action" in combined or "Failed to initialize" in combined, combined
 
 
 def test_interscope_cli_available_via_venv_python():

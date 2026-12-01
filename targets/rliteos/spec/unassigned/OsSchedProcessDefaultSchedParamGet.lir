@@ -1,0 +1,173 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "name": "policy",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_SCHED_FIFO",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "name": "policy",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_SCHED_RR",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "cond": {
+            "left": {
+              "name": "policy",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "name": "LOS_SCHED_DEADLINE",
+              "node": "Var"
+            }
+          },
+          "else_": {
+            "cond": {
+              "left": {
+                "name": "policy",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "=",
+              "right": {
+                "name": "LOS_SCHED_IDLE",
+                "node": "Var"
+              }
+            },
+            "else_": {
+              "items": [
+                {
+                  "expr": {
+                    "args": [
+                      {
+                        "node": "IntLit",
+                        "value": 0
+                      },
+                      {
+                        "name": "policy",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "PRINT_ERR",
+                    "node": "Call"
+                  },
+                  "node": "ExprStmt"
+                }
+              ],
+              "node": "Sequence"
+            },
+            "node": "Conditional",
+            "then": {
+              "items": [
+                {
+                  "expr": {
+                    "args": [
+                      {
+                        "node": "IntLit",
+                        "value": 0
+                      },
+                      {
+                        "name": "policy",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "PRINT_ERR",
+                    "node": "Call"
+                  },
+                  "node": "ExprStmt"
+                }
+              ],
+              "node": "Sequence"
+            }
+          },
+          "node": "Conditional",
+          "then": {
+            "items": [
+              {
+                "expr": {
+                  "args": [
+                    {
+                      "name": "param",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "EDFProcessDefaultSchedParamGet",
+                  "node": "Call"
+                },
+                "node": "ExprStmt"
+              }
+            ],
+            "node": "Sequence"
+          }
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "param",
+                    "node": "Var"
+                  }
+                ],
+                "name": "HPFProcessDefaultSchedParamGet",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": null,
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsSchedProcessDefaultSchedParamGet",
+  "parameters": [
+    [
+      "policy",
+      "UINT16 policy"
+    ],
+    [
+      "param",
+      "SchedParam *param"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

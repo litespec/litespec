@@ -22,22 +22,131 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsKHeapInit
     action:
     - (write ptr 0)
-    - (write end (& (add (add (read g_vmBootMemBase) (read size)) 1048575) -1048576))
-    - (write size (sub (read end) (read g_vmBootMemBase)))
-    - (write ptr (OsVmBootMemAlloc (read size)))
-    - (PRINT_ERR 0 (read size))
-    - (write m_aucSysMem0 (read ptr))
-    - (write ret (LOS_MemInit (read m_aucSysMem0) (read size)))
+    - (write end (ROUNDUP (add g_vmBootMemBase size) MB))
+    - (write ptr (OsVmBootMemAlloc size))
+    - (PRINT_ERR 0 size)
+    - (write ret (LOS_MemInit m_aucSysMem0 size))
     - (PRINT_ERR 0)
-    - (write g_vmBootMemBase (sub (read g_vmBootMemBase) (read size)))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''ROUNDUP'' (no uninterpreted functions
+      in the InterScope DSL); unknown-register: read of ''g_vmBootMemBase'' (not a
+      module register/input); unknown-register: read of ''MB'' (not a module register/input);
+      write-to-input: ''size'' (C params are mutable; ISIR inputs are not); unknown-operator:
+      call ''OsVmBootMemAlloc'' (no uninterpreted functions in the InterScope DSL);
+      unknown-operator: call ''PRINT_ERR'' (no uninterpreted functions in the InterScope
+      DSL); write-to-unknown: ''m_aucSysMem0''; unknown-operator: call ''LOS_MemInit''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''m_aucSysMem0'' (not a module register/input); write-to-unknown: ''g_vmBootMemBase'';
+      unknown-register: read of ''LOS_OK'' (not a module register/input)'
   inputs:
   - name: size
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_MemInit
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: MB
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsVmBootMemAlloc
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINT_ERR
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: ROUNDUP
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: g_vmBootMemBase
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: m_aucSysMem0
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -60,4 +169,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

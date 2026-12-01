@@ -1,0 +1,224 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "nodeSize",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "node",
+            "node": "Var"
+          },
+          "name": "sizeAndFlag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "name": "nextNode",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemFreeNodeDelete",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "nextNode",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemMergeNode",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "left": {
+                "name": "allocSize",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "+",
+              "right": {
+                "node": "IntLit",
+                "value": 3
+              }
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 2
+            }
+          },
+          "node": "Compare",
+          "op": "<=",
+          "right": {
+            "base": {
+              "name": "node",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "node",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "allocSize",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsLmsReallocResizeMark",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "pool",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "node",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "allocSize",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsMemSplitNode",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "node",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "node": "IntLit",
+            "value": 2147483648
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "node",
+            "node": "Var"
+          },
+          "name": "sizeAndFlag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "left": {
+                "base": {
+                  "name": "node",
+                  "node": "Var"
+                },
+                "name": "sizeAndFlag",
+                "node": "Field"
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "nodeSize",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "OsMemWaterUsedRecord",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemMergeNodeForReAllocBigger",
+  "parameters": [
+    [
+      "pool",
+      "VOID *pool"
+    ],
+    [
+      "allocSize",
+      "UINT32 allocSize"
+    ],
+    [
+      "node",
+      "struct OsMemNodeHead *node"
+    ],
+    [
+      "nodeSize",
+      "UINT32 nodeSize"
+    ],
+    [
+      "nextNode",
+      "struct OsMemNodeHead *nextNode"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

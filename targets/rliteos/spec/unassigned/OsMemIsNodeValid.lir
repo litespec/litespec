@@ -1,0 +1,206 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "left": {
+              "left": {
+                "name": "startNode",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "<=",
+              "right": {
+                "name": "node",
+                "node": "Var"
+              }
+            },
+            "node": "BinOp",
+            "op": "and",
+            "right": {
+              "left": {
+                "name": "node",
+                "node": "Var"
+              },
+              "node": "Compare",
+              "op": "<=",
+              "right": {
+                "name": "endNode",
+                "node": "Var"
+              }
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "base": {
+              "name": "node",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "node": "IntLit",
+            "value": 2147483648
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "cond": {
+                "node": "Not",
+                "operand": {
+                  "left": {
+                    "base": {
+                      "name": "node",
+                      "node": "Var"
+                    },
+                    "name": "magic",
+                    "node": "Field"
+                  },
+                  "node": "Compare",
+                  "op": "=",
+                  "right": {
+                    "node": "IntLit",
+                    "value": 2882395322
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 1
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "node": "Not",
+          "operand": {
+            "args": [
+              {
+                "name": "poolInfo",
+                "node": "Var"
+              },
+              {
+                "base": {
+                  "base": {
+                    "name": "node",
+                    "node": "Var"
+                  },
+                  "name": "ptr",
+                  "node": "Field"
+                },
+                "name": "prev",
+                "node": "Field"
+              }
+            ],
+            "name": "OsMemAddrValidCheck",
+            "node": "Call"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 1
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemIsNodeValid",
+  "parameters": [
+    [
+      "node",
+      "const struct OsMemNodeHead *node"
+    ],
+    [
+      "startNode",
+      "const struct OsMemNodeHead *startNode"
+    ],
+    [
+      "endNode",
+      "const struct OsMemNodeHead *endNode"
+    ],
+    [
+      "poolInfo",
+      "const struct OsMemPoolHead *poolInfo"
+    ]
+  ],
+  "return_type": "BOOL",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

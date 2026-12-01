@@ -1,0 +1,78 @@
+{
+  "effect": {
+    "expr": {
+      "cond": {
+        "left": {
+          "args": [
+            {
+              "name": "arg",
+              "node": "Var"
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "consoleCB",
+                  "node": "Var"
+                },
+                "name": "pgrpId",
+                "node": "Field"
+              }
+            },
+            {
+              "node": "IntLit",
+              "value": 1
+            }
+          ],
+          "name": "LOS_ArchCopyToUser",
+          "node": "Call"
+        },
+        "node": "Compare",
+        "op": "!=",
+        "right": {
+          "node": "IntLit",
+          "value": 0
+        }
+      },
+      "else_": {
+        "name": "LOS_OK",
+        "node": "Var"
+      },
+      "node": "Ternary",
+      "then": {
+        "left": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "BinOp",
+        "op": "-",
+        "right": {
+          "name": "EFAULT",
+          "node": "Var"
+        }
+      }
+    },
+    "node": "Return"
+  },
+  "format": "litespec-lir/1",
+  "function": "ConsoleGetPgrp",
+  "parameters": [
+    [
+      "consoleCB",
+      "CONSOLE_CB *consoleCB"
+    ],
+    [
+      "arg",
+      "unsigned long arg"
+    ]
+  ],
+  "return_type": "INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/common/console.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

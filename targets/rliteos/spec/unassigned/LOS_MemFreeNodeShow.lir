@@ -1,0 +1,740 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "pool",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "poolInfo",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "name": "poolInfo",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "args": [
+                {
+                  "name": "pool",
+                  "node": "Var"
+                }
+              ],
+              "name": "UINTPTR",
+              "node": "Call"
+            },
+            "node": "Compare",
+            "op": "!=",
+            "right": {
+              "args": [
+                {
+                  "base": {
+                    "base": {
+                      "name": "poolInfo",
+                      "node": "Var"
+                    },
+                    "name": "info",
+                    "node": "Field"
+                  },
+                  "name": "pool",
+                  "node": "Field"
+                }
+              ],
+              "name": "UINTPTR",
+              "node": "Call"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "poolInfo",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "__LINE__",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINT_ERR",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_NOK",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "node",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "countNum",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "poolInfo",
+                  "node": "Var"
+                },
+                "name": "spinlock",
+                "node": "Field"
+              }
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "intSave",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLockSave",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "base": {
+                  "base": {
+                    "name": "poolInfo",
+                    "node": "Var"
+                  },
+                  "name": "freeList",
+                  "node": "Field"
+                },
+                "index": {
+                  "name": "index",
+                  "node": "Var"
+                },
+                "node": "Index"
+              },
+              "node": "Assign",
+              "target": {
+                "name": "node",
+                "node": "Var"
+              }
+            },
+            {
+              "body": {
+                "items": [
+                  {
+                    "expr": {
+                      "base": {
+                        "name": "node",
+                        "node": "Var"
+                      },
+                      "name": "next",
+                      "node": "Field"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "node",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "left": {
+                        "base": {
+                          "name": "countNum",
+                          "node": "Var"
+                        },
+                        "index": {
+                          "name": "index",
+                          "node": "Var"
+                        },
+                        "node": "Index"
+                      },
+                      "node": "BinOp",
+                      "op": "+",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 1
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "countNum",
+                        "node": "Var"
+                      },
+                      "index": {
+                        "name": "index",
+                        "node": "Var"
+                      },
+                      "node": "Index"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              },
+              "cond": {
+                "name": "node",
+                "node": "Var"
+              },
+              "node": "While"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "index",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "node": "IntLit",
+            "value": 223
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "name": "index",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "index",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "poolInfo",
+                  "node": "Var"
+                },
+                "name": "spinlock",
+                "node": "Field"
+              }
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_SpinUnlockRestore",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "countNum",
+                    "node": "Var"
+                  },
+                  "index": {
+                    "name": "index",
+                    "node": "Var"
+                  },
+                  "node": "Index"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "node": "IntLit",
+                  "value": 0
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "name": "__continue__",
+                      "node": "Var"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "index",
+                    "node": "Var"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "index",
+                  "node": "Var"
+                },
+                "node": "Compare",
+                "op": "<",
+                "right": {
+                  "node": "IntLit",
+                  "value": 31
+                }
+              },
+              "else_": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "node": "IntLit",
+                        "value": 1
+                      },
+                      "node": "BinOp",
+                      "op": "<<",
+                      "right": {
+                        "left": {
+                          "left": {
+                            "left": {
+                              "name": "index",
+                              "node": "Var"
+                            },
+                            "node": "BinOp",
+                            "op": "-",
+                            "right": {
+                              "node": "IntLit",
+                              "value": 31
+                            }
+                          },
+                          "node": "BinOp",
+                          "op": ">>",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 3
+                          }
+                        },
+                        "node": "BinOp",
+                        "op": "+",
+                        "right": {
+                          "node": "IntLit",
+                          "value": 7
+                        }
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "val",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "left": {
+                        "name": "val",
+                        "node": "Var"
+                      },
+                      "node": "BinOp",
+                      "op": ">>",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 3
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "offset",
+                      "node": "Var"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        },
+                        {
+                          "left": {
+                            "left": {
+                              "name": "offset",
+                              "node": "Var"
+                            },
+                            "node": "BinOp",
+                            "op": "*",
+                            "right": {
+                              "left": {
+                                "left": {
+                                  "name": "index",
+                                  "node": "Var"
+                                },
+                                "node": "BinOp",
+                                "op": "-",
+                                "right": {
+                                  "node": "IntLit",
+                                  "value": 31
+                                }
+                              },
+                              "node": "BinOp",
+                              "op": "%",
+                              "right": {
+                                "node": "IntLit",
+                                "value": 8
+                              }
+                            }
+                          },
+                          "node": "BinOp",
+                          "op": "+",
+                          "right": {
+                            "name": "val",
+                            "node": "Var"
+                          }
+                        },
+                        {
+                          "left": {
+                            "left": {
+                              "left": {
+                                "name": "offset",
+                                "node": "Var"
+                              },
+                              "node": "BinOp",
+                              "op": "*",
+                              "right": {
+                                "left": {
+                                  "left": {
+                                    "left": {
+                                      "name": "index",
+                                      "node": "Var"
+                                    },
+                                    "node": "BinOp",
+                                    "op": "-",
+                                    "right": {
+                                      "node": "IntLit",
+                                      "value": 31
+                                    }
+                                  },
+                                  "node": "BinOp",
+                                  "op": "%",
+                                  "right": {
+                                    "node": "IntLit",
+                                    "value": 8
+                                  }
+                                },
+                                "node": "BinOp",
+                                "op": "+",
+                                "right": {
+                                  "node": "IntLit",
+                                  "value": 1
+                                }
+                              }
+                            },
+                            "node": "BinOp",
+                            "op": "+",
+                            "right": {
+                              "name": "val",
+                              "node": "Var"
+                            }
+                          },
+                          "node": "BinOp",
+                          "op": "-",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 1
+                          }
+                        },
+                        {
+                          "base": {
+                            "name": "countNum",
+                            "node": "Var"
+                          },
+                          "index": {
+                            "name": "index",
+                            "node": "Var"
+                          },
+                          "node": "Index"
+                        }
+                      ],
+                      "name": "PRINTK",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "IntLit",
+                          "value": 0
+                        },
+                        {
+                          "left": {
+                            "left": {
+                              "name": "index",
+                              "node": "Var"
+                            },
+                            "node": "BinOp",
+                            "op": "+",
+                            "right": {
+                              "node": "IntLit",
+                              "value": 1
+                            }
+                          },
+                          "node": "BinOp",
+                          "op": "<<",
+                          "right": {
+                            "node": "IntLit",
+                            "value": 2
+                          }
+                        },
+                        {
+                          "base": {
+                            "name": "countNum",
+                            "node": "Var"
+                          },
+                          "index": {
+                            "name": "index",
+                            "node": "Var"
+                          },
+                          "node": "Index"
+                        }
+                      ],
+                      "name": "PRINTK",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "index",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "node": "IntLit",
+            "value": 223
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "name": "index",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "index",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "index",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_MemFreeNodeShow",
+  "parameters": [
+    [
+      "pool",
+      "VOID *pool"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "poolInfo",
+      "OsMemPoolHead"
+    ],
+    [
+      "node",
+      "OsMemFreeNodeHead"
+    ],
+    [
+      "countNum",
+      "UINT32"
+    ],
+    [
+      "index",
+      "UINT32"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "val",
+      "UINT32"
+    ],
+    [
+      "offset",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

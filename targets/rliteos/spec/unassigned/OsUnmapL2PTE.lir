@@ -1,0 +1,357 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pte2BasePtr",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lock",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "vaddr",
+              "node": "Var"
+            }
+          ],
+          "name": "OsGetPte2Index",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pte2Index",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "left": {
+                "name": "MMU_DESCRIPTOR_L2_NUMBERS_PER_L1",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "-",
+              "right": {
+                "name": "pte2Index",
+                "node": "Var"
+              }
+            },
+            {
+              "node": "Deref",
+              "ptr": {
+                "name": "count",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "MIN2",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "unmapCount",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "archMmu",
+              "node": "Var"
+            },
+            {
+              "node": "Deref",
+              "ptr": {
+                "name": "pte1",
+                "node": "Var"
+              }
+            },
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "intSave",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "OsGetPte2Lock",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lock",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "lock",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "unmapCount",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "Deref",
+              "ptr": {
+                "name": "pte1",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "OsGetPte2BasePtr",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "pte2BasePtr",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "pte2BasePtr",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "lock",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "intSave",
+                    "node": "Var"
+                  }
+                ],
+                "name": "OsUnlockPte2",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "unmapCount",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "pte2BasePtr",
+                  "node": "Var"
+                },
+                "index": {
+                  "name": "pte2Index",
+                  "node": "Var"
+                },
+                "node": "Index"
+              }
+            },
+            {
+              "name": "unmapCount",
+              "node": "Var"
+            }
+          ],
+          "name": "OsClearPte2Continuous",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "vaddr",
+              "node": "Var"
+            },
+            {
+              "name": "unmapCount",
+              "node": "Var"
+            }
+          ],
+          "name": "OsArmInvalidateTlbMvaRangeNoBarrier",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "lock",
+              "node": "Var"
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "OsUnlockPte2",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "count",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "unmapCount",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "count",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "name": "unmapCount",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsUnmapL2PTE",
+  "parameters": [
+    [
+      "archMmu",
+      "LosArchMmu *archMmu"
+    ],
+    [
+      "pte1",
+      "PTE_T *pte1"
+    ],
+    [
+      "vaddr",
+      "vaddr_t vaddr"
+    ],
+    [
+      "count",
+      "UINT32 *count"
+    ]
+  ],
+  "return_type": "STATIC UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "unmapCount",
+      "UINT32"
+    ],
+    [
+      "pte2Index",
+      "UINT32"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "pte2BasePtr",
+      "PTE_T"
+    ],
+    [
+      "lock",
+      "SPIN_LOCK_S"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

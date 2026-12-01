@@ -1,0 +1,54 @@
+{
+  "effect": {
+    "expr": {
+      "left": {
+        "left": {
+          "left": {
+            "name": "size",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "<<",
+          "right": {
+            "node": "IntLit",
+            "value": 3
+          }
+        },
+        "node": "BinOp",
+        "op": ">>",
+        "right": {
+          "name": "fl",
+          "node": "Var"
+        }
+      },
+      "node": "BinOp",
+      "op": "-",
+      "right": {
+        "node": "IntLit",
+        "value": 8
+      }
+    },
+    "node": "Return"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemSlGet",
+  "parameters": [
+    [
+      "size",
+      "UINT32 size"
+    ],
+    [
+      "fl",
+      "UINT32 fl"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

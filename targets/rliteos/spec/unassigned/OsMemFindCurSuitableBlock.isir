@@ -14,12 +14,20 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemFindCurSuitableBlock
     action:
     - (write node 0)
-    - (write node (select (field (read poolHead) freeList) (read index)))
-    - (write node (field (read node) next))
+    - (write node (mem_read mem (add (add (read poolHead) 10) index)))
+    - (write node (mem_read mem (add (read node) 4)))
+    notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
+      emission'
   inputs:
   - name: poolHead
     direction: input
@@ -49,4 +57,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

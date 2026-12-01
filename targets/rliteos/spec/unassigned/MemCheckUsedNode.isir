@@ -14,10 +14,17 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: MemCheckUsedNode
     action:
-    - (write nextNode (add (read node) (& (field (read node) sizeAndFlag) -3758096385)))
+    - (write nextNode (add node (& (mem_read mem (add (read node) 2)) -3758096385)))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission'
   inputs:
   - name: pool
     direction: input
@@ -31,6 +38,25 @@ module:
   - name: endNode
     direction: input
     type: bits<32>
+  functions:
+  - name: OsMemIsNodeValid
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -50,4 +76,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

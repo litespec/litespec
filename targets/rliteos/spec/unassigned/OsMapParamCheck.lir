@@ -1,0 +1,123 @@
+{
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "flags",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "name": "VM_MAP_REGION_FLAG_NS",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  }
+                ],
+                "name": "LOS_Panic",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "node": "Not",
+            "operand": {
+              "args": [
+                {
+                  "name": "vaddr",
+                  "node": "Var"
+                }
+              ],
+              "name": "MMU_DESCRIPTOR_IS_L2_SIZE_ALIGNED",
+              "node": "Call"
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "node": "Not",
+            "operand": {
+              "args": [
+                {
+                  "name": "paddr",
+                  "node": "Var"
+                }
+              ],
+              "name": "MMU_DESCRIPTOR_IS_L2_SIZE_ALIGNED",
+              "node": "Call"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_ERRNO_VM_INVALID_ARGS",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMapParamCheck",
+  "parameters": [
+    [
+      "flags",
+      "UINT32 flags"
+    ],
+    [
+      "vaddr",
+      "VADDR_T vaddr"
+    ],
+    [
+      "paddr",
+      "PADDR_T paddr"
+    ]
+  ],
+  "return_type": "STATIC INT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -156,7 +156,10 @@ install_python_env() {
     local venv="${IS_ROOT}/.venv"
     # httpx is openai's runtime dependency (InterScope's installer omits it);
     # without it the ACL2 proof skill fails to initialize even with --no-llm.
-    local required=("jsonschema>=4.0" "click>=8.0" "pytest>=7.0" "mcp>=0.1.0" "pyyaml>=6.0" "httpx>=0.27")
+    # mcp/pydantic are pinned to the pair the bundled acl2-mcp server needs
+    # (mcp 2.x removed the Server decorators; pydantic 2.14 removed
+    # eval_type_backport that mcp 1.20 imports).
+    local required=("jsonschema>=4.0" "click>=8.0" "pytest>=7.0" "mcp==1.20.0" "pydantic==2.13.3" "pyyaml>=6.0" "httpx>=0.27")
     local optional=("openai>=1.0" "anthropic>=0.30" "requests>=2.28")
     local core_imports="jsonschema, click, mcp, yaml"
     local all_imports="jsonschema, click, mcp, yaml, openai, httpx, requests"

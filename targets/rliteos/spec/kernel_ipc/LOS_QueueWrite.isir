@@ -23,8 +23,7 @@ module:
       | unsupported-op: unknown-register: read of ''LOS_ERRNO_QUEUE_WRITE_PTR_NULL''
       (not a module register/input); write-to-input: ''bufferSize'' (C params are
       mutable; ISIR inputs are not); unknown-operator: call ''LOS_QueueWriteCopy''
-      (no uninterpreted functions in the InterScope DSL); field-offset-unknown: no
-      word address for &Var'
+      (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: queueID
     direction: input
@@ -38,6 +37,35 @@ module:
   - name: timeout
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_ERRNO_QUEUE_WRITE_PTR_NULL
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_QueueWriteCopy
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha

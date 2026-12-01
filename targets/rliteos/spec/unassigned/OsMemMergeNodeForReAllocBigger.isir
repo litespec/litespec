@@ -9,17 +9,30 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemMergeNodeForReAllocBigger
     action:
-    - (write (field (read node) sizeAndFlag) (read nodeSize))
-    - (OsMemFreeNodeDelete (read pool) (read nextNode))
-    - (OsMemMergeNode (read nextNode))
-    - (OsMemSplitNode (read pool) (read node) (read allocSize))
-    - (write (field (read node) sizeAndFlag) (| (field (read node) sizeAndFlag) 2147483648))
-    - (OsMemWaterUsedRecord (read pool) (sub (field (read node) sizeAndFlag) (read
-      nodeSize)))
+    - (mem_write mem (add (read node) 2) nodeSize)
+    - (OsMemFreeNodeDelete pool nextNode)
+    - (OsMemMergeNode nextNode)
+    - (OsMemSplitNode pool node allocSize)
+    - (OsLmsReallocResizeMark node allocSize)
+    - (mem_write mem (add (read node) 2) (| (mem_read mem (add (read node) 2)) 2147483648))
+    - (OsMemWaterUsedRecord pool (sub (mem_read mem (add (read node) 2)) nodeSize))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsMemFreeNodeDelete'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''OsMemMergeNode''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemSplitNode''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsLmsReallocResizeMark''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemWaterUsedRecord''
+      (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -36,6 +49,77 @@ module:
   - name: nextNode
     direction: input
     type: bits<32>
+  functions:
+  - name: OsLmsReallocResizeMark
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFreeNodeDelete
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemMergeNode
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemSplitNode
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemWaterUsedRecord
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -54,4 +138,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

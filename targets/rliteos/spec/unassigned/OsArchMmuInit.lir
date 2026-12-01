@@ -1,0 +1,133 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "archMmu",
+                  "node": "Var"
+                },
+                "name": "lock",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "LOS_SpinInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "archMmu",
+                  "node": "Var"
+                },
+                "name": "ptList",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "LOS_ListInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "virtTtb",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "archMmu",
+            "node": "Var"
+          },
+          "name": "virtTtb",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "args": [
+                {
+                  "args": [
+                    {
+                      "name": "virtTtb",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "UINTPTR",
+                  "node": "Call"
+                }
+              ],
+              "name": "VADDR_T",
+              "node": "Call"
+            },
+            "node": "BinOp",
+            "op": "-",
+            "right": {
+              "name": "KERNEL_ASPACE_BASE",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "name": "SYS_MEM_BASE",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "archMmu",
+            "node": "Var"
+          },
+          "name": "physTtb",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 1
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsArchMmuInit",
+  "parameters": [
+    [
+      "archMmu",
+      "LosArchMmu *archMmu"
+    ],
+    [
+      "virtTtb",
+      "VADDR_T *virtTtb"
+    ]
+  ],
+  "return_type": "BOOL",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

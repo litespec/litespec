@@ -22,30 +22,60 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: intSave
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: size
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemIsHeapNode
     action:
-    - (write pool (read m_aucSysMem1))
-    - (write firstNode (add (read pool) 56644))
-    - (write endNode (sub (add (read pool) (mul (field (field (read pool) info) totalSize)
-      238)) 3))
+    - (write pool m_aucSysMem1)
+    - (write firstNode (add (read pool) 54756))
+    - (write endNode (sub (add (read pool) (mul (mem_read mem (add (add (read pool)
+      0) 1)) 234)) 3))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-register: read of ''m_aucSysMem1'' (not a module register/input)'
   inputs:
   - name: ptr
     direction: input
     type: bits<32>
+  functions:
+  - name: m_aucSysMem1
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
       source: LIR
       target: ISIR
       map_expr: lambda sigma. { sig_pool := sigma.pool, sig_firstNode := sigma.firstNode,
-        sig_endNode := sigma.endNode }
+        sig_endNode := sigma.endNode, sig_intSave := sigma.intSave, sig_size := sigma.size
+        }
       totality: true
       notes: null
     signals:
     - sig_pool
     - sig_firstNode
     - sig_endNode
+    - sig_intSave
+    - sig_size
   properties:
   - name: post_0
     kind: safety
@@ -55,4 +85,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

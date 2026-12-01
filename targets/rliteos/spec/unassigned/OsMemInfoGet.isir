@@ -34,6 +34,12 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemInfoGet
     action:
@@ -42,23 +48,26 @@ module:
     - (write usedNodeNum 0)
     - (write freeNodeNum 0)
     - (write maxFreeSize 0)
-    - (write size (& (field (read node) sizeAndFlag) -3758096385))
+    - (write size (& (mem_read mem (add (read node) 2)) -3758096385))
     - (write freeNodeNum (add (read freeNodeNum) 1))
     - (write totalFreeSize (add (read totalFreeSize) (read size)))
     - (write maxFreeSize (read size))
-    - (write size (& (field (read node) sizeAndFlag) -3758096385))
+    - (write size (& (mem_read mem (add (read node) 2)) -3758096385))
     - (write usedNodeNum (add (read usedNodeNum) 1))
     - (write totalUsedSize (add (read totalUsedSize) (read size)))
-    - (write (field (read poolStatus) totalUsedSize) (add (field (read poolStatus)
-      totalUsedSize) (read totalUsedSize)))
-    - (write (field (read poolStatus) totalFreeSize) (add (field (read poolStatus)
-      totalFreeSize) (read totalFreeSize)))
-    - (write (field (read poolStatus) maxFreeNodeSize) (MAX (field (read poolStatus)
-      maxFreeNodeSize) (read maxFreeSize)))
-    - (write (field (read poolStatus) usedNodeNum) (add (field (read poolStatus) usedNodeNum)
-      (read usedNodeNum)))
-    - (write (field (read poolStatus) freeNodeNum) (add (field (read poolStatus) freeNodeNum)
-      (read freeNodeNum)))
+    - (write (field poolStatus totalUsedSize) (add (field poolStatus totalUsedSize)
+      (read totalUsedSize)))
+    - (write (field poolStatus totalFreeSize) (add (field poolStatus totalFreeSize)
+      (read totalFreeSize)))
+    - (write (field poolStatus maxFreeNodeSize) (MAX (field poolStatus maxFreeNodeSize)
+      (read maxFreeSize)))
+    - (write (field poolStatus usedNodeNum) (add (field poolStatus usedNodeNum) (read
+      usedNodeNum)))
+    - (write (field poolStatus freeNodeNum) (add (field poolStatus freeNodeNum) (read
+      freeNodeNum)))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: field-offset-unknown: no word offset for Field target; unknown-operator:
+      call ''MAX'' (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: poolInfo
     direction: input
@@ -69,6 +78,21 @@ module:
   - name: poolStatus
     direction: input
     type: bits<32>
+  functions:
+  - name: MAX
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -96,4 +120,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

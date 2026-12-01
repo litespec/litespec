@@ -1,0 +1,111 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "tmpNode",
+              "node": "Var"
+            },
+            {
+              "name": "preNode",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemNodeInfo",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "pool",
+                  "node": "Var"
+                },
+                "name": "spinlock",
+                "node": "Field"
+              }
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_SpinUnlockRestore",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            },
+            {
+              "name": "tmpNode",
+              "node": "Var"
+            },
+            {
+              "name": "preNode",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_Panic",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemIntegrityCheckError",
+  "parameters": [
+    [
+      "pool",
+      "struct OsMemPoolHead *pool"
+    ],
+    [
+      "tmpNode",
+      "const struct OsMemNodeHead *tmpNode"
+    ],
+    [
+      "preNode",
+      "const struct OsMemNodeHead *preNode"
+    ],
+    [
+      "intSave",
+      "UINT32 intSave"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "taskCB",
+      "LosTaskCB"
+    ],
+    [
+      "usedNode",
+      "OsMemUsedNodeHead"
+    ],
+    [
+      "taskID",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

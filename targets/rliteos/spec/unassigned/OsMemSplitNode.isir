@@ -18,24 +18,33 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemSplitNode
     action:
     - (write newFreeNode 0)
     - (write nextNode 0)
-    - (write newFreeNode (add (read allocNode) (read allocSize)))
-    - (write (field (field (field (read newFreeNode) header) ptr) prev) (read allocNode))
-    - (write (field (field (read newFreeNode) header) sizeAndFlag) (sub (field (read
-      allocNode) sizeAndFlag) (read allocSize)))
-    - (write (field (read allocNode) sizeAndFlag) (read allocSize))
-    - (write nextNode (add AddrOf(target=Field(base=Var(name='newFreeNode'), name='header'))
-      (& (field AddrOf(target=Field(base=Var(name='newFreeNode'), name='header'))
-      sizeAndFlag) -3758096385)))
-    - (write (field (field (read nextNode) ptr) prev) AddrOf(target=Field(base=Var(name='newFreeNode'),
-      name='header')))
-    - (OsMemFreeNodeDelete (read pool) (read nextNode))
+    - (write newFreeNode (add allocNode allocSize))
+    - (mem_write mem (add (add (add (read newFreeNode) 0) 1) 3) allocNode)
+    - (mem_write mem (add (add (read newFreeNode) 0) 2) (sub (mem_read mem (add (read
+      allocNode) 2)) allocSize))
+    - (mem_write mem (add (read allocNode) 2) allocSize)
+    - (write nextNode (add (add (read newFreeNode) 0) (& (mem_read mem (add (add (read
+      newFreeNode) 0) 2)) -3758096385)))
+    - (mem_write mem (add (add (read nextNode) 1) 3) (add (read newFreeNode) 0))
+    - (OsMemFreeNodeDelete pool (read nextNode))
     - (OsMemMergeNode (read nextNode))
-    - (OsMemFreeNodeAdd (read pool) (read newFreeNode))
+    - (OsMemFreeNodeAdd pool (read newFreeNode))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsMemFreeNodeDelete'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''OsMemMergeNode''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsMemFreeNodeAdd''
+      (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -46,6 +55,47 @@ module:
   - name: allocSize
     direction: input
     type: bits<32>
+  functions:
+  - name: OsMemFreeNodeAdd
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemFreeNodeDelete
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemMergeNode
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -67,4 +117,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

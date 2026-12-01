@@ -14,18 +14,28 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemIntegrityCheck
     action:
-    - (write endNode (sub (add (read pool) (field (field (read pool) info) totalSize))
-      3))
-    - (OsMemPoolHeadCheck (read pool))
-    - (write (select (read preNode) 0) (add (read pool) 238))
-    - (write (select (read tmpNode) 0) Deref(ptr=Var(name='preNode')))
-    - (write (select (read tmpNode) 0) (add Deref(ptr=Var(name='tmpNode')) (& (field
-      Deref(ptr=Var(name='tmpNode')) sizeAndFlag) -3758096385)))
-    - (write (select (read preNode) 0) Deref(ptr=Var(name='tmpNode')))
-    - (read __break__)
+    - (write endNode (sub (add pool (mem_read mem (add (add (read pool) 0) 1))) 3))
+    - (OsMemPoolHeadCheck pool)
+    - (mem_write mem (add (read preNode) 0) (add pool 234))
+    - (mem_write mem (add (read tmpNode) 0) (mem_read mem preNode))
+    - (mem_write mem (add (read tmpNode) 0) (add (mem_read mem tmpNode) (& (mem_read
+      mem (add tmpNode 2)) -3758096385)))
+    - (mem_write mem (add (read preNode) 0) (mem_read mem tmpNode))
+    notes: 'control-flow-flattened: Conditional, DoWhile, ForC — guards dropped by
+      single-rule emission | unsupported-op: unknown-operator: call ''OsMemPoolHeadCheck''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''LOS_NOK'' (not a module register/input); unknown-register: read of ''__break__''
+      (not a module register/input); unknown-register: read of ''LOS_OK'' (not a module
+      register/input)'
   inputs:
   - name: pool
     direction: input
@@ -36,6 +46,65 @@ module:
   - name: preNode
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_NOK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemIntegrityCheckSub
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemPoolHeadCheck
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __break__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -55,4 +124,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

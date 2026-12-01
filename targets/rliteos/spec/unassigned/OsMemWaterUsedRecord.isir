@@ -9,12 +9,22 @@ module:
     polarity: active_high
     async: false
     affects: all
-  state: []
+  state:
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemWaterUsedRecord
     action:
-    - (read pool)
-    - (read size)
+    - (write (field (mem_read mem (add (read pool) 0)) curUsedSize) (add (field (mem_read
+      mem (add (read pool) 0)) curUsedSize) size))
+    - (write (field (mem_read mem (add (read pool) 0)) waterLine) (field (mem_read
+      mem (add (read pool) 0)) curUsedSize))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: field-offset-unknown: no word offset for Field target'
   inputs:
   - name: pool
     direction: input
@@ -40,4 +50,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

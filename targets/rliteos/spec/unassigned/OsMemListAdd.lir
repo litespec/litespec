@@ -1,0 +1,185 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "base": {
+            "base": {
+              "name": "pool",
+              "node": "Var"
+            },
+            "name": "freeList",
+            "node": "Field"
+          },
+          "index": {
+            "name": "listIndex",
+            "node": "Var"
+          },
+          "node": "Index"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "firstNode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "firstNode",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "!=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "node",
+                "node": "Var"
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "firstNode",
+                  "node": "Var"
+                },
+                "name": "prev",
+                "node": "Field"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "node",
+            "node": "Var"
+          },
+          "name": "prev",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "firstNode",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "node",
+            "node": "Var"
+          },
+          "name": "next",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "node",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "pool",
+              "node": "Var"
+            },
+            "name": "freeList",
+            "node": "Field"
+          },
+          "index": {
+            "name": "listIndex",
+            "node": "Var"
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "name": "listIndex",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemSetFreeListBit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 2882395322
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "node",
+              "node": "Var"
+            },
+            "name": "header",
+            "node": "Field"
+          },
+          "name": "magic",
+          "node": "Field"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemListAdd",
+  "parameters": [
+    [
+      "pool",
+      "struct OsMemPoolHead *pool"
+    ],
+    [
+      "listIndex",
+      "UINT32 listIndex"
+    ],
+    [
+      "node",
+      "struct OsMemFreeNodeHead *node"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "firstNode",
+      "OsMemFreeNodeHead"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

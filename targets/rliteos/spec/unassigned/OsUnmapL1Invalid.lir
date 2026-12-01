@@ -1,0 +1,165 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "left": {
+                "left": {
+                  "name": "MMU_DESCRIPTOR_L1_SMALL_SIZE",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "-",
+                "right": {
+                  "left": {
+                    "node": "Deref",
+                    "ptr": {
+                      "name": "vaddr",
+                      "node": "Var"
+                    }
+                  },
+                  "node": "BinOp",
+                  "op": "%",
+                  "right": {
+                    "name": "MMU_DESCRIPTOR_L1_SMALL_SIZE",
+                    "node": "Var"
+                  }
+                }
+              },
+              "node": "BinOp",
+              "op": ">>",
+              "right": {
+                "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+                "node": "Var"
+              }
+            },
+            {
+              "node": "Deref",
+              "ptr": {
+                "name": "count",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "MIN2",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "unmapCount",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "vaddr",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "left": {
+              "name": "unmapCount",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "<<",
+            "right": {
+              "name": "MMU_DESCRIPTOR_L2_SMALL_SHIFT",
+              "node": "Var"
+            }
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "vaddr",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "count",
+              "node": "Var"
+            },
+            "index": {
+              "node": "IntLit",
+              "value": 0
+            },
+            "node": "Index"
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "name": "unmapCount",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "count",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "name": "unmapCount",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsUnmapL1Invalid",
+  "parameters": [
+    [
+      "vaddr",
+      "vaddr_t *vaddr"
+    ],
+    [
+      "count",
+      "UINT32 *count"
+    ]
+  ],
+  "return_type": "UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "unmapCount",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

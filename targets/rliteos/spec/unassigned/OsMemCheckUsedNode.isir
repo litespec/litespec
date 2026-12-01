@@ -22,15 +22,24 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemCheckUsedNode
     action:
-    - (write startNode (add (read pool) 238))
-    - (write endNode (sub (add (read pool) (field (field (read pool) info) totalSize))
-      3))
+    - (write startNode (add pool 234))
+    - (write endNode (sub (add pool (mem_read mem (add (add (read pool) 0) 1))) 3))
     - (write doneFlag 0)
-    - (write doneFlag (MemCheckUsedNode (read pool) (read node) (read startNode) (read
-      endNode)))
+    - (write doneFlag (MemCheckUsedNode pool node (read startNode) (read endNode)))
+    notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule
+      emission | unsupported-op: unknown-operator: call ''MemCheckUsedNode'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''LOS_NOK'' (not
+      a module register/input); unknown-register: read of ''LOS_OK'' (not a module
+      register/input)'
   inputs:
   - name: pool
     direction: input
@@ -38,6 +47,45 @@ module:
   - name: node
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_NOK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: MemCheckUsedNode
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -60,4 +108,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

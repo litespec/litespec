@@ -26,25 +26,38 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: LOS_MemRealloc
     action:
-    - (OsHookCall (read LOS_HOOK_TYPE_MEM_REALLOC) (read pool) (read ptr) (read size))
-    - (write size 2)
-    - (LOS_MemFree (read pool) (read ptr))
-    - (write poolHead (read pool))
+    - (OsHookCall LOS_HOOK_TYPE_MEM_REALLOC pool ptr size)
+    - (LOS_MemFree pool ptr)
+    - (write poolHead pool)
     - (write node 0)
     - (write newPtr 0)
-    - (LOS_SpinLockSave AddrOf(target=Field(base=Var(name='poolHead'), name='spinlock'))
-      AddrOf(target=Var(name='intSave')))
-    - (write ptr (OsGetRealPtr (read pool) (read ptr)))
-    - (read __break__)
-    - (write node (sub (UINTPTR (read ptr)) 3))
-    - (read __break__)
-    - (write newPtr (OsMemRealloc (read pool) (read ptr) (read node) (read size) (read
-      intSave)))
-    - (LOS_SpinUnlockRestore AddrOf(target=Field(base=Var(name='poolHead'), name='spinlock'))
-      (read intSave))
+    - (LOS_SpinLockSave (add (read poolHead) 233) (read intSave))
+    - (write node (sub ptr 3))
+    - (write newPtr (OsMemRealloc pool ptr (read node) size (read intSave)))
+    - (LOS_SpinUnlockRestore (add (read poolHead) 233) (read intSave))
+    notes: 'control-flow-flattened: Conditional, DoWhile — guards dropped by single-rule
+      emission | unsupported-op: unknown-operator: call ''OsHookCall'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''LOS_HOOK_TYPE_MEM_REALLOC''
+      (not a module register/input); write-to-input: ''size'' (C params are mutable;
+      ISIR inputs are not); unknown-operator: call ''LOS_MemAlloc'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''LOS_MemFree'' (no
+      uninterpreted functions in the InterScope DSL); unknown-operator: call ''LOS_SpinLockSave''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''OsGetRealPtr''
+      (no uninterpreted functions in the InterScope DSL); write-to-input: ''ptr''
+      (C params are mutable; ISIR inputs are not); unknown-register: read of ''__break__''
+      (not a module register/input); unknown-operator: call ''UINTPTR'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''OsMemRealloc'' (no
+      uninterpreted functions in the InterScope DSL); unknown-operator: call ''LOS_SpinUnlockRestore''
+      (no uninterpreted functions in the InterScope DSL)'
   inputs:
   - name: pool
     direction: input
@@ -55,6 +68,159 @@ module:
   - name: size
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_HOOK_TYPE_MEM_REALLOC
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_MemAlloc
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_MemFree
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinLockSave
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_SpinUnlockRestore
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsGetRealPtr
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsHookCall
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemCheckUsedNode
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsMemRealloc
+    arity: 5
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    - name: a4
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __break__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -69,6 +235,15 @@ module:
     - sig_node
     - sig_newPtr
     - sig_intSave
+  conc_abstraction:
+    context: both
+    threads:
+    - task
+    - isr
+    rely: locked_state stable under environment
+    guarantee: locked_state invariant preserved
+    atomic_actions: []
+    notes: derived from 0 atomic action(s) + spin-lock section
   properties:
   - name: post_0
     kind: safety
@@ -78,4 +253,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

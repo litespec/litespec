@@ -1,0 +1,44 @@
+{
+  "effect": {
+    "expr": {
+      "args": [
+        {
+          "name": "LOS_HOOK_TYPE_TASK_SWITCHEDIN",
+          "node": "Var"
+        },
+        {
+          "name": "newTask",
+          "node": "Var"
+        },
+        {
+          "name": "runTask",
+          "node": "Var"
+        }
+      ],
+      "name": "OsHookCall",
+      "node": "Call"
+    },
+    "node": "ExprStmt"
+  },
+  "format": "litespec-lir/1",
+  "function": "SchedSwitchCheck",
+  "parameters": [
+    [
+      "runTask",
+      "LosTaskCB *runTask"
+    ],
+    [
+      "newTask",
+      "LosTaskCB *newTask"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

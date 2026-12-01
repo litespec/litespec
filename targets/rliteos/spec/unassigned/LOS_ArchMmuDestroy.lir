@@ -1,0 +1,31 @@
+{
+  "effect": {
+    "expr": {
+      "name": "LOS_OK",
+      "node": "Var"
+    },
+    "node": "Return"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_ArchMmuDestroy",
+  "parameters": [
+    [
+      "archMmu",
+      "LosArchMmu *archMmu"
+    ]
+  ],
+  "return_type": "STATUS_T",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "page",
+      "LosVmPage"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

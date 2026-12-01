@@ -1,0 +1,569 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_taskSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinLock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "taskCB",
+              "node": "Var"
+            }
+          ],
+          "name": "OsSchedPolicyIsEDF",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "AddrOf",
+                "target": {
+                  "base": {
+                    "name": "taskCB",
+                    "node": "Var"
+                  },
+                  "name": "sp",
+                  "node": "Field"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "sched",
+                "node": "Var"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "sched",
+                    "node": "Var"
+                  },
+                  "name": "finishTime",
+                  "node": "Field"
+                },
+                "node": "Compare",
+                "op": "<=",
+                "right": {
+                  "name": "currTime",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "cond": {
+                      "left": {
+                        "base": {
+                          "name": "taskCB",
+                          "node": "Var"
+                        },
+                        "name": "timeSlice",
+                        "node": "Field"
+                      },
+                      "node": "Compare",
+                      "op": ">=",
+                      "right": {
+                        "node": "IntLit",
+                        "value": 0
+                      }
+                    },
+                    "else_": {
+                      "node": "Skip"
+                    },
+                    "node": "Conditional",
+                    "then": {
+                      "items": [
+                        {
+                          "expr": {
+                            "args": [
+                              {
+                                "node": "IntLit",
+                                "value": 0
+                              },
+                              {
+                                "base": {
+                                  "name": "taskCB",
+                                  "node": "Var"
+                                },
+                                "name": "taskID",
+                                "node": "Field"
+                              },
+                              {
+                                "base": {
+                                  "name": "taskCB",
+                                  "node": "Var"
+                                },
+                                "name": "taskName",
+                                "node": "Field"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "left": {
+                                      "name": "currTime",
+                                      "node": "Var"
+                                    },
+                                    "node": "BinOp",
+                                    "op": "-",
+                                    "right": {
+                                      "base": {
+                                        "name": "sched",
+                                        "node": "Var"
+                                      },
+                                      "name": "finishTime",
+                                      "node": "Field"
+                                    }
+                                  }
+                                ],
+                                "name": "OS_SYS_CYCLE_TO_US",
+                                "node": "Call"
+                              }
+                            ],
+                            "name": "PrintExcInfo",
+                            "node": "Call"
+                          },
+                          "node": "ExprStmt"
+                        }
+                      ],
+                      "node": "Sequence"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "taskCB",
+                        "node": "Var"
+                      },
+                      "name": "timeSlice",
+                      "node": "Field"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "base": {
+                    "name": "sched",
+                    "node": "Var"
+                  },
+                  "name": "flags",
+                  "node": "Field"
+                },
+                "node": "Compare",
+                "op": "=",
+                "right": {
+                  "name": "EDF_WAIT_FOREVER",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "base": {
+                          "name": "taskCB",
+                          "node": "Var"
+                        },
+                        "name": "taskStatus",
+                        "node": "Field"
+                      },
+                      "node": "BinOp",
+                      "op": "&",
+                      "right": {
+                        "left": {
+                          "node": "IntLit",
+                          "value": -1
+                        },
+                        "node": "BinOp",
+                        "op": "^",
+                        "right": {
+                          "name": "OS_TASK_STATUS_PEND_TIME",
+                          "node": "Var"
+                        }
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "taskCB",
+                        "node": "Var"
+                      },
+                      "name": "taskStatus",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "name": "EDF_UNUSED",
+                      "node": "Var"
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "sched",
+                        "node": "Var"
+                      },
+                      "name": "flags",
+                      "node": "Field"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "taskCB",
+            "node": "Var"
+          },
+          "name": "taskStatus",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tempStatus",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "tempStatus",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "left": {
+              "name": "OS_TASK_STATUS_PEND_TIME",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "|",
+            "right": {
+              "name": "OS_TASK_STATUS_DELAY",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "base": {
+                    "name": "taskCB",
+                    "node": "Var"
+                  },
+                  "name": "taskStatus",
+                  "node": "Field"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "left": {
+                    "node": "IntLit",
+                    "value": -1
+                  },
+                  "node": "BinOp",
+                  "op": "^",
+                  "right": {
+                    "left": {
+                      "left": {
+                        "name": "OS_TASK_STATUS_PENDING",
+                        "node": "Var"
+                      },
+                      "node": "BinOp",
+                      "op": "|",
+                      "right": {
+                        "name": "OS_TASK_STATUS_PEND_TIME",
+                        "node": "Var"
+                      }
+                    },
+                    "node": "BinOp",
+                    "op": "|",
+                    "right": {
+                      "name": "OS_TASK_STATUS_DELAY",
+                      "node": "Var"
+                    }
+                  }
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "base": {
+                  "name": "taskCB",
+                  "node": "Var"
+                },
+                "name": "taskStatus",
+                "node": "Field"
+              }
+            },
+            {
+              "cond": {
+                "left": {
+                  "name": "tempStatus",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "&",
+                "right": {
+                  "name": "OS_TASK_STATUS_PEND_TIME",
+                  "node": "Var"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "base": {
+                          "name": "taskCB",
+                          "node": "Var"
+                        },
+                        "name": "taskStatus",
+                        "node": "Field"
+                      },
+                      "node": "BinOp",
+                      "op": "|",
+                      "right": {
+                        "name": "OS_TASK_STATUS_TIMEOUT",
+                        "node": "Var"
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "taskCB",
+                        "node": "Var"
+                      },
+                      "name": "taskStatus",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "node": "AddrOf",
+                          "target": {
+                            "base": {
+                              "name": "taskCB",
+                              "node": "Var"
+                            },
+                            "name": "pendList",
+                            "node": "Field"
+                          }
+                        }
+                      ],
+                      "name": "LOS_ListDelete",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "node": "IntLit",
+                      "value": 0
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "taskCB",
+                        "node": "Var"
+                      },
+                      "name": "taskMux",
+                      "node": "Field"
+                    }
+                  },
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "taskCB",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "OsTaskWakeClearPendMask",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "cond": {
+                "node": "Not",
+                "operand": {
+                  "left": {
+                    "name": "tempStatus",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "name": "OS_TASK_STATUS_SUSPENDED",
+                    "node": "Var"
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "rq",
+                          "node": "Var"
+                        },
+                        {
+                          "name": "taskCB",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "taskCB_ops_enqueue",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "node": "IntLit",
+                      "value": 1
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "base": {
+                        "name": "needSched",
+                        "node": "Var"
+                      },
+                      "index": {
+                        "node": "IntLit",
+                        "value": 0
+                      },
+                      "node": "Index"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_taskSpin",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_SpinUnlock",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "SchedTimeoutTaskWake",
+  "parameters": [
+    [
+      "rq",
+      "SchedRunqueue *rq"
+    ],
+    [
+      "currTime",
+      "UINT64 currTime"
+    ],
+    [
+      "taskCB",
+      "LosTaskCB *taskCB"
+    ],
+    [
+      "needSched",
+      "BOOL *needSched"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/sched/los_sched.c"
+  },
+  "state_vars": [
+    [
+      "sched",
+      "SchedEDF"
+    ],
+    [
+      "tempStatus",
+      "UINT16"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

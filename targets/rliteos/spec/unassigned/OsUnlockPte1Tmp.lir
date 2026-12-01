@@ -1,0 +1,42 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "lock",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "intSave",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsUnlockPte1Tmp",
+  "parameters": [
+    [
+      "lock",
+      "SPIN_LOCK_S *lock"
+    ],
+    [
+      "intSave",
+      "UINT32 intSave"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -1,0 +1,133 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "left": {
+            "args": [
+              {
+                "name": "KERNEL_ASPACE_BASE",
+                "node": "Var"
+              }
+            ],
+            "name": "__builtin_clz",
+            "node": "Call"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "n",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "MMU_DESCRIPTOR_TTBCR_PD0",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "name": "n",
+            "node": "Var"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ttbcr",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "args": [],
+              "name": "OsArmReadTtbr0",
+              "node": "Call"
+            }
+          ],
+          "name": "OsArmWriteTtbr1",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ISB",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "ttbcr",
+              "node": "Var"
+            }
+          ],
+          "name": "OsArmWriteTtbcr",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ISB",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "OsArmWriteTtbr0",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "ISB",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsArchMmuInitPerCPU",
+  "parameters": [],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "n",
+      "UINT32"
+    ],
+    [
+      "ttbcr",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

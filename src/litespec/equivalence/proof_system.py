@@ -137,8 +137,7 @@ def _check_c_to_lir(c_source, lir) -> CheckResult:
         return CheckResult(
             status="pass",
             reports=[
-                f"c_to_lir: {name} → LIR ({size} node(s)); impure (calls/memory/loops) — "
-                f"{checked} conformance facet(s) checked against C (field/call/target multisets, control shapes)"
+                f"c_to_lir: {name} → LIR ({size} node(s)); impure (calls/memory/loops) — {checked} conformance facet(s) checked against C (field/call/target multisets, control shapes)"
             ],
         )
     return CheckResult(
@@ -286,7 +285,7 @@ def _isir_rule_semantics(lir, isir) -> tuple[list[str], list[str]]:
     target diverges from the expected value (catches tampered rules).
     Returns ``(reports, errors)``.
     """
-    from litespec.interscope.isir.emission import effect_to_actions, set_emission_context
+    from litespec.interscope.isir.emission import collect_uninterpreted_calls, effect_to_actions, set_emission_context
 
     reports: list[str] = []
     errors: list[str] = []
@@ -305,6 +304,9 @@ def _isir_rule_semantics(lir, isir) -> tuple[list[str], list[str]]:
 
     param_names = [n for n, _ in (lir.parameters or [])]
     set_emission_context(state_names=lir_state, input_names=param_names)
+    # Register the module's uninterpreted constants so the LIR-side rendering
+    # matches the emitted ISIR (unknown reads render as bare constants).
+    collect_uninterpreted_calls(lir.effect)
     expected = [tuple(_parse_s_expr(s)) for s in effect_to_actions(lir.effect)]
 
     def translate(node):

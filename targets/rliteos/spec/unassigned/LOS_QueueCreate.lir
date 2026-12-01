@@ -1,0 +1,731 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "queueCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "unusedQueue",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "queue",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "queueName",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "flags",
+          "node": "Var"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "queueID",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_ERRNO_QUEUE_CREAT_PTR_NULL",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "maxMsgSize",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": ">",
+          "right": {
+            "left": {
+              "name": "OS_NULL_SHORT",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "-",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_ERRNO_QUEUE_SIZE_TOO_BIG",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "name": "len",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "name": "maxMsgSize",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_ERRNO_QUEUE_PARA_ISZERO",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "maxMsgSize",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "msgSize",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "m_aucSysMem1",
+              "node": "Var"
+            },
+            {
+              "left": {
+                "args": [
+                  {
+                    "name": "len",
+                    "node": "Var"
+                  }
+                ],
+                "name": "UINT32",
+                "node": "Call"
+              },
+              "node": "BinOp",
+              "op": "*",
+              "right": {
+                "name": "msgSize",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_MemAlloc",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "queue",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "queue",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "LOS_ERRNO_QUEUE_CREATE_NO_MEMORY",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "SCHEDULER_LOCK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_freeQueueList",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_ListEmpty",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "intSave",
+                    "node": "Var"
+                  }
+                ],
+                "name": "SCHEDULER_UNLOCK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [],
+                "name": "OsQueueCheckHook",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "m_aucSysMem1",
+                    "node": "Var"
+                  },
+                  {
+                    "name": "queue",
+                    "node": "Var"
+                  }
+                ],
+                "name": "LOS_MemFree",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "LOS_ERRNO_QUEUE_CB_UNAVAILABLE",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "name": "g_freeQueueList",
+                "node": "Var"
+              }
+            }
+          ],
+          "name": "LOS_DL_LIST_FIRST",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "unusedQueue",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "unusedQueue",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_ListDelete",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "unusedQueue",
+              "node": "Var"
+            }
+          ],
+          "name": "GET_QUEUE_LIST",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "queueCB",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "len",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "queueCB",
+            "node": "Var"
+          },
+          "name": "queueLen",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "msgSize",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "queueCB",
+            "node": "Var"
+          },
+          "name": "queueSize",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "queue",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "queueCB",
+            "node": "Var"
+          },
+          "name": "queueHandle",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "OS_QUEUE_INUSED",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "queueCB",
+            "node": "Var"
+          },
+          "name": "queueState",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "queueCB",
+              "node": "Var"
+            },
+            "name": "readWriteableCnt",
+            "node": "Field"
+          },
+          "index": {
+            "name": "OS_QUEUE_READ",
+            "node": "Var"
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "name": "len",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "queueCB",
+              "node": "Var"
+            },
+            "name": "readWriteableCnt",
+            "node": "Field"
+          },
+          "index": {
+            "name": "OS_QUEUE_WRITE",
+            "node": "Var"
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "queueCB",
+            "node": "Var"
+          },
+          "name": "queueHead",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "queueCB",
+            "node": "Var"
+          },
+          "name": "queueTail",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "readWriteList",
+                  "node": "Field"
+                },
+                "index": {
+                  "name": "OS_QUEUE_READ",
+                  "node": "Var"
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "name": "LOS_ListInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "base": {
+                    "name": "queueCB",
+                    "node": "Var"
+                  },
+                  "name": "readWriteList",
+                  "node": "Field"
+                },
+                "index": {
+                  "name": "OS_QUEUE_WRITE",
+                  "node": "Var"
+                },
+                "node": "Index"
+              }
+            }
+          ],
+          "name": "LOS_ListInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "queueCB",
+                  "node": "Var"
+                },
+                "name": "memList",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "LOS_ListInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "base": {
+                "name": "queueCB",
+                "node": "Var"
+              },
+              "name": "queueID",
+              "node": "Field"
+            },
+            {
+              "base": {
+                "args": [],
+                "name": "OsCurrTaskGet",
+                "node": "Call"
+              },
+              "name": "taskEntry",
+              "node": "Field"
+            }
+          ],
+          "name": "OsQueueDbgUpdateHook",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "SCHEDULER_UNLOCK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "queueCB",
+            "node": "Var"
+          },
+          "name": "queueID",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "queueID",
+            "node": "Var"
+          },
+          "index": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Index"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "LOS_HOOK_TYPE_QUEUE_CREATE",
+              "node": "Var"
+            },
+            {
+              "name": "queueCB",
+              "node": "Var"
+            }
+          ],
+          "name": "OsHookCall",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_QueueCreate",
+  "parameters": [
+    [
+      "queueName",
+      "CHAR *queueName"
+    ],
+    [
+      "len",
+      "UINT16 len"
+    ],
+    [
+      "queueID",
+      "UINT32 *queueID"
+    ],
+    [
+      "flags",
+      "UINT32 flags"
+    ],
+    [
+      "maxMsgSize",
+      "UINT16 maxMsgSize"
+    ]
+  ],
+  "return_type": "LITE_OS_SEC_TEXT_INIT UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/ipc/los_queue.c"
+  },
+  "state_vars": [
+    [
+      "queueCB",
+      "LosQueueCB"
+    ],
+    [
+      "intSave",
+      "UINT32"
+    ],
+    [
+      "unusedQueue",
+      "LOS_DL_LIST"
+    ],
+    [
+      "queue",
+      "UINT8"
+    ],
+    [
+      "msgSize",
+      "UINT16"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

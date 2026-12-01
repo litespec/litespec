@@ -1,0 +1,51 @@
+{
+  "effect": {
+    "expr": {
+      "args": [
+        {
+          "node": "IntLit",
+          "value": 0
+        },
+        {
+          "name": "__FUNCTION__",
+          "node": "Var"
+        },
+        {
+          "name": "__LINE__",
+          "node": "Var"
+        },
+        {
+          "base": {
+            "node": "Deref",
+            "ptr": {
+              "name": "tmpNode",
+              "node": "Var"
+            }
+          },
+          "name": "magic",
+          "node": "Field"
+        }
+      ],
+      "name": "PRINT_ERR",
+      "node": "Call"
+    },
+    "node": "ExprStmt"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemMagicCheckPrint",
+  "parameters": [
+    [
+      "tmpNode",
+      "struct OsMemNodeHead **tmpNode"
+    ]
+  ],
+  "return_type": "VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -1,0 +1,227 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "i",
+                    "node": "Var"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "tmpNode",
+                        "node": "Var"
+                      },
+                      "name": "linkReg",
+                      "node": "Field"
+                    },
+                    "index": {
+                      "name": "i",
+                      "node": "Var"
+                    },
+                    "node": "Index"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "i",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "LOS_RECORD_LR_CNT",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "name": "i",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "i",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "IntLit",
+              "value": 0
+            }
+          ],
+          "name": "PRINTK",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "node": "IntLit",
+                    "value": 0
+                  },
+                  {
+                    "name": "i",
+                    "node": "Var"
+                  },
+                  {
+                    "base": {
+                      "base": {
+                        "name": "preNode",
+                        "node": "Var"
+                      },
+                      "name": "linkReg",
+                      "node": "Field"
+                    },
+                    "index": {
+                      "name": "i",
+                      "node": "Var"
+                    },
+                    "node": "Index"
+                  }
+                ],
+                "name": "PRINTK",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "i",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "LOS_RECORD_LR_CNT",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "name": "i",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "i",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemNodeBacktraceInfo",
+  "parameters": [
+    [
+      "tmpNode",
+      "const struct OsMemNodeHead *tmpNode"
+    ],
+    [
+      "preNode",
+      "const struct OsMemNodeHead *preNode"
+    ]
+  ],
+  "return_type": "STATIC VOID",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "i",
+      "Int"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

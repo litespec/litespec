@@ -15,6 +15,11 @@ def set_type_model(tm: TypeModel) -> None:
     _TM = tm
 
 
+def current_type_model() -> TypeModel:
+    """The active type model (used by ISIR emission for layout derivation)."""
+    return _TM
+
+
 def int_type() -> str:
     """The port's word type (fixed-width, target-driven), from the active model.
 

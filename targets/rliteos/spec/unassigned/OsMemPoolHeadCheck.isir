@@ -22,39 +22,161 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: size
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: node
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: sentinel
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemPoolHeadCheck
     action:
     - (write tmpNode 0)
     - (write flag 0)
-    - (PRINT_ERR 0 (read pool) (read __FUNCTION__) (read __LINE__))
+    - (PRINT_ERR 0 pool __FUNCTION__ __LINE__)
     - (write index 0)
     - (write index (add (read index) 1))
-    - (write tmpNode (select (field (read pool) freeList) (read index)))
-    - (write tmpNode (field (read tmpNode) next))
+    - (write tmpNode (mem_read mem (add (add (read pool) 10) (read index))))
+    - (write tmpNode (mem_read mem (add (read tmpNode) 4)))
     - (write flag 1)
-    - (PRINT_ERR 0 (read index) (read tmpNode) (field (field (field (read tmpNode)
-      header) ptr) prev) (field (read tmpNode) prev) (field (read tmpNode) next))
-    - (read __goto_OUT)
-    - (read __label_OUT)
-    - (PRINTK 0 (read pool) (field (field (read pool) info) totalSize))
+    - (PRINT_ERR 0 (read index) (read tmpNode) (mem_read mem (add (add (add (read
+      tmpNode) 0) 1) 3)) (mem_read mem (add (read tmpNode) 3)) (mem_read mem (add
+      (read tmpNode) 4)))
+    - (PRINTK 0 pool (mem_read mem (add (add (read pool) 0) 1)))
+    notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
+      emission | unsupported-op: unknown-operator: call ''PRINT_ERR'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''__FUNCTION__''
+      (not a module register/input); unknown-register: read of ''__LINE__'' (not a
+      module register/input); unknown-register: read of ''__goto_OUT'' (not a module
+      register/input); unknown-register: read of ''__label_OUT'' (not a module register/input);
+      unknown-operator: call ''PRINTK'' (no uninterpreted functions in the InterScope
+      DSL)'
   inputs:
   - name: pool
     direction: input
     type: bits<32>
+  functions:
+  - name: OsMemFreeListNodeCheck
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINTK
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINT_ERR
+    arity: 6
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    - name: a4
+      type: bits<32>
+    - name: a5
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __FUNCTION__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __LINE__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __goto_OUT
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __label_OUT
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
       source: LIR
       target: ISIR
       map_expr: lambda sigma. { sig_tmpNode := sigma.tmpNode, sig_index := sigma.index,
-        sig_flag := sigma.flag }
+        sig_flag := sigma.flag, sig_size := sigma.size, sig_node := sigma.node, sig_sentinel
+        := sigma.sentinel }
       totality: true
       notes: null
     signals:
     - sig_tmpNode
     - sig_index
     - sig_flag
+    - sig_size
+    - sig_node
+    - sig_sentinel
   properties:
   - name: post_0
     kind: safety
@@ -64,4 +186,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

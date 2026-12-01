@@ -1,0 +1,94 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lock",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "AddrOf",
+          "target": {
+            "base": {
+              "name": "archMmu",
+              "node": "Var"
+            },
+            "name": "lock",
+            "node": "Field"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "lock",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "lock",
+              "node": "Var"
+            },
+            {
+              "name": "intSave",
+              "node": "Var"
+            }
+          ],
+          "name": "LOS_SpinLockSave",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "lock",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsGetPteLock",
+  "parameters": [
+    [
+      "archMmu",
+      "LosArchMmu *archMmu"
+    ],
+    [
+      "paddr",
+      "PADDR_T paddr"
+    ],
+    [
+      "intSave",
+      "UINT32 *intSave"
+    ]
+  ],
+  "return_type": "STATIC SPIN_LOCK_S *",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/arch/arm/arm/src/los_arch_mmu.c"
+  },
+  "state_vars": [
+    [
+      "lock",
+      "SPIN_LOCK_S"
+    ],
+    [
+      "vmPage",
+      "LosVmPage"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

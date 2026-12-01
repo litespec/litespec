@@ -1,0 +1,391 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "name": "pool",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "poolHead",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "newNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "endNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "poolHead",
+              "node": "Var"
+            },
+            {
+              "node": "IntLit",
+              "value": 234
+            },
+            {
+              "node": "IntLit",
+              "value": 0
+            },
+            {
+              "node": "IntLit",
+              "value": 234
+            }
+          ],
+          "name": "memset_s",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "node": "AddrOf",
+              "target": {
+                "base": {
+                  "name": "poolHead",
+                  "node": "Var"
+                },
+                "name": "spinlock",
+                "node": "Field"
+              }
+            }
+          ],
+          "name": "LOS_SpinInit",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "pool",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "poolHead",
+              "node": "Var"
+            },
+            "name": "info",
+            "node": "Field"
+          },
+          "name": "pool",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "size",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "poolHead",
+              "node": "Var"
+            },
+            "name": "info",
+            "node": "Field"
+          },
+          "name": "totalSize",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 2
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "poolHead",
+              "node": "Var"
+            },
+            "name": "info",
+            "node": "Field"
+          },
+          "name": "attr",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "pool",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 234
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "newNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "size",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "-",
+            "right": {
+              "node": "IntLit",
+              "value": 234
+            }
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "node": "IntLit",
+            "value": 3
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "newNode",
+            "node": "Var"
+          },
+          "name": "sizeAndFlag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "newNode",
+              "node": "Var"
+            },
+            "name": "ptr",
+            "node": "Field"
+          },
+          "name": "prev",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 2882395322
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "newNode",
+            "node": "Var"
+          },
+          "name": "magic",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "pool",
+              "node": "Var"
+            },
+            {
+              "name": "newNode",
+              "node": "Var"
+            }
+          ],
+          "name": "OsMemFreeNodeAdd",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "left": {
+            "left": {
+              "name": "pool",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "name": "size",
+              "node": "Var"
+            }
+          },
+          "node": "BinOp",
+          "op": "-",
+          "right": {
+            "node": "IntLit",
+            "value": 3
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "endNode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 2882395322
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "endNode",
+            "node": "Var"
+          },
+          "name": "magic",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "endNode",
+            "node": "Var"
+          },
+          "name": "sizeAndFlag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "newNode",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "base": {
+              "name": "endNode",
+              "node": "Var"
+            },
+            "name": "ptr",
+            "node": "Field"
+          },
+          "name": "prev",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "base": {
+              "name": "endNode",
+              "node": "Var"
+            },
+            "name": "sizeAndFlag",
+            "node": "Field"
+          },
+          "node": "BinOp",
+          "op": "|",
+          "right": {
+            "node": "IntLit",
+            "value": 2147483648
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "base": {
+            "name": "endNode",
+            "node": "Var"
+          },
+          "name": "sizeAndFlag",
+          "node": "Field"
+        }
+      },
+      {
+        "expr": {
+          "name": "LOS_OK",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "OsMemPoolInit",
+  "parameters": [
+    [
+      "pool",
+      "VOID *pool"
+    ],
+    [
+      "size",
+      "UINT32 size"
+    ]
+  ],
+  "return_type": "STATIC UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/mem/tlsf/los_memory.c"
+  },
+  "state_vars": [
+    [
+      "poolHead",
+      "OsMemPoolHead"
+    ],
+    [
+      "newNode",
+      "OsMemNodeHead"
+    ],
+    [
+      "endNode",
+      "OsMemNodeHead"
+    ],
+    [
+      "resize",
+      "UINT32"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

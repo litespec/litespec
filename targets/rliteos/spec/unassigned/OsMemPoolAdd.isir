@@ -22,19 +22,33 @@ module:
     kind: register
     type: bits<32>
     initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
   rules:
   - name: OsMemPoolAdd
     action:
-    - (write nextPool (read g_poolHead))
-    - (write curPool (read g_poolHead))
-    - (write poolEnd (add (UINTPTR (read nextPool)) (LOS_MemPoolSizeGet (read nextPool))))
-    - (PRINT_ERR 0 (read pool) (add (UINTPTR (read pool)) (read size)) (read nextPool)
-      (add (UINTPTR (read nextPool)) (LOS_MemPoolSizeGet (read nextPool))))
+    - (write nextPool g_poolHead)
+    - (write curPool g_poolHead)
+    - (write poolEnd (add (read nextPool) (LOS_MemPoolSizeGet (read nextPool))))
+    - (PRINT_ERR 0 pool (add pool size) (read nextPool) (add (read nextPool) (LOS_MemPoolSizeGet
+      (read nextPool))))
     - (write curPool (read nextPool))
     - (write nextPool (field (read nextPool) nextPool))
-    - (write g_poolHead (read pool))
-    - (write (field (read curPool) nextPool) (read pool))
-    - (write (field (read pool) nextPool) 0)
+    - (write (field (read curPool) nextPool) pool)
+    - (write (field pool nextPool) 0)
+    notes: 'control-flow-flattened: Conditional, While — guards dropped by single-rule
+      emission | unsupported-op: unknown-register: read of ''g_poolHead'' (not a module
+      register/input); unknown-operator: call ''UINTPTR'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''LOS_MemPoolSizeGet'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''PRINT_ERR'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''LOS_NOK'' (not
+      a module register/input); write-to-unknown: ''g_poolHead''; field-offset-unknown:
+      no word offset for Field target; unknown-register: read of ''LOS_OK'' (not a
+      module register/input)'
   inputs:
   - name: pool
     direction: input
@@ -42,6 +56,69 @@ module:
   - name: size
     direction: input
     type: bits<32>
+  functions:
+  - name: LOS_MemPoolSizeGet
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_NOK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINT_ERR
+    arity: 5
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    - name: a4
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: g_poolHead
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
   abstraction:
     relation:
       name: alpha
@@ -64,4 +141,5 @@ module:
   proof_obligations:
   - property: post_0
     status: unproved
-    engine: model_checking
+    engine: theorem_proving
+    backend: acl2

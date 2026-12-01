@@ -1,0 +1,59 @@
+{
+  "effect": {
+    "expr": {
+      "args": [
+        {
+          "name": "queueID",
+          "node": "Var"
+        },
+        {
+          "name": "bufferAddr",
+          "node": "Var"
+        },
+        {
+          "node": "AddrOf",
+          "target": {
+            "name": "bufferSize",
+            "node": "Var"
+          }
+        },
+        {
+          "name": "timeout",
+          "node": "Var"
+        }
+      ],
+      "name": "LOS_QueueReadCopy",
+      "node": "Call"
+    },
+    "node": "Return"
+  },
+  "format": "litespec-lir/1",
+  "function": "LOS_QueueRead",
+  "parameters": [
+    [
+      "queueID",
+      "UINT32 queueID"
+    ],
+    [
+      "bufferAddr",
+      "VOID *bufferAddr"
+    ],
+    [
+      "bufferSize",
+      "UINT32 bufferSize"
+    ],
+    [
+      "timeout",
+      "UINT32 timeout"
+    ]
+  ],
+  "return_type": "LITE_OS_SEC_TEXT UINT32",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "third_party/liteos/kernel/base/ipc/los_queue.c"
+  },
+  "state_vars": [],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}
