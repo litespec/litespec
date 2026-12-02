@@ -1,0 +1,231 @@
+isir_version: '0.1'
+module:
+  name: VfsPermissionCheck
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: uid
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: tmpMode
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: VfsPermissionCheck
+    action:
+    - (write uid (mem_read mem (add (OsCurrUserGet ) 1)))
+    - (write tmpMode fileMode)
+    - (write tmpMode (shr (read tmpMode) USER_MODE_SHIFT))
+    - (write tmpMode (shr (read tmpMode) GROUP_MODE_SHIFT))
+    - (write tmpMode (and (read tmpMode) (or (or READ_OP WRITE_OP) EXEC_OP)))
+    - (write tmpMode 0)
+    - (write tmpMode (or (read tmpMode) EXEC_OP))
+    - (write tmpMode (or (read tmpMode) EXEC_OP))
+    - (write tmpMode (or (read tmpMode) WRITE_OP))
+    - (write tmpMode (or (read tmpMode) READ_OP))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''OsCurrUserGet'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''USER_MODE_SHIFT''
+      (not a module register/input); unknown-register: read of ''GROUP_MODE_SHIFT''
+      (not a module register/input); unknown-register: read of ''READ_OP'' (not a
+      module register/input); unknown-register: read of ''WRITE_OP'' (not a module
+      register/input); unknown-register: read of ''EXEC_OP'' (not a module register/input)'
+  inputs:
+  - name: fuid
+    direction: input
+    type: bits<32>
+  - name: fgid
+    direction: input
+    type: bits<32>
+  - name: fileMode
+    direction: input
+    type: bits<32>
+  - name: accMode
+    direction: input
+    type: int
+  functions:
+  - name: CAP_DAC_EXECUTE
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: CAP_DAC_READ_SEARCH
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: CAP_DAC_WRITE
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: EXEC_OP
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: GROUP_MODE_SHIFT
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: IsCapPermit
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_CheckInGroups
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: MODE_IXUGO
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OsCurrUserGet
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: READ_OP
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: S_ISDIR
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: USER_MODE_SHIFT
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: WRITE_OP
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: uint
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_uid := sigma.uid, sig_tmpMode := sigma.tmpMode
+        }
+      totality: true
+      notes: null
+    signals:
+    - sig_uid
+    - sig_tmpMode
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: 'true'
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

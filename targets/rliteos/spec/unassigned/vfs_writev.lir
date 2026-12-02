@@ -1,0 +1,547 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "buf",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "buflen",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "name": "iov",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "node": "BinOp",
+          "op": "or",
+          "right": {
+            "left": {
+              "name": "iovcnt",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": ">",
+            "right": {
+              "name": "IOV_MAX",
+              "node": "Var"
+            }
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "VFS_ERROR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "body": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "left": {
+                    "name": "SSIZE_MAX",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "-",
+                  "right": {
+                    "name": "buflen",
+                    "node": "Var"
+                  }
+                },
+                "node": "Compare",
+                "op": "<",
+                "right": {
+                  "base": {
+                    "base": {
+                      "name": "iov",
+                      "node": "Var"
+                    },
+                    "index": {
+                      "name": "i",
+                      "node": "Var"
+                    },
+                    "node": "Index"
+                  },
+                  "name": "iov_len",
+                  "node": "Field"
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "args": [
+                        {
+                          "name": "EINVAL",
+                          "node": "Var"
+                        }
+                      ],
+                      "name": "set_errno",
+                      "node": "Call"
+                    },
+                    "node": "ExprStmt"
+                  },
+                  {
+                    "expr": {
+                      "name": "VFS_ERROR",
+                      "node": "Var"
+                    },
+                    "node": "Return"
+                  }
+                ],
+                "node": "Sequence"
+              }
+            },
+            {
+              "expr": {
+                "left": {
+                  "name": "buflen",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "+",
+                "right": {
+                  "base": {
+                    "base": {
+                      "name": "iov",
+                      "node": "Var"
+                    },
+                    "index": {
+                      "name": "i",
+                      "node": "Var"
+                    },
+                    "node": "Index"
+                  },
+                  "name": "iov_len",
+                  "node": "Field"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "buflen",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "guard": {
+          "left": {
+            "name": "i",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "iovcnt",
+            "node": "Var"
+          }
+        },
+        "init": {
+          "expr": {
+            "node": "IntLit",
+            "value": 0
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "name": "i",
+        "node": "ForC",
+        "step": {
+          "expr": {
+            "left": {
+              "name": "i",
+              "node": "Var"
+            },
+            "node": "BinOp",
+            "op": "+",
+            "right": {
+              "node": "IntLit",
+              "value": 1
+            }
+          },
+          "node": "Assign",
+          "target": {
+            "name": "i",
+            "node": "Var"
+          }
+        },
+        "type": "Nat"
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "buflen",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "buflen",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "*",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "totallen",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "totallen",
+              "node": "Var"
+            }
+          ],
+          "name": "malloc",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "buf",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "buf",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "name": "VFS_ERROR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "buf",
+              "node": "Var"
+            },
+            {
+              "name": "totallen",
+              "node": "Var"
+            },
+            {
+              "name": "iov",
+              "node": "Var"
+            },
+            {
+              "name": "iovcnt",
+              "node": "Var"
+            }
+          ],
+          "name": "iov_trans_to_buf",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "ret",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "ret",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<=",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "args": [
+                  {
+                    "name": "buf",
+                    "node": "Var"
+                  }
+                ],
+                "name": "free",
+                "node": "Call"
+              },
+              "node": "ExprStmt"
+            },
+            {
+              "expr": {
+                "name": "VFS_ERROR",
+                "node": "Var"
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "ret",
+              "node": "Var"
+            }
+          ],
+          "name": "ssize_t",
+          "node": "Call"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "bytestowrite",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "cond": {
+            "left": {
+              "name": "offset",
+              "node": "Var"
+            },
+            "node": "Compare",
+            "op": "=",
+            "right": {
+              "node": "IntLit",
+              "value": 0
+            }
+          },
+          "else_": {
+            "args": [
+              {
+                "name": "fd",
+                "node": "Var"
+              },
+              {
+                "name": "buf",
+                "node": "Var"
+              },
+              {
+                "name": "bytestowrite",
+                "node": "Var"
+              },
+              {
+                "node": "Deref",
+                "ptr": {
+                  "name": "offset",
+                  "node": "Var"
+                }
+              }
+            ],
+            "name": "pwrite",
+            "node": "Call"
+          },
+          "node": "Ternary",
+          "then": {
+            "args": [
+              {
+                "name": "fd",
+                "node": "Var"
+              },
+              {
+                "name": "buf",
+                "node": "Var"
+              },
+              {
+                "name": "bytestowrite",
+                "node": "Var"
+              }
+            ],
+            "name": "write",
+            "node": "Call"
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "totalbyteswritten",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "buf",
+              "node": "Var"
+            }
+          ],
+          "name": "free",
+          "node": "Call"
+        },
+        "node": "ExprStmt"
+      },
+      {
+        "expr": {
+          "name": "totalbyteswritten",
+          "node": "Var"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "vfs_writev",
+  "parameters": [
+    [
+      "fd",
+      "int fd"
+    ],
+    [
+      "iov",
+      "const struct iovec *iov"
+    ],
+    [
+      "iovcnt",
+      "int iovcnt"
+    ],
+    [
+      "offset",
+      "off_t *offset"
+    ]
+  ],
+  "return_type": "ssize_t",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "/Users/user/Documents/deepseek-harness/default-workspace/litespec/litespec/third_party/liteos/fs/vfs/operation/vfs_writev.c"
+  },
+  "state_vars": [
+    [
+      "i",
+      "Int"
+    ],
+    [
+      "ret",
+      "Int"
+    ],
+    [
+      "buf",
+      "Int"
+    ],
+    [
+      "buflen",
+      "Nat"
+    ],
+    [
+      "bytestowrite",
+      "Nat"
+    ],
+    [
+      "totalbyteswritten",
+      "ssize_t"
+    ],
+    [
+      "totallen",
+      "Nat"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

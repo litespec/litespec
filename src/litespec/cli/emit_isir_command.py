@@ -45,7 +45,7 @@ def emit_isir_command(argv: list[str]) -> int:
         _src_dir = _P(args.file).resolve().parent
         _include_names: set[str] = set()
 
-        def _collect_includes(node) -> None:
+        def _collect_includes(node) -> set[str]:
             for child in node.named_children:
                 if child.type == "preproc_include" and child.named_children:
                     path_node = child.named_children[0]
@@ -53,16 +53,44 @@ def emit_isir_command(argv: list[str]) -> int:
                     if text and not text.startswith("<"):
                         _include_names.add(text.strip('"'))
                 _collect_includes(child)
+            return _include_names
 
-        _collect_includes(parse_c(source))
         from glob import glob as _glob
 
-        for name in sorted(_include_names):
+        # System headers the word model needs struct layouts from (Path A's
+        # sys/uio.h case): the include resolver falls back to built-in typedef
+        # text when the header exists outside third_party/liteos.
+        system_typedefs = {
+            "sys/uio.h": b"typedef struct { void *iov_base; size_t iov_len; } iovec;",
+            "los_process_pri.h": (
+                b"typedef struct { UINT32 userID; UINT32 effUserID; UINT32 gid; "
+                b"UINT32 effGid; UINT32 groupNumber; UINT32 groups[1]; } User;"
+            ),
+        }
+
+        def _resolve_include(name: str) -> bytes | None:
             candidates = [str(_src_dir / name)] + sorted(_glob(f"third_party/liteos/**/{name}", recursive=True))
             for candidate in candidates:
                 if _P(candidate).is_file():
-                    extra_headers.append(_P(candidate).read_bytes())
-                    break
+                    return _P(candidate).read_bytes()
+            return system_typedefs.get(name)
+
+        # Transitive resolution (bounded): the .c's headers pull their own
+        # quoted includes (Path A's vnode.h case), up to a depth of 3.
+        pending: list[bytes] = [source]
+        seen: set[str] = set()
+        for _ in range(3):
+            batch = pending
+            pending = []
+            for text in batch:
+                for name in sorted(_collect_includes(parse_c(text))):
+                    if name in seen:
+                        continue
+                    seen.add(name)
+                    resolved = _resolve_include(name)
+                    if resolved is not None:
+                        extra_headers.append(resolved)
+                        pending.append(resolved)
 
     register_struct_layout(source, extra_sources=extra_headers or None)
 

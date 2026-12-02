@@ -2,18 +2,19 @@
 # install.sh — the sole installation entry point for LiteSpec.
 #
 # Idempotent. Creates a uv-managed Python environment and installs the InterScope
-# dependency (clone → verify → pin → its own deps) by default.
+# dependency (clone → verify → its own deps) by default.
 #
-# The sandbox-portable C/Rust/QEMU toolchain (clang/lld, armv7a-none-eabi Rust
-# target, gn, qemu-system-arm) lives under .tools/ and is activated by
-# scripts/dev-env.sh. Because the host filesystem is read-only outside the
-# workspace, these are workspace-local .deb-extracted equivalents, not apt
-# installs; `--toolchain` verifies them.
+# The sandbox-portable C/Rust/QEMU toolchain (clang/lld, armv7a-none-eabi and
+# riscv64gc-unknown-none-elf Rust targets, gn, qemu-system-{arm,riscv64}) lives
+# under .tools/ and is activated by scripts/dev-env.sh. Because the host
+# filesystem is read-only outside the workspace, these are workspace-local
+# .deb-extracted equivalents, not apt installs; `--toolchain` verifies them.
+# ACL2 (the strict prover gate) is provisioned separately via Homebrew.
 #
 # Flags:
 #   (none)             Python environment + InterScope (default)
 #   --python-only      Python environment only
-#   --interscope       InterScope: clone → pin → Python deps → proof toolchains
+#   --interscope       InterScope: clone → Python deps → proof toolchains
 #                      (unless --skip-toolchains) → smoke verify. Idempotent —
 #                      re-run it to resume a partial install.
 #   --skip-toolchains  with --interscope: skip the opam/Kōika/ACL2 toolchains
@@ -89,7 +90,7 @@ case "$MODE" in
     log "creating uv environment (python ${PY_VERSION})"
     uv sync --extra dev --python "${PY_VERSION}"
     log "python environment ready: ${ROOT}/.venv"
-    log "installing InterScope (clone → verify → pin → deps)"
+    log "installing InterScope (clone → verify → deps)"
     bash "$ROOT/scripts/interscope.sh" $IS_FLAGS || warn "InterScope install failed; run ./install.sh --interscope to retry"
     ;;
   python)
@@ -109,6 +110,10 @@ case "$MODE" in
       log "portable toolchain incomplete — installing (.tools/ + .rustsysroot)"
       bash "$ROOT/scripts/toolchain.sh" || warn "portable toolchain install failed (see messages above)"
     fi
+    if command -v rustup >/dev/null 2>&1 && ! rustup target list --installed 2>/dev/null | grep -q riscv64gc-unknown-none-elf; then
+      log "installing the riscv64gc-unknown-none-elf rust-std (the RISC-V boot)"
+      rustup target add riscv64gc-unknown-none-elf || warn "riscv64 target add failed"
+    fi
     log "verifying portable toolchain:"
     for p in .tools/bin/clang .tools/bin/ld.lld .tools/qemu-root/usr/bin/qemu-system-arm .tools/bin/gn; do
       if [ -x "$p" ] || [ -f "$p" ]; then
@@ -121,6 +126,16 @@ case "$MODE" in
       log "  ok: armv7a-none-eabi rust-std ($ROOT/../.rustsysroot)"
     else
       warn "  missing: armv7a-none-eabi rust-std ($ROOT/../.rustsysroot)"
+    fi
+    if command -v qemu-system-riscv64 >/dev/null 2>&1 || [ -f .tools/qemu-root/usr/bin/qemu-system-riscv64 ]; then
+      log "  ok: qemu-system-riscv64 (the RISC-V boot)"
+    else
+      warn "  missing: qemu-system-riscv64 (the RISC-V boot gate skips without it)"
+    fi
+    if command -v acl2 >/dev/null 2>&1; then
+      log "  ok: acl2 (the strict prover gate; Homebrew)"
+    else
+      warn "  missing: acl2 — install via Homebrew for the strict prover gate"
     fi
     log "activate with: source scripts/dev-env.sh"
     warn "components are workspace-local .deb-extracted equivalents (host /usr is read-only)"

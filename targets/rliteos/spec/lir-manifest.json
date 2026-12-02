@@ -84,6 +84,7 @@
     "unassigned/FilepPoll.lir": "1db285df20d865f2ef77bc5ddfdfb4f06bb958f4d3bc9ceb2e9582276bd40527",
     "unassigned/FilepRead.lir": "1d466f4dcae438747b07bbaf8627c227e0bdc56374aa1b98ba02ce1ff6b701b9",
     "unassigned/FilepWrite.lir": "ac159c8212ee5bd2b099b4662270c59ccc4b8a7be9ff9f1883bd36ca663ea5b6",
+    "unassigned/ForceUmountDev.lir": "f1733ee14cb5973b8a8357fca390dd5dd85c600c108551e8039ce79c0c332f4b",
     "unassigned/GetFilepOps.lir": "49a306584f8db6f71f8f234d9fc9e3667603ff7d84dd1fb18258f5117800a861",
     "unassigned/IsConsoleOccupied.lir": "c3f582561247501137b068f2510ac69157e2ffdeadee6822f1c0eef29b1d0769",
     "unassigned/IsNeedContinue.lir": "74ca3d7486b9400da1e40c7fb07c3d3932a6ec4f42a437c266964a033ac40178",
@@ -298,10 +299,15 @@
     "unassigned/UserEndOfRead.lir": "e5a437009bde558b4a6d454189ecf451faab7e120ed36b65a565d9c1b42db0fa",
     "unassigned/UserFilepRead.lir": "2d83f129f9d94916099d43348ca03f0524a9d0a51929b3e5266d64cfb5095a8b",
     "unassigned/UserShellCheckUDRL.lir": "11ae3bfc8b35514ae67eae5c89804645114349622e830f4ff366fd6ef0296bd9",
+    "unassigned/VfsPermissionCheck.lir": "6f66e1c5f85ab3bf35097d097c8bdb304ab184adc10c30345e8ece4e10218f34",
+    "unassigned/VfsVnodePermissionCheck.lir": "e6ebca625d7d4b9ea7670906fd349c3b0e55c7611bd3e9b77b4e114d6c34dad8",
     "unassigned/WriteToTerminal.lir": "83452066042bab3dcac76f2c6008f0effc980a1e837f9c346fd0469b5f1e000e",
     "unassigned/is_nonblock.lir": "9fc1fd936908ee5b6aea3a980ad90f13f2e23be07324a8abc19603e9ae73833f",
+    "unassigned/los_vfs_init.lir": "d4c18946fa01b2eea871fe6272bee41fa863b3aedb7a58cb2ceef41a30226db2",
     "unassigned/system_console_deinit.lir": "53643d3a557d1aac00786c9993f00731146078cccfc47b43be429f0864f23960",
-    "unassigned/system_console_init.lir": "2af10cc194bdff6d8ca25ab781b13eef0d039406724951ea34788c23d9e7b0d4"
+    "unassigned/system_console_init.lir": "2af10cc194bdff6d8ca25ab781b13eef0d039406724951ea34788c23d9e7b0d4",
+    "unassigned/vfs_readv.lir": "4450767ae7629407e8ba1d73b30db9aeb976008d2adb234526903907ac067bc8",
+    "unassigned/vfs_writev.lir": "2eba583740796a2d6568f5ae46bc3146eb18446cf873f59ced83916408bbcb65"
   },
   "format": "litespec-lir-manifest/1"
 }

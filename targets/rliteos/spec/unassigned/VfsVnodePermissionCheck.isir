@@ -1,0 +1,88 @@
+isir_version: '0.1'
+module:
+  name: VfsVnodePermissionCheck
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: fuid
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: fgid
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: fileMode
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: VfsVnodePermissionCheck
+    action:
+    - (write fuid (mem_read mem (add (read node) 3)))
+    - (write fgid (mem_read mem (add (read node) 4)))
+    - (write fileMode (mem_read mem (add (read node) 5)))
+    notes: 'unsupported-op: unknown-operator: call ''VfsPermissionCheck'' (no uninterpreted
+      functions in the InterScope DSL)'
+  inputs:
+  - name: node
+    direction: input
+    type: bits<32>
+  - name: accMode
+    direction: input
+    type: int
+  functions:
+  - name: VfsPermissionCheck
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_fuid := sigma.fuid, sig_fgid := sigma.fgid, sig_fileMode
+        := sigma.fileMode }
+      totality: true
+      notes: null
+    signals:
+    - sig_fuid
+    - sig_fgid
+    - sig_fileMode
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: 'true'
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

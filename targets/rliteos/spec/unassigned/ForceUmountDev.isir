@@ -1,0 +1,299 @@
+isir_version: '0.1'
+module:
+  name: ForceUmountDev
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: ret
+    kind: register
+    type: int
+    initial: 0
+  - name: origin
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: flist
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mnt
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: ForceUmountDev
+    action:
+    - (write origin 0)
+    - (write flist (read tg_filelist))
+    - (sem_wait (addr (field (read flist) fl_sem)))
+    - (VnodeHold )
+    - (write mnt (GetDevMountPoint dev))
+    - (VnodeDrop )
+    - (sem_post (addr (field (read flist) fl_sem)))
+    - (write origin (mem_read mem (add (read mnt) 2)))
+    - (FileDisableAndClean (read mnt))
+    - (VnodeTryFreeAll (read mnt))
+    - (write ret (mnt_ops_Unmount (read mnt) (read dev)))
+    - (PRINT_ERR 0 (read ret) errno)
+    - (LOS_ListDelete (add (read mnt) 0))
+    - (free (read mnt))
+    - (mem_write mem (add (read origin) 16) 0)
+    - (mem_write mem (add (read origin) 12) (and (mem_read mem (add (read origin)
+      12)) (xor -1 VNODE_FLAG_MOUNT_ORIGIN)))
+    - (VnodeDrop )
+    - (sem_post (addr (field (read flist) fl_sem)))
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-register: read of ''tg_filelist'' (not a module register/input);
+      unknown-register: read of ''EINVAL'' (not a module register/input); unknown-operator:
+      call ''sem_wait'' (no uninterpreted functions in the InterScope DSL); field-offset-unknown:
+      no word address for &Field; unknown-operator: call ''VnodeHold'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''GetDevMountPoint''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''VnodeDrop''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''sem_post''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''ENXIO'' (not a module register/input); unknown-operator: call ''FileDisableAndClean''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''VnodeTryFreeAll''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''mnt_ops_Unmount''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''PRINT_ERR''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''errno'' (not a module register/input); unknown-operator: call ''LOS_ListDelete''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''free''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''VNODE_FLAG_MOUNT_ORIGIN'' (not a module register/input); unknown-register:
+      read of ''OK'' (not a module register/input)'
+  inputs:
+  - name: dev
+    direction: input
+    type: bits<32>
+  functions:
+  - name: EINVAL
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: ENXIO
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: FileDisableAndClean
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: GetDevMountPoint
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_ListDelete
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINT_ERR
+    arity: 3
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VNODE_FLAG_MOUNT_ORIGIN
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VnodeDrop
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VnodeHold
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VnodeTryFreeAll
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: errno
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: free
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: mnt_ops_Unmount
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: sem_post
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: sem_wait
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: tg_filelist
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_ret := sigma.ret, sig_origin := sigma.origin,
+        sig_flist := sigma.flist, sig_mnt := sigma.mnt }
+      totality: true
+      notes: null
+    signals:
+    - sig_ret
+    - sig_origin
+    - sig_flist
+    - sig_mnt
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: 'true'
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

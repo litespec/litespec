@@ -438,9 +438,11 @@ specs:
     performance: []
   verification:
     targets:
-    - tool: isir_itp
+    - tool: acl2
       level: primary
-      description: ISIR specifications discharged by InterScope via model checking
+      description: 'requirement-LIR ISIR discharge: REQ_rhfs_{block,quorum_001,quorum_002,typestate}_001
+        emit to targets/rliteos/spec/rhfs_lir/*.isir and pass the strict ACL2 gate
+        (all properties hold, zero skipped actions)'
       verification_status: approximate
     properties: []
     refinement: []

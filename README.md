@@ -12,12 +12,13 @@ C source ──► LIR ──► Rust ──► ISIR ──► InterScope (ITP /
 ISIR proof obligations are discharged by [InterScope](https://github.com/ywci/interscope).
 
 It lowers real LiteOS-A / OpenHarmony kernel code (task, scheduler, timer, mutex,
-memory, IPC, and the ARM arch-MMU) to a word-addressable Rust port (`rliteos`),
+memory, IPC, the ARM arch-MMU, and the VFS operations) to a word-addressable
+Rust port (`rliteos`),
 with layered equivalence checking over five seams
 (C↔LIR, LIR↔Unsafe, Unsafe↔Safe, LIR↔ISIR, Safe↔ISIR) and
 arch-neutral interface contracts for cross-arch (ARM/x86/RISC-V) conformance.
 
-## 🔭 LIR
+## 🧱 LIR
 
 **LIR** (LiteSpec Intermediate Representation) is the central IR between the C
 source and the Rust port. Its semantics is a labelled transition system
@@ -74,16 +75,18 @@ ramfs, RHFS, driver domain, kernel/user boundary, process/thread model).
 Requirement LIR actions are generated into `spec/requirements/lir/` by
 `./run.sh requirements-lir`, and the target crates are implemented spec-first
 against them — hal-core → hal-arch-{arm,riscv,x86} → driver cores
-(uart/timer/intc) → driver-domain registry → vfs-core → ramfs → block-bridge →
-rhfs — each with a conformance suite pinning compile, behavior, and LIR
-traceability (`tests/integration/test_*.py`).
+(uart/timer/intc/gpio/dma/flash) → driver-domain registry → vfs-core → ramfs →
+block-bridge → rhfs → kernel_mm → process → vmm → uffd → io_uring → ebpf_lite →
+resource-limits — each with a conformance suite pinning compile, behavior, and
+LIR traceability (`tests/integration/test_*.py`), plus cross-domain wiring
+suites and the Path A extraction of real LiteOS-A VFS functions.
 
 ## 📦 Install
 
 ```bash
 ./install.sh                    # full install: Python env (uv) + Rust toolchain + InterScope
 ./install.sh --python-only      # just the Python environment (uv)
-./install.sh --interscope       # InterScope (clone → pin → deps → proof toolchains → smoke verify)
+./install.sh --interscope       # InterScope (clone → deps → proof toolchains → smoke verify)
 ./install.sh --interscope --skip-toolchains   # InterScope without opam/Kōika/ACL2
 ./install.sh --toolchain        # verify the workspace toolchain; install anything missing
 ./install.sh --clean            # clean build artifacts
@@ -93,8 +96,10 @@ traceability (`tests/integration/test_*.py`).
 
 Flags outside this surface are rejected with exit 2.
 
-The portable toolchain (clang/lld, `armv7a-none-eabi` Rust, qemu) is activated
-with `source scripts/dev-env.sh`.
+The portable toolchain (clang/lld, `armv7a-none-eabi` and
+`riscv64gc-unknown-none-elf` Rust stds, qemu for ARM + RISC-V) is activated
+with `source scripts/dev-env.sh`; ACL2 (the strict ISIR prover gate) is
+provisioned separately via Homebrew.
 
 ## 🛠️ Commands
 
@@ -115,6 +120,7 @@ auto-activated for the commands that need it.
 | **Target** (delegates to `targets/<port>/run.sh`) | |
 | `build` | emit → compile → assemble → link → `build/<port>.elf` |
 | `qemu` | build + boot in QEMU |
+| `riscv-qemu` | build + boot the RISC-V QEMU `virt` image (`targets/rliteos/run-riscv.sh`) |
 | `asm` | assemble the arch `.S` files |
 | `clean` | caches + artifacts + `third_party/` (keeps `.venv`/`.tools`); `--all` = full repo reset |
 

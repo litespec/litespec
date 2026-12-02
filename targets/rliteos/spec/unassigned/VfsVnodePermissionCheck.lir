@@ -1,0 +1,111 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "base": {
+            "name": "node",
+            "node": "Var"
+          },
+          "name": "uid",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "fuid",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "node",
+            "node": "Var"
+          },
+          "name": "gid",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "fgid",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "base": {
+            "name": "node",
+            "node": "Var"
+          },
+          "name": "mode",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "fileMode",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "args": [
+            {
+              "name": "fuid",
+              "node": "Var"
+            },
+            {
+              "name": "fgid",
+              "node": "Var"
+            },
+            {
+              "name": "fileMode",
+              "node": "Var"
+            },
+            {
+              "name": "accMode",
+              "node": "Var"
+            }
+          ],
+          "name": "VfsPermissionCheck",
+          "node": "Call"
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "VfsVnodePermissionCheck",
+  "parameters": [
+    [
+      "node",
+      "const struct Vnode *node"
+    ],
+    [
+      "accMode",
+      "int accMode"
+    ]
+  ],
+  "return_type": "int",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "/Users/user/Documents/deepseek-harness/default-workspace/litespec/litespec/third_party/liteos/fs/vfs/operation/vfs_other.c"
+  },
+  "state_vars": [
+    [
+      "fuid",
+      "uint"
+    ],
+    [
+      "fgid",
+      "uint"
+    ],
+    [
+      "fileMode",
+      "uint"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

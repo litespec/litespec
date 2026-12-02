@@ -107,3 +107,34 @@ specs:
     - expression: in_flight ⊆ allocated
       description: in_flight ⊆ allocated
     performance: []
+- id: REQ_dma_impl_001
+  title: The DMA core is implemented; bindings stay per-ISA
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_dma.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/drivers/dma/core.rs (no_std)
+      — the portable state machine over a DmaRegisterSet trait: start_transfer programs
+      src/dst/len and starts the engine (a start while in flight is rejected — windows
+      never overlap), the completion copies exactly len words (the LIR''s transferred
+      counter) and raises exactly one IRQ, acknowledged once with no refire.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: dma_windows_never_overlap
+      description: no transfer starts while one is in flight
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'dma core suite: 3 tests discharge the exact-len copy with single-ack
+        IRQ, in-flight window rejection, and the per-transfer counter'
+      verification_status: approximate
+    properties: []
+    refinement: []

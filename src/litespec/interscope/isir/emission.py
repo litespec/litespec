@@ -276,6 +276,10 @@ def _addr_of(expr: Expr) -> str | None:
         base_addr = _addr_of(expr.base)
         if base_addr is None and isinstance(expr.base, Var):
             base_addr = render_isir_expr(expr.base)
+        if base_addr is None and isinstance(expr.base, Call):
+            # A pointer-returning call (e.g. OsCurrUserGet) IS an address in the
+            # word model: the field reads at (call + offset).
+            base_addr = render_isir_expr(expr.base)
         offset = _field_offset_of(expr.base, expr.name)
         if base_addr is None or offset is None:
             return None

@@ -1,0 +1,69 @@
+isir_version: '0.1'
+module:
+  name: REQ_rhfs_typestate_001
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: w_persisted
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: committed
+    kind: register
+    type: bool
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: REQ_rhfs_typestate_001
+    action:
+    - Guard(cond=Compare(op='>=', left=Var(name='w_persisted'), right=Var(name='W')))
+    - (write committed true)
+  functions:
+  - name: W
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_w_persisted := sigma.w_persisted, sig_committed
+        := sigma.committed }
+      totality: true
+      notes: null
+    signals:
+    - sig_w_persisted
+    - sig_committed
+  directives:
+  - type: assume
+    name: pre_0
+    expression: w_persisted >= W
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: committed = true
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

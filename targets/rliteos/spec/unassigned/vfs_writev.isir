@@ -1,0 +1,242 @@
+isir_version: '0.1'
+module:
+  name: vfs_writev
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: i
+    kind: register
+    type: int
+    initial: 0
+  - name: ret
+    kind: register
+    type: int
+    initial: 0
+  - name: buf
+    kind: register
+    type: int
+    initial: 0
+  - name: buflen
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: bytestowrite
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: totalbyteswritten
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: totallen
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: vfs_writev
+    action:
+    - (write buf 0)
+    - (write buflen 0)
+    - (write i 0)
+    - (write i (add (read i) 1))
+    - (set_errno EINVAL)
+    - (write buflen (add (read buflen) (mem_read mem (add (add (read iov) (read i))
+      1))))
+    - (write totallen (mul (read buflen) 1))
+    - (write buf (malloc (read totallen)))
+    - (write ret (iov_trans_to_buf (read buf) (read totallen) iov iovcnt))
+    - (free (read buf))
+    - (write bytestowrite (ssize_t (read ret)))
+    - (write totalbyteswritten (ite (eq offset 0) (write fd (read buf) (read bytestowrite))
+      (pwrite fd (read buf) (read bytestowrite) (mem_read mem offset))))
+    - (free (read buf))
+    notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
+      emission | unsupported-op: unknown-register: read of ''VFS_ERROR'' (not a module
+      register/input); unknown-operator: call ''set_errno'' (no uninterpreted functions
+      in the InterScope DSL); unknown-register: read of ''EINVAL'' (not a module register/input);
+      unknown-operator: call ''malloc'' (no uninterpreted functions in the InterScope
+      DSL); unknown-operator: call ''iov_trans_to_buf'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''free'' (no uninterpreted functions
+      in the InterScope DSL); unknown-operator: call ''ssize_t'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''pwrite'' (no uninterpreted
+      functions in the InterScope DSL)'
+  inputs:
+  - name: fd
+    direction: input
+    type: int
+  - name: iov
+    direction: input
+    type: bits<32>
+  - name: iovcnt
+    direction: input
+    type: int
+  - name: offset
+    direction: input
+    type: bits<32>
+  functions:
+  - name: EINVAL
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: IOV_MAX
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: SSIZE_MAX
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VFS_ERROR
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: free
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: iov_trans_to_buf
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: malloc
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: pwrite
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: set_errno
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: ssize_t
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_i := sigma.i, sig_ret := sigma.ret, sig_buf :=
+        sigma.buf, sig_buflen := sigma.buflen, sig_bytestowrite := sigma.bytestowrite,
+        sig_totalbyteswritten := sigma.totalbyteswritten, sig_totallen := sigma.totallen
+        }
+      totality: true
+      notes: null
+    signals:
+    - sig_i
+    - sig_ret
+    - sig_buf
+    - sig_buflen
+    - sig_bytestowrite
+    - sig_totalbyteswritten
+    - sig_totallen
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: 'true'
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

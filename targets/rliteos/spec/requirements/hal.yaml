@@ -431,3 +431,39 @@ specs:
     targets: []
     properties: []
     refinement: []
+- id: REQ_hal_riscv_boot_001
+  title: The RISC-V QEMU virt live boot prints the boot line
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'DRIVER.md validation-order step 5, executed: the RISC-V reset vector
+      (arch/riscv64/start.S — stack setup, .bss zeroing, kmain call), the virt linker
+      script (board/riscv-virt.ld, BASE 0x80000000), and the boot harness (board/riscv_qemu_main.rs)
+      using the hal-arch-riscv SiFive console binding boot qemu-system-riscv64 -machine
+      virt and print ''hello from rliteos''. The UART base was corrected to 0x10000000
+      (QEMU virt''s uart0 — the parameter-injection principle: the board supplies
+      the address). targets/rliteos/run-riscv.sh reproduces the build.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: riscv_boot_line_printed
+      description: hello from rliteos on the virt serial console
+    invariants:
+    - expression: riscv_boot_artifacts_committed
+      description: start.S, linker, harness, and run-riscv.sh are committed
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: tests/integration/test_riscv_boot.py — builds via run-riscv.sh
+        and asserts the QEMU serial output (gated on qemu-system-riscv64 + the riscv64
+        target)
+      verification_status: approximate
+    properties: []
+    refinement: []

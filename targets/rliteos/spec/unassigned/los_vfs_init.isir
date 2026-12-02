@@ -1,0 +1,171 @@
+isir_version: '0.1'
+module:
+  name: los_vfs_init
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: retval
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: g_vfs_init
+    kind: register
+    type: bool
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: los_vfs_init
+    action:
+    - (write g_vfs_init false)
+    - (files_initialize )
+    - (files_initlist (read tg_filelist))
+    - (write retval (VnodesInit ))
+    - (PRINT_ERR 0 (read retval))
+    - (write retval (PathCacheInit ))
+    - (PRINT_ERR 0 (read retval))
+    - (write retval (VnodeHashInit ))
+    - (PRINT_ERR 0 (read retval))
+    - (write retval (VnodeDevInit ))
+    - (PRINT_ERR 0 (read retval))
+    - (write g_vfs_init true)
+    notes: 'control-flow-flattened: Conditional — guards dropped by single-rule emission
+      | unsupported-op: unknown-operator: call ''files_initialize'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''files_initlist''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''tg_filelist'' (not a module register/input); unknown-operator: call ''VnodesInit''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''PRINT_ERR''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''PathCacheInit''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''VnodeHashInit''
+      (no uninterpreted functions in the InterScope DSL); unknown-operator: call ''VnodeDevInit''
+      (no uninterpreted functions in the InterScope DSL)'
+  functions:
+  - name: LOS_OK
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PRINT_ERR
+    arity: 2
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: PathCacheInit
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VnodeDevInit
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VnodeHashInit
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VnodesInit
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: files_initialize
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: files_initlist
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: tg_filelist
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_retval := sigma.retval, sig_g_vfs_init := sigma.g_vfs_init
+        }
+      totality: true
+      notes: null
+    signals:
+    - sig_retval
+    - sig_g_vfs_init
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: 'true'
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

@@ -1,14 +1,14 @@
 //! RISC-V SiFive-style UART binding (`REQ_uart_tx_001`/`002`, `REQ_uart_rx_001`).
 //!
 //! SiFive UART: `txdata` at +0x00 (bit 31 = TX full), `rxdata` at +0x04
-//! (bit 31 = RX empty). MMIO base 0x1001_3000 for the QEMU `virt` board.
+//! (bit 31 = RX empty). MMIO base 0x1000_0000 for the QEMU `virt` board.
 //! Volatile access (`unsafe`) is confined to this crate.
 
 use hal_core::blocking::ConsoleBlocking;
 use hal_core::console::Console;
 use hal_core::error::HalResult;
 
-const UART0_BASE: usize = 0x1001_3000;
+const UART0_BASE: usize = 0x1000_0000;
 const TXDATA: usize = 0x00;
 const RXDATA: usize = 0x04;
 const TX_FULL: u32 = 1 << 31;

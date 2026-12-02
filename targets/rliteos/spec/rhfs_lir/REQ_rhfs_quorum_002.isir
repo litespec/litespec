@@ -1,0 +1,99 @@
+isir_version: '0.1'
+module:
+  name: REQ_rhfs_quorum_002
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: r_acks
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: repair_pending
+    kind: register
+    type: bool
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: REQ_rhfs_quorum_002
+    action:
+    - Guard(cond=Compare(op='>=', left=Var(name='r_acks'), right=Var(name='R')))
+    - (write repair_pending true)
+    notes: 'unsupported-op: unknown-operator: call ''max_version'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''replicas'' (not
+      a module register/input); write-to-unknown: ''returned'''
+  functions:
+  - name: R
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: max_version
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: replicas
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_r_acks := sigma.r_acks, sig_repair_pending :=
+        sigma.repair_pending }
+      totality: true
+      notes: null
+    signals:
+    - sig_r_acks
+    - sig_repair_pending
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: returned = max_version(replicas)
+  - name: post_1
+    kind: safety
+    expression:
+      kind: always
+      operand: replicas = K
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2
+  - property: post_1
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

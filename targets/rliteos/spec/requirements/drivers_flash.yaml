@@ -81,3 +81,34 @@ specs:
       expr: writes_before_erase = 0
       scope: driver
     performance: []
+- id: REQ_flash_impl_001
+  title: The flash core is implemented; bindings stay per-ISA
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_flash.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/drivers/flash/core.rs
+      (no_std) — the portable state machine over a FlashRegisterSet trait: erase is
+      block-aligned and idempotent (the LIR''s erased set), a re-erase clears the
+      block''s programmed pages, and programming requires the target block to be erased
+      (already-programmed pages are rejected).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: erased_subset_of_blocks
+      description: every erased block is within the device
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'flash core suite: 3 tests discharge aligned idempotent erase,
+        the erase-before-program rule, and re-erase reprogrammability'
+      verification_status: approximate
+    properties: []
+    refinement: []

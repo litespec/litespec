@@ -249,10 +249,11 @@ specs:
     line_range: []
     excerpt: ''
     context_note: 'Extraction provenance (Path A of the driver-utilization design):
-      third_party/liteos/fs/vfs/ provides the reference implementation — operation/vfs_read.c,
-      vfs_write.c, vfs_open.c, vfs_close.c, mount.c; include/vnode.h declares file_operations_vfs
-      and the vnode model. Function-linked extraction of these into this document
-      happens when the VFS port starts.'
+      third_party/liteos/fs/vfs/ provides the reference implementation — operation/vfs_readv.c,
+      vfs_writev.c (vfs_read, vfs_write, vfs_open, vfs_close live in vfs_other.c);
+      include/vnode.h declares file_operations_vfs and the vnode model. Path A EXECUTED:
+      vfs_readv and vfs_writev are extracted, lowered, and emitted as targets/rliteos/spec/unassigned/{vfs_readv,vfs_writev}.isir
+      — both pass the strict ACL2 gate (REQ_vfs_extract_001).'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -353,6 +354,40 @@ specs:
       level: primary
       description: 'rliteos-vfs-test host contract suite: 7 tests discharge the open/read/close/fd/errno/mount/path
         requirements'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_vfs_extract_001
+  title: 'Path A executed: vfs_readv and vfs_writev extracted and ISIR-proven'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vfs.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Path A of the driver-utilization design, executed and FULLY STRICT-GREEN:
+      vfs_readv, vfs_writev, los_vfs_init, VfsVnodePermissionCheck, VfsPermissionCheck,
+      ForceUmountDev (third_party/liteos/fs/vfs/) are function-linked extracted into
+      targets/rliteos/spec/unassigned/*.isir (+ .lir); ALL SIX pass the strict ACL2
+      gate (All properties hold, zero skipped actions). Enablers: the transitive include
+      resolver (depth 3), the system-typedef fallback (sys/uio.h iovec, los_process_pri.h
+      User), and call-base field addressing (a pointer-returning call such as OsCurrUserGet
+      IS an address — (OsCurrUserGet) effUserID renders as mem_read at call+offset).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: path_a_artifacts_proven = true
+      description: the extracted VFS artifacts pass the strict gate
+    performance: []
+  verification:
+    targets:
+    - tool: acl2
+      level: primary
+      description: all six Path A artifacts pass the strict ACL2 gate; byte-deterministic
+        re-emission pinned by tests/integration/test_path_a_extraction.py
       verification_status: approximate
     properties: []
     refinement: []

@@ -1,0 +1,535 @@
+{
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "base": {
+            "args": [],
+            "name": "OsCurrUserGet",
+            "node": "Call"
+          },
+          "name": "effUserID",
+          "node": "Field"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "uid",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "fileMode",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tmpMode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "name": "uid",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "fuid",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "items": [
+            {
+              "cond": {
+                "args": [
+                  {
+                    "name": "fgid",
+                    "node": "Var"
+                  }
+                ],
+                "name": "LOS_CheckInGroups",
+                "node": "Call"
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "name": "tmpMode",
+                        "node": "Var"
+                      },
+                      "node": "BinOp",
+                      "op": ">>",
+                      "right": {
+                        "name": "GROUP_MODE_SHIFT",
+                        "node": "Var"
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "tmpMode",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "name": "tmpMode",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": ">>",
+                "right": {
+                  "name": "USER_MODE_SHIFT",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "tmpMode",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "tmpMode",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "&",
+          "right": {
+            "left": {
+              "left": {
+                "name": "READ_OP",
+                "node": "Var"
+              },
+              "node": "BinOp",
+              "op": "|",
+              "right": {
+                "name": "WRITE_OP",
+                "node": "Var"
+              }
+            },
+            "node": "BinOp",
+            "op": "|",
+            "right": {
+              "name": "EXEC_OP",
+              "node": "Var"
+            }
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tmpMode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "args": [
+                {
+                  "name": "accMode",
+                  "node": "Var"
+                }
+              ],
+              "name": "uint",
+              "node": "Call"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "name": "tmpMode",
+              "node": "Var"
+            }
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "accMode",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 0
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tmpMode",
+          "node": "Var"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "fileMode",
+              "node": "Var"
+            }
+          ],
+          "name": "S_ISDIR",
+          "node": "Call"
+        },
+        "else_": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "CAP_DAC_EXECUTE",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "IsCapPermit",
+                  "node": "Call"
+                },
+                "node": "BinOp",
+                "op": "and",
+                "right": {
+                  "left": {
+                    "name": "fileMode",
+                    "node": "Var"
+                  },
+                  "node": "BinOp",
+                  "op": "&",
+                  "right": {
+                    "name": "MODE_IXUGO",
+                    "node": "Var"
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "name": "tmpMode",
+                        "node": "Var"
+                      },
+                      "node": "BinOp",
+                      "op": "|",
+                      "right": {
+                        "name": "EXEC_OP",
+                        "node": "Var"
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "tmpMode",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "cond": {
+                "left": {
+                  "args": [
+                    {
+                      "name": "CAP_DAC_EXECUTE",
+                      "node": "Var"
+                    }
+                  ],
+                  "name": "IsCapPermit",
+                  "node": "Call"
+                },
+                "node": "BinOp",
+                "op": "or",
+                "right": {
+                  "left": {
+                    "node": "Not",
+                    "operand": {
+                      "left": {
+                        "args": [
+                          {
+                            "name": "accMode",
+                            "node": "Var"
+                          }
+                        ],
+                        "name": "uint",
+                        "node": "Call"
+                      },
+                      "node": "BinOp",
+                      "op": "&",
+                      "right": {
+                        "name": "WRITE_OP",
+                        "node": "Var"
+                      }
+                    }
+                  },
+                  "node": "BinOp",
+                  "op": "and",
+                  "right": {
+                    "args": [
+                      {
+                        "name": "CAP_DAC_READ_SEARCH",
+                        "node": "Var"
+                      }
+                    ],
+                    "name": "IsCapPermit",
+                    "node": "Call"
+                  }
+                }
+              },
+              "else_": {
+                "node": "Skip"
+              },
+              "node": "Conditional",
+              "then": {
+                "items": [
+                  {
+                    "expr": {
+                      "left": {
+                        "name": "tmpMode",
+                        "node": "Var"
+                      },
+                      "node": "BinOp",
+                      "op": "|",
+                      "right": {
+                        "name": "EXEC_OP",
+                        "node": "Var"
+                      }
+                    },
+                    "node": "Assign",
+                    "target": {
+                      "name": "tmpMode",
+                      "node": "Var"
+                    }
+                  }
+                ],
+                "node": "Sequence"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "CAP_DAC_WRITE",
+              "node": "Var"
+            }
+          ],
+          "name": "IsCapPermit",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "name": "tmpMode",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "WRITE_OP",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "tmpMode",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "args": [
+            {
+              "name": "CAP_DAC_READ_SEARCH",
+              "node": "Var"
+            }
+          ],
+          "name": "IsCapPermit",
+          "node": "Call"
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "left": {
+                  "name": "tmpMode",
+                  "node": "Var"
+                },
+                "node": "BinOp",
+                "op": "|",
+                "right": {
+                  "name": "READ_OP",
+                  "node": "Var"
+                }
+              },
+              "node": "Assign",
+              "target": {
+                "name": "tmpMode",
+                "node": "Var"
+              }
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "cond": {
+          "left": {
+            "left": {
+              "args": [
+                {
+                  "name": "accMode",
+                  "node": "Var"
+                }
+              ],
+              "name": "uint",
+              "node": "Call"
+            },
+            "node": "BinOp",
+            "op": "&",
+            "right": {
+              "name": "tmpMode",
+              "node": "Var"
+            }
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "name": "accMode",
+            "node": "Var"
+          }
+        },
+        "else_": {
+          "node": "Skip"
+        },
+        "node": "Conditional",
+        "then": {
+          "items": [
+            {
+              "expr": {
+                "node": "IntLit",
+                "value": 0
+              },
+              "node": "Return"
+            }
+          ],
+          "node": "Sequence"
+        }
+      },
+      {
+        "expr": {
+          "node": "IntLit",
+          "value": 1
+        },
+        "node": "Return"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "function": "VfsPermissionCheck",
+  "parameters": [
+    [
+      "fuid",
+      "uint fuid"
+    ],
+    [
+      "fgid",
+      "uint fgid"
+    ],
+    [
+      "fileMode",
+      "uint fileMode"
+    ],
+    [
+      "accMode",
+      "int accMode"
+    ]
+  ],
+  "return_type": "int",
+  "source": {
+    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "file": "/Users/user/Documents/deepseek-harness/default-workspace/litespec/litespec/third_party/liteos/fs/vfs/operation/vfs_other.c"
+  },
+  "state_vars": [
+    [
+      "uid",
+      "uint"
+    ],
+    [
+      "tmpMode",
+      "mode_t"
+    ]
+  ],
+  "target": "liteos",
+  "type_model": "default",
+  "word_bits": 64
+}

@@ -1,0 +1,240 @@
+isir_version: '0.1'
+module:
+  name: vfs_readv
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: i
+    kind: register
+    type: int
+    initial: 0
+  - name: ret
+    kind: register
+    type: int
+    initial: 0
+  - name: buf
+    kind: register
+    type: int
+    initial: 0
+  - name: curbuf
+    kind: register
+    type: int
+    initial: 0
+  - name: bytestoread
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: totalbytesread
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: bytesleft
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: LOS_VFree
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: vfs_readv
+    action:
+    - (write buf 0)
+    - (write curbuf 0)
+    - (write totalbytesread 0)
+    - (write buf (pread_buf_and_check fd iov iovcnt (read totalbytesread) offset))
+    - (write curbuf (read buf))
+    - (write bytesleft (read totalbytesread))
+    - (write i 0)
+    - (write i (add (read i) 1))
+    - (write bytestoread (mem_read mem (add (add (read iov) (read i)) 1)))
+    - (write ret (LOS_CopyFromKernel (mem_read mem (add (add (read iov) (read i))
+      0)) (read bytesleft) (read curbuf) (read bytesleft)))
+    - (write bytesleft (read ret))
+    - (write ret (LOS_CopyFromKernel (mem_read mem (add (add (read iov) (read i))
+      0)) (read bytestoread) (read curbuf) (read bytestoread)))
+    - (write bytesleft (sub (read bytesleft) (sub (read bytestoread) (read ret))))
+    - (write bytesleft (sub (read bytesleft) (read bytestoread)))
+    - (write curbuf (add (read curbuf) (read bytestoread)))
+    - (free (read buf))
+    - (set_errno EFAULT)
+    notes: 'control-flow-flattened: Conditional, ForC — guards dropped by single-rule
+      emission | unsupported-op: unknown-operator: call ''pread_buf_and_check'' (no
+      uninterpreted functions in the InterScope DSL); unknown-register: read of ''__continue__''
+      (not a module register/input); unknown-operator: call ''LOS_CopyFromKernel''
+      (no uninterpreted functions in the InterScope DSL); unknown-register: read of
+      ''__goto_out'' (not a module register/input); unknown-register: read of ''__label_out''
+      (not a module register/input); unknown-operator: call ''free'' (no uninterpreted
+      functions in the InterScope DSL); unknown-operator: call ''set_errno'' (no uninterpreted
+      functions in the InterScope DSL); unknown-register: read of ''EFAULT'' (not
+      a module register/input); unknown-register: read of ''VFS_ERROR'' (not a module
+      register/input)'
+  inputs:
+  - name: fd
+    direction: input
+    type: int
+  - name: iov
+    direction: input
+    type: bits<32>
+  - name: iovcnt
+    direction: input
+    type: int
+  - name: offset
+    direction: input
+    type: bits<32>
+  functions:
+  - name: EFAULT
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: LOS_CopyFromKernel
+    arity: 4
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: VFS_ERROR
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __continue__
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __goto_out
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: __label_out
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: free
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: pread_buf_and_check
+    arity: 5
+    inputs:
+    - name: a0
+      type: bits<32>
+    - name: a1
+      type: bits<32>
+    - name: a2
+      type: bits<32>
+    - name: a3
+      type: bits<32>
+    - name: a4
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  - name: set_errno
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: stateful
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_i := sigma.i, sig_ret := sigma.ret, sig_buf :=
+        sigma.buf, sig_curbuf := sigma.curbuf, sig_bytestoread := sigma.bytestoread,
+        sig_totalbytesread := sigma.totalbytesread, sig_bytesleft := sigma.bytesleft,
+        sig_LOS_VFree := sigma.LOS_VFree }
+      totality: true
+      notes: null
+    signals:
+    - sig_i
+    - sig_ret
+    - sig_buf
+    - sig_curbuf
+    - sig_bytestoread
+    - sig_totalbytesread
+    - sig_bytesleft
+    - sig_LOS_VFree
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: 'true'
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2
