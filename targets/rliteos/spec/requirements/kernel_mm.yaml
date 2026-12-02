@@ -116,3 +116,36 @@ specs:
       guard: 'true'
       effect: seq { cursor' = advance_cursor(cursor) }
       context: thread
+- id: REQ_mm_impl_001
+  title: The kernel-side block pool is implemented; the extraction contract stays
+    the reference
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_mm.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/kernel_mm (no_std) — a
+      fixed block pool: alloc returns the smallest free block >= the request (first
+      fit on the size-ordered free list), free returns the block with double-free
+      rejection, and the free list stays ordered by size (the LIR''s free_list is
+      the observable). The extraction contracts (LOS_MemAlloc-derived) remain the
+      reference semantics the EC corpus discharges.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: free_list_ordered_by_size = true
+      description: the pool invariant holds
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'kernel_mm contract suite: 4 tests discharge first-fit allocation,
+        OOM honesty, free/reuse, and the ordered free list across churn'
+      verification_status: approximate
+    properties: []
+    refinement: []

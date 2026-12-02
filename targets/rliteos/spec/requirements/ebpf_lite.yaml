@@ -177,3 +177,35 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_ebpf_publish_001
+  title: Driver cores publish the named events their probes observe
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/ebpf_lite.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The event-publishing contract: the driver cores publish the named
+      kernel events the probe registry declares — the uart core''s receive path publishes
+      uart_rx (payload: the octet), the timer tick publishes timer_tick. A probe observes
+      the payload without mutation (REQ_ebpf_isolate_001); publishing is the only
+      path events enter the registry.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: events_enter_only_via_publish
+      description: the registry sees only published events
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'test_ebpf_uart_wiring.py — model-level wiring: the uart receive
+        path publishes uart_rx with the octet, and the attached probe reports it without
+        mutation'
+      verification_status: approximate
+    properties: []
+    refinement: []

@@ -13,7 +13,7 @@ module:
   extractor: litespec-requirements-yaml
 specs:
 - id: REQ_pt_status_001
-  title: rliteos has no process or thread support yet; this spec is requirements-only
+  title: The kernel-side process/thread core exists; user mode stays dormant
   category: requirement
   priority: high
   record_phase: phase_1
@@ -21,13 +21,13 @@ specs:
     file: requirements/process_thread.yaml
     line_range: []
     excerpt: ''
-    context_note: 'Current state (measured): the target has no scheduler, no task/thread
-      module, no process model and no user mode; the only artifact is the arch-level
-      context-switch scaffold targets/rliteos/arch/task_switch.S (save/restore r4-r11,
-      referenced by README.md). This document specifies the model; implementation
-      is not scheduled. The dangling references it grounds: driver specs use Ctx:
-      thread/isr, the driver domain''s concurrency machinery assumes task preemption,
-      and the RHFS/driver-domain revisit triggers wait on multi-process user mode.'
+    context_note: 'Current state (measured): targets/rliteos/process (no_std) implements
+      the kernel-side core — TCBs (stack_pointer first, the arch task_switch.S layout),
+      the task-state machine (Ready/Running/Blocked/Exited with legal transitions),
+      and round-robin scheduling with a rotation cursor; the arch-level context-switch
+      scaffold targets/rliteos/arch/task_switch.S preserves r4-r11 (REQ_pt_ctx_switch_001).
+      Still absent by design: user mode, real preemption, and the syscall seam — REQ_pt_process_001
+      and REQ_pt_revisit_001 keep the runtime unscheduled.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -259,7 +259,7 @@ specs:
       description: third_party/liteos @ 1b5d3de is the pinned reference
     performance: []
 - id: REQ_pt_impl_001
-  title: The process/thread spec is enforced by static guards; the runtime stays unscheduled
+  title: The kernel-side core is implemented; static guards and the runtime stay unscheduled
   category: requirement
   priority: high
   record_phase: phase_1
@@ -267,14 +267,14 @@ specs:
     file: requirements/process_thread.yaml
     line_range: []
     excerpt: ''
-    context_note: 'Implementation artifact: tests/integration/test_process_thread.py
-      enforces what the spec demands now — no scheduler/process implementation exists
-      (REQ_pt_status_001 holds), the task_switch.S scaffold preserves r4-r11 (REQ_pt_ctx_switch_001),
-      every Ctx: isr requirement LIR action across the corpus is non-blocking (REQ_pt_isr_001
-      — the LIR is the input to the policy check), the process seams stay dormant
-      (REQ_pt_process_001), and the two process_thread LIR actions parse/decompose
-      with artifacts. The scheduler/process runtime is deliberately not implemented
-      — the revisit condition (REQ_pt_revisit_001) is unreached.'
+    context_note: 'Implementation artifacts: targets/rliteos/process (the TCB/state/RR
+      core, 5-test suite) plus tests/integration/test_process_thread.py, which enforces
+      — the status record holds (kernel-side core exists, user mode dormant), the
+      task_switch.S scaffold preserves r4-r11 (REQ_pt_ctx_switch_001), every Ctx:
+      isr requirement LIR action across the corpus is non-blocking (REQ_pt_isr_001),
+      the process seams stay dormant (REQ_pt_process_001), and the process_thread
+      LIR actions parse/decompose with artifacts and name the implementation''s observables
+      (tasks, running).'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -285,9 +285,10 @@ specs:
     performance: []
   verification:
     targets:
-    - tool: exclusion_checker
+    - tool: cargo-test
       level: primary
-      description: process/thread static guards (5 tests)
+      description: 'process crate contract suite: 5 tests discharge the state machine,
+        round-robin rotation, pid uniqueness, and the thread-model invariants'
       verification_status: approximate
     properties: []
     refinement: []

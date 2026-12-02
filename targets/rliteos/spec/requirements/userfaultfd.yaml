@@ -417,3 +417,103 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_uffd_memlock_pin_001
+  title: Page mappings acquire memlock budget; the cap is enforced at map time
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The pinning contract between the memlock registry (REQ_uffd_memlock_001)
+      and the VMM (vmm.yaml): mapping a page acquires one budget unit, unmapping releases
+      it, and a map that would exceed the cap is refused — the kernel-side discipline
+      Virthub''s raised RLIMIT_MEMLOCK requires before pinning hardware exists.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: map_respects_memlock_cap
+      description: no page is mapped past the memlock cap
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'test_memlock_vmm_wiring.py — model-level wiring: each VMM map
+        acquires one budget unit, the cap-bound map is refused, unmap releases, and
+        headroom returns'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_uffd_wait_001
+  title: A task waiting on an unresolved fault blocks; the batch resolution unblocks
+    it
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The wait-on-fault contract between the UFFD batch handler (REQ_uffd_handler_001)
+      and the process core (process_thread.yaml REQ_pt_thread_model_001): a task that
+      waits on an unresolved registered fault becomes Blocked (a sync-primitive wait
+      per REQ_pt_sync_001); the batch handler''s resolution unblocks it to Ready;
+      the no-lost-event discipline extends to the waiter — a resolution can never
+      be lost between the block and the unblock.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: fault_wait_cannot_deadlock
+      description: every blocked fault-waiter is unblocked by its resolution
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'test_uffd_process_wiring.py — model-level wiring: the waiting
+        task blocks, the batch resolution unblocks it, and the task re-enters the
+        rotation with the fault page mapped'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_uffd_virthub_scenario_001
+  title: 'The V6 workload scenario: register, batch-resolve, one MOVE with fallback_copy'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/userfaultfd.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The concrete Virthub workload gate (the roadmap''s Phase V6), recorded
+      as the blocked-by-design spec artifact: 1. register a monitored range (UFFDIO_REGISTER
+      semantics, the uffd registry); 2. batch-resolve a fault sequence (REQ_uffd_handler_001);
+      3. exercise one MOVE with frame identity (REQ_uffd_move_001); 4. exercise the
+      fallback_copy degradation path (MOVE without a source frame falls back to COPY).
+      Runs host-mocked today via the wiring suites; the seam-level run waits for the
+      syscall seam (REQ_uffd_prereq_001) and the result lands here.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: scenario_exercises_all_four_steps
+      description: register, batch, MOVE, fallback_copy are all exercised
+    invariants:
+    - expression: scenario_dormant_until_seam
+      description: the seam-level run waits for the syscall seam
+    performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: model-level pre-run via the wiring suites (uffd batch, MOVE frame
+        identity, fallback COPY); the seam-level run activates with REQ_uffd_prereq_001
+      verification_status: approximate
+    properties: []
+    refinement: []

@@ -102,3 +102,35 @@ specs:
     - expression: pin_mode in {0, 1}
       description: pin_mode in {0, 1}
     performance: []
+- id: REQ_gpio_impl_001
+  title: The GPIO core is implemented; bindings stay per-ISA
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_gpio.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'Implementation artifact: targets/rliteos/drivers/gpio/core.rs (no_std)
+      — the portable GPIO state machine over a GpioRegisterSet trait: set_pin latches
+      the value (input pins ignore writes), set_direction takes effect before the
+      next data write, and the no-spurious-output discipline holds (a data word is
+      never written before the direction word of the current configuration). MMIO/port-I/O
+      bindings follow the uart/timer/intc pattern.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: gpio_configuration_is_glitch_free
+      description: direction always precedes the first data word
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'gpio core suite: 3 tests discharge set/direction semantics, the
+        no-spurious-output journal, and the negative ordering case'
+      verification_status: approximate
+    properties: []
+    refinement: []

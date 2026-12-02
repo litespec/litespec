@@ -78,7 +78,7 @@ against them — hal-core → hal-arch-{arm,riscv,x86} → driver cores
 rhfs — each with a conformance suite pinning compile, behavior, and LIR
 traceability (`tests/integration/test_*.py`).
 
-## 🚀 Install
+## 📦 Install
 
 ```bash
 ./install.sh                    # full install: Python env (uv) + Rust toolchain + InterScope

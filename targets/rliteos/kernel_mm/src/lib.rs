@@ -1,0 +1,136 @@
+//! `kernel_mm` — the memory-pool core (requirements/kernel_mm.yaml).
+//!
+//! The kernel-side pool model the VMM, uffd staging, and the process TCBs
+//! consume: allocation returns a block at least as large as the request
+//! (REQ_mm_alloc_001), free returns the block to the pool (REQ_mm_free_001),
+//! and the free list stays ordered by size (REQ_mm_pool_invariant_001 — the
+//! LIR's `free_list` is the implementation's observable).
+
+#![no_std]
+
+extern crate alloc;
+
+use alloc::vec::Vec;
+
+/// One pool block.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Block {
+    pub offset: u64,
+    pub size: u64,
+    pub free: bool,
+}
+
+/// A fixed block pool over a byte region.
+pub struct BlockPool {
+    blocks: Vec<Block>,
+    /// The LIR's `free_list` — free block indices, ordered by size.
+    free_list: Vec<usize>,
+}
+
+impl BlockPool {
+    /// Create an empty pool.
+    pub fn new() -> Self {
+        Self { blocks: Vec::new(), free_list: Vec::new() }
+    }
+
+    /// Initialize the pool from a region of block sizes (in order).
+    pub fn init(&mut self, region: &[(u64, u64)]) {
+        for (offset, size) in region {
+            self.blocks.push(Block { offset: *offset, size: *size, free: true });
+        }
+        self.rebuild_free_list();
+    }
+
+    /// Rebuild the free list, ordered by size (the invariant's maintenance).
+    fn rebuild_free_list(&mut self) {
+        self.free_list = (0..self.blocks.len()).filter(|&i| self.blocks[i].free).collect();
+        self.free_list.sort_by(|&a, &b| self.blocks[a].size.cmp(&self.blocks[b].size));
+    }
+
+    /// Allocate a block at least as large as the request (first fit on the
+    /// size-ordered free list); None when nothing fits.
+    pub fn alloc(&mut self, size: u64) -> Option<u64> {
+        let idx = *self.free_list.iter().find(|&&i| self.blocks[i].size >= size)?;
+        self.blocks[idx].free = false;
+        self.rebuild_free_list();
+        Some(self.blocks[idx].offset)
+    }
+
+    /// Free a block back to the pool.
+    pub fn free(&mut self, offset: u64) -> bool {
+        let Some(idx) = self.blocks.iter().position(|b| b.offset == offset) else {
+            return false;
+        };
+        if self.blocks[idx].free {
+            return false;
+        }
+        self.blocks[idx].free = true;
+        self.rebuild_free_list();
+        true
+    }
+
+    /// The LIR's `free_list` observable: free block sizes in order.
+    pub fn free_list(&self) -> Vec<u64> {
+        self.free_list.iter().map(|&i| self.blocks[i].size).collect()
+    }
+
+    /// True when every free-list entry is a free block (invariant sanity).
+    pub fn free_list_ordered_by_size(&self) -> bool {
+        self.free_list.windows(2).all(|w| self.blocks[w[0]].size <= self.blocks[w[1]].size)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::BlockPool;
+    use alloc::vec;
+
+    /// REQ_mm_alloc_001: the returned block is at least as large as the request.
+    #[test]
+    fn alloc_returns_a_block_larger_than_the_request() {
+        let mut pool = BlockPool::new();
+        pool.init(&[(0x0, 16), (0x10, 32), (0x30, 64)]);
+        let block = pool.alloc(20).unwrap();
+        assert_eq!(block, 0x10, "first fit picks the smallest block >= the request");
+        assert_eq!(pool.alloc(40).unwrap(), 0x30);
+        assert!(pool.alloc(100).is_none(), "nothing fits the oversized request");
+    }
+
+    /// REQ_mm_free_001: free returns the block; reuse works.
+    #[test]
+    fn free_returns_the_block_and_reuse_works() {
+        let mut pool = BlockPool::new();
+        pool.init(&[(0x0, 16), (0x10, 32)]);
+        let block = pool.alloc(8).unwrap();
+        assert!(pool.free(block));
+        assert!(pool.free(block) == false, "double free rejected");
+        assert!(pool.alloc(8).is_some(), "the freed block is reusable");
+    }
+
+    /// REQ_mm_pool_invariant_001: the free list stays ordered by size across
+    /// alloc/free churn.
+    #[test]
+    fn free_list_stays_ordered_by_size() {
+        let mut pool = BlockPool::new();
+        pool.init(&[(0x0, 64), (0x40, 16), (0x50, 32)]);
+        assert_eq!(pool.free_list(), vec![16, 32, 64], "initial order by size");
+        let taken = pool.alloc(30).unwrap();
+        assert_eq!(pool.free_list(), vec![16, 64], "alloc removes the taken block");
+        pool.free(taken);
+        assert!(pool.free_list_ordered_by_size());
+        assert_eq!(pool.free_list(), vec![16, 32, 64], "free restores the order");
+    }
+
+    /// Alloc/free churn preserves the invariant.
+    #[test]
+    fn invariant_holds_across_churn() {
+        let mut pool = BlockPool::new();
+        pool.init(&[(0x0, 8), (0x8, 128), (0x88, 16), (0x98, 64)]);
+        let a = pool.alloc(64).unwrap();
+        let b = pool.alloc(4).unwrap();
+        pool.free(a);
+        pool.free(b);
+        assert!(pool.free_list_ordered_by_size());
+        assert_eq!(pool.free_list().len(), 4);
+    }
+}

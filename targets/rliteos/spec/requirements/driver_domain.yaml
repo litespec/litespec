@@ -77,6 +77,16 @@ specs:
     - expression: no_lost_wakeup
       description: a wakeup is never lost between park and wait
     performance: []
+  verification:
+    targets:
+    - tool: differential_test
+      level: primary
+      description: 'test_driver_process_wiring.py — model-level wiring: a parked dependent
+        probe blocks a task, the provider notification unblocks it, and the state-driven
+        park re-check makes the wakeup unlosable'
+      verification_status: approximate
+    properties: []
+    refinement: []
 - id: REQ_dd_lifecycle_001
   title: Teardown is exclusive, children-first, and reclaims handles
   category: requirement

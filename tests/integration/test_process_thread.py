@@ -1,6 +1,6 @@
 # tests/integration/test_process_thread.py
 #
-# Process/thread spec conformance (requirements/process_thread.yaml). The process/thread model is requirements-only (REQ_pt_status_001: the runtime is not scheduled). What IS implemented now is the enforcement the spec demands — static guards, plus a corpus-wide LIR check for the ISR non-blocking invariant. These tests pin: 1. no scheduler/process implementation exists yet (the status record holds); 2. the task_switch.S scaffold preserves the callee-saved set r4-r11 (REQ_pt_ctx_switch_001); 3. every `Ctx: isr` requirement action's LIR across the corpus is non-blocking — no while loops, no sync calls (REQ_pt_isr_001); this is the LIR being leveraged as the input to a policy check; 4. the two process_thread LIR actions parse, decompose, and have artifacts; 5. the process seams stay dormant (no syscall_mapping/ipc usage).
+# Process/thread spec conformance (requirements/process_thread.yaml). The kernel-side core (targets/rliteos/process: TCBs, the state machine, round-robin) is implemented; user mode stays dormant (REQ_pt_status_001). These tests pin: 1. the status record holds (kernel-side core exists, user mode dormant); 2. the task_switch.S scaffold preserves the callee-saved set r4-r11 (REQ_pt_ctx_switch_001); 3. every `Ctx: isr` requirement action's LIR across the corpus is non-blocking — no while loops, no sync calls (REQ_pt_isr_001); 4. the process_thread LIR actions parse, decompose, and have artifacts, and their state identifiers (tasks, running) name the implementation's observables; 5. the process seams stay dormant (no syscall_mapping/ipc usage); 6. the process crate compiles and its 5-test suite passes.
 
 import re
 from pathlib import Path
@@ -28,11 +28,12 @@ def _walk(effect, visit):
                     _walk(x, visit)
 
 
-def test_no_process_or_thread_implementation_yet():
-    # REQ_pt_status_001: requirements-only; the runtime is not scheduled
-    for name in ("sched", "scheduler", "task", "process"):
+def test_kernel_side_core_exists_user_mode_dormant():
+    # REQ_pt_status_001: the kernel-side core exists; user mode stays dormant
+    for name in ("sched", "scheduler", "task"):
         assert not (TARGET / name).exists(), f"{name!r} implementation present prematurely"
-    assert (TARGET / "arch" / "task_switch.S").exists(), "the scaffold is the only switch artifact"
+    assert (TARGET / "process").exists(), "the kernel-side process core exists"
+    assert (TARGET / "arch" / "task_switch.S").exists(), "the scaffold remains the only arch switch artifact"
 
 
 def test_context_switch_scaffold_preserves_callee_saved():
@@ -99,3 +100,54 @@ def test_process_seams_stay_dormant():
     assert process.contract.invariants[0].expression == "process_support_dormant = true"
     for spec in doc.specs:
         assert spec.syscall_mapping is None and spec.ipc is None, spec.id
+
+
+def test_process_crate_compiles_and_suite_passes():
+    import shutil
+    import subprocess
+
+    assert shutil.which("rustc"), "rustc not available"
+    r = subprocess.run(
+        [
+            "rustc",
+            "--edition",
+            "2021",
+            "--crate-type",
+            "lib",
+            "--crate-name",
+            "rliteos_process",
+            "-D",
+            "warnings",
+            str(TARGET / "process" / "src" / "lib.rs"),
+            "-o",
+            "/tmp/libproc_test.rlib",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stderr[:800]
+    r = subprocess.run(
+        [
+            "rustc",
+            "--edition",
+            "2021",
+            "--test",
+            "-D",
+            "warnings",
+            str(TARGET / "process" / "src" / "lib.rs"),
+            "-o",
+            "/tmp/proc_tests",
+        ],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stderr[:800]
+    run = subprocess.run(["/tmp/proc_tests"], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stdout
+    assert "test result: ok. 5 passed" in run.stdout
+
+
+def test_process_observables_name_the_lir_state():
+    # REQ_pt_thread_model_001: tasks and running are the implementation's names
+    source = (TARGET / "process" / "src" / "lib.rs").read_text()
+    assert "fn tasks(" in source and "fn running(" in source
