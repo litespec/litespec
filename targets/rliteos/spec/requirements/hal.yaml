@@ -467,3 +467,39 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_hal_x86_boot_001
+  title: The x86 Multiboot live boot prints the boot line
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'DRIVER.md validation-order step 8, executed: the Multiboot1 entry
+      (arch/x86_64/start.S — header, 32-bit entry, stack, and the compiler-rt builtins
+      memcpy/memset/memcmp/memmove/bcmp in assembly, since the image has no libc),
+      the elf32-i386 linker script (board/x86-multiboot.ld, BASE 0x100000), and the
+      boot harness (board/x86_qemu_main.rs) driving the hal-arch-x86 16550 port-I/O
+      binding (COM1 0x3F8, the real in/out instructions) boot qemu-system-x86_64 -kernel
+      and print ''hello from rliteos''. targets/rliteos/run-x86.sh reproduces the
+      build.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: x86_boot_line_printed
+      description: hello from rliteos on the COM1 serial console
+    invariants:
+    - expression: x86_boot_artifacts_committed
+      description: start.S, linker, harness, and run-x86.sh are committed
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: tests/integration/test_x86_boot.py — builds via run-x86.sh and
+        asserts the QEMU serial output (gated on qemu-system-x86_64 + the i686 target)
+      verification_status: approximate
+    properties: []
+    refinement: []

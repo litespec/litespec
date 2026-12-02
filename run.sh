@@ -35,6 +35,7 @@ Pipeline commands:
 Target commands (delegate to targets/<port>/run.sh):
   build, qemu, asm
   riscv-qemu     build + boot the RISC-V QEMU virt image (targets/rliteos/run-riscv.sh)
+  x86-qemu       build + boot the x86 Multiboot image (targets/rliteos/run-x86.sh)
 
 Workspace:
   clean          caches + artifacts + third_party/ (keeps .venv + uv caches)
@@ -112,6 +113,15 @@ case "$CMD" in
     "$RISCV_SCRIPT"
     exec qemu-system-riscv64 -machine virt -nographic -bios none \
       -kernel targets/rliteos/build/rliteos-riscv.elf
+    ;;
+  x86-qemu)
+    X86_SCRIPT="targets/rliteos/run-x86.sh"
+    if [ ! -x "$X86_SCRIPT" ]; then
+      echo "run.sh: $X86_SCRIPT not found" >&2
+      exit 2
+    fi
+    "$X86_SCRIPT"
+    exec qemu-system-x86_64 -nographic -kernel targets/rliteos/build/rliteos-x86.elf
     ;;
   build|qemu|asm)
     entry="$($UV python -c "from litespec.targets import target_entrypoint; p=target_entrypoint(); print(p if p else '')")"

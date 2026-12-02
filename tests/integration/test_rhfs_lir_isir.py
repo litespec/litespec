@@ -7,11 +7,18 @@
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from litespec.interscope.isir import dumps_isir, emit_isir_module
 from litespec.lir.parser import parse_effect
 from litespec.serialization import load_litespec
 
 REPO = Path(__file__).resolve().parents[2]
+
+pytestmark = pytest.mark.skipif(
+    not (REPO / "third_party" / "interscope" / "run.sh").exists(),
+    reason="InterScope clone not installed (./install.sh --interscope)",
+)
 TARGET = REPO / "targets" / "rliteos"
 SPEC = TARGET / "spec" / "requirements" / "rhfs.yaml"
 ISIR_DIR = TARGET / "spec" / "rhfs_lir"

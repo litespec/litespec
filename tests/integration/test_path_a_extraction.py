@@ -7,7 +7,14 @@
 import subprocess
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[2]
+
+pytestmark = pytest.mark.skipif(
+    not (REPO / "third_party" / "interscope" / "run.sh").exists(),
+    reason="InterScope clone not installed (./install.sh --interscope)",
+)
 SPEC_DIR = REPO / "targets" / "rliteos" / "spec" / "unassigned"
 
 FUNCTIONS = {

@@ -31,7 +31,7 @@ module:
   rules:
   - name: LOS_ArchMmuQuery
     action:
-    - (write l1Entry (OsGetPte1 (mem_read mem (add (read archMmu) 1)) vaddr))
+    - (write l1Entry (OsGetPte1 (mem_read mem (add (read archMmu) 4)) vaddr))
     - (write l2Base 0)
     - (mem_write mem (add (read paddr) 0) (add (MMU_DESCRIPTOR_L1_SECTION_ADDR (read
       l1Entry)) (and vaddr (sub MMU_DESCRIPTOR_L1_SMALL_SIZE 1))))
