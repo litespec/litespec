@@ -24,3 +24,27 @@ rustc --edition 2021 --target "$TRIPLE" --crate-type staticlib -D warnings -C pa
 "$RUST_LD" -flavor gnu -m elf_i386 -T "$DIR/board/x86-multiboot.ld" \
     -o "$BUILD/rliteos-x86.elf" "$BUILD/start_x86.o" "$BUILD/libx86_main.a"
 echo "built build/rliteos-x86.elf"
+
+# ---- the 64-bit long-mode variant (REQ_hal_x86_boot_002) ----
+X64_CB="/Users/user/Documents/deepseek-harness/default-workspace/litespec/.litetools/rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/x86_64-unknown-none/lib/libcompiler_builtins-84c3bd737bdce2e2.rlib"
+OBJCOPY="${OBJCOPY:-/opt/homebrew/opt/llvm/bin/llvm-objcopy}"
+build_x64() {
+    rustc --edition 2021 --target x86_64-unknown-none --crate-type lib --crate-name hal_core -D warnings \
+        "$DIR/hal-core/src/lib.rs" -o "$BUILD/libhal_core_x64.rlib"
+    rustc --edition 2021 --target x86_64-unknown-none --crate-type lib --crate-name hal_arch_x86 -D warnings \
+        -L "dependency=$BUILD" --extern "hal_core=$BUILD/libhal_core_x64.rlib" \
+        "$DIR/hal-arch-x86/src/lib.rs" -o "$BUILD/libhal_arch_x86_x64.rlib"
+    rustc --edition 2021 --target x86_64-unknown-none --crate-type staticlib -D warnings -C panic=abort \
+        -L "dependency=$BUILD" \
+        --extern "hal_core=$BUILD/libhal_core_x64.rlib" \
+        --extern "hal_arch_x86=$BUILD/libhal_arch_x86_x64.rlib" \
+        "$DIR/board/x86_qemu_main.rs" -o "$BUILD/libx64_main.a"
+    "$RUST_LD" -flavor gnu -m elf_x86_64 -T "$DIR/board/x64-link.ld" \
+        -o "$BUILD/x64_payload.elf" "$BUILD/libx64_main.a" "$X64_CB"
+    "$OBJCOPY" -O binary "$BUILD/x64_payload.elf" "$BUILD/x64_blob.bin"
+    "$CC" --target=i386-unknown-none -I "$DIR" -c "$DIR/arch/x86_64/start_long.S" -o "$BUILD/start_long.o"
+    "$RUST_LD" -flavor gnu -m elf_i386 -T "$DIR/board/long-multiboot.ld" \
+        -o "$BUILD/rliteos-x64.elf" "$BUILD/start_long.o"
+    echo "built build/rliteos-x64.elf"
+}
+build_x64

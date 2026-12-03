@@ -23,13 +23,24 @@ pub enum TaskState {
     Exited,
 }
 
+/// The task mode (REQ_pt_task_mode_001): kernel or user.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskMode {
+    Kernel,
+    User,
+}
+
 /// A task control block. `stack_pointer` is the first word — the layout the
 /// arch-level context-switch scaffold (arch/task_switch.S) reads/writes.
+/// `mode` is Kernel while user mode is dormant (REQ_pt_process_001).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tcb {
     pub pid: u64,
     pub state: TaskState,
     pub stack_pointer: u32,
+    pub mode: TaskMode,
+    /// Scheduling priority (0 = highest, per REQ_pt_sched_001).
+    pub priority: u8,
 }
 
 /// The process table: the LIR's `tasks` set and the `running` pick
@@ -49,12 +60,17 @@ impl ProcessTable {
         Self { tasks: Vec::new(), running: None, cursor: 0 }
     }
 
-    /// Spawn a task (Ready); duplicate pids are rejected.
+    /// Spawn a task (Ready, default priority); duplicate pids are rejected.
     pub fn spawn(&mut self, pid: u64, stack_pointer: u32) -> bool {
+        self.spawn_at(pid, stack_pointer, 15)
+    }
+
+    /// Spawn a task at an explicit priority (0 = highest).
+    pub fn spawn_at(&mut self, pid: u64, stack_pointer: u32, priority: u8) -> bool {
         if self.tasks.iter().any(|t| t.pid == pid) {
             return false;
         }
-        self.tasks.push(Tcb { pid, state: TaskState::Ready, stack_pointer });
+        self.tasks.push(Tcb { pid, state: TaskState::Ready, stack_pointer, mode: TaskMode::Kernel, priority });
         true
     }
 
@@ -68,10 +84,18 @@ impl ProcessTable {
                 }
             }
         }
+        // REQ_pt_sched_001: pick the highest-priority Ready task (0 = highest),
+        // rotating among equal priorities via the cursor.
         let len = self.tasks.len();
+        let best_prio = self
+            .tasks
+            .iter()
+            .filter(|t| t.state == TaskState::Ready)
+            .map(|t| t.priority)
+            .min()?;
         for offset in 0..len {
             let idx = (self.cursor + offset) % len;
-            if self.tasks[idx].state == TaskState::Ready {
+            if self.tasks[idx].state == TaskState::Ready && self.tasks[idx].priority == best_prio {
                 self.tasks[idx].state = TaskState::Running;
                 self.running = Some(self.tasks[idx].pid);
                 self.cursor = (idx + 1) % len;
@@ -130,6 +154,46 @@ impl ProcessTable {
         self.running
     }
 
+    /// REQ_pt_sched_001's invariant: no Ready task outranks the running one.
+    pub fn sched_invariant_holds(&self) -> bool {
+        let Some(running_pid) = self.running else {
+            return true;
+        };
+        let Some(running_prio) = self.tasks.iter().find(|t| t.pid == running_pid).map(|t| t.priority) else {
+            return true;
+        };
+        self.tasks
+            .iter()
+            .all(|t| t.state != TaskState::Ready || t.priority >= running_prio)
+    }
+
+    /// Terminate a task exceptionally (REQ_pt_recycle_001): the SAME path as
+    /// exit — the exception handler funnels through the delete path, so a
+    /// crashed task's resources are recycled exactly like a normal exit.
+    pub fn crash(&mut self, pid: u64) -> bool {
+        self.exit(pid)
+    }
+
+    /// Reap the recycle list (the idle path, REQ_pt_recycle_001): remove every
+    /// terminated TCB and return its stack region for the pool.
+    pub fn reap(&mut self) -> Vec<u32> {
+        let mut stacks = Vec::new();
+        self.tasks.retain(|t| {
+            if t.state == TaskState::Exited {
+                stacks.push(t.stack_pointer);
+                false
+            } else {
+                true
+            }
+        });
+        stacks
+    }
+
+    /// The mode of a task (REQ_pt_task_mode_001): observable.
+    pub fn mode(&self, pid: u64) -> Option<TaskMode> {
+        self.tasks.iter().find(|t| t.pid == pid).map(|t| t.mode)
+    }
+
     /// The invariants (REQ_pt_thread_model_001): at most one running task,
     /// and a running task is never in a non-ready state.
     pub fn invariants_hold(&self) -> bool {
@@ -144,7 +208,7 @@ impl ProcessTable {
 
 #[cfg(test)]
 mod tests {
-    use super::ProcessTable;
+    use super::{ProcessTable, TaskMode};
     use alloc::vec;
 
     /// REQ_pt_thread_model_001: the state machine moves Ready → Running →
@@ -199,6 +263,51 @@ mod tests {
         assert!(table.invariants_hold(), "running_count <= 1 after schedule");
         table.block(1);
         assert!(table.invariants_hold(), "no running task after block");
+    }
+
+    /// REQ_pt_sched_001: the highest-priority Ready task runs; equal priorities
+    /// rotate; the invariant holds across picks.
+    #[test]
+    fn priority_scheduling_and_preemption() {
+        let mut table = ProcessTable::new();
+        table.spawn_at(1, 0x100, 5);
+        table.spawn_at(2, 0x200, 1); // higher (0 = highest)
+        table.spawn_at(3, 0x300, 5);
+        assert_eq!(table.schedule(), Some(2), "the highest-priority task runs");
+        assert!(table.sched_invariant_holds());
+        assert!(table.block(2), "blocking the high task lets the lower class run");
+        assert_eq!(table.schedule(), Some(3), "equal priorities rotate from the cursor");
+        assert_eq!(table.schedule(), Some(1));
+        assert!(table.sched_invariant_holds());
+    }
+
+    /// REQ_pt_recycle_001: exit and crash share the recycle path — reap returns
+    /// the stacks and shrinks the table; nothing leaks.
+    #[test]
+    fn terminated_tasks_are_recycled_even_after_crashes() {
+        let mut table = ProcessTable::new();
+        table.spawn(1, 0x100);
+        table.spawn(2, 0x200);
+        table.schedule();
+        assert!(table.exit(1));
+        assert!(table.crash(2), "the exception path terminates the task");
+        let stacks = table.reap();
+        assert_eq!(stacks.len(), 2, "both stacks returned");
+        assert!(stacks.contains(&0x100) && stacks.contains(&0x200));
+        assert!(table.tasks().is_empty(), "no TCB leaks");
+        assert!(table.reap().is_empty(), "a second reap is a no-op");
+    }
+
+    /// REQ_pt_task_mode_001: every spawned task is kernel-mode while user mode
+    /// is dormant.
+    #[test]
+    fn tasks_are_kernel_mode_until_user_mode_activates() {
+        let mut table = ProcessTable::new();
+        table.spawn(5, 0x100);
+        table.spawn(6, 0x200);
+        assert_eq!(table.mode(5), Some(TaskMode::Kernel));
+        assert_eq!(table.mode(6), Some(TaskMode::Kernel));
+        assert_eq!(table.mode(9), None, "unknown pid has no mode");
     }
 
     /// The state names exist and are observable (LIR traceability).

@@ -122,6 +122,7 @@ auto-activated for the commands that need it.
 | `qemu` | build + boot in QEMU |
 | `riscv-qemu` | build + boot the RISC-V QEMU `virt` image (`targets/rliteos/run-riscv.sh`) |
 | `x86-qemu` | build + boot the x86 Multiboot image (`targets/rliteos/run-x86.sh`) |
+| `aarch64-qemu` | build + boot the AArch64 QEMU `virt` image (`targets/rliteos/run-aarch64.sh`) |
 | `asm` | assemble the arch `.S` files |
 | `clean` | caches + artifacts + `third_party/` (keeps `.venv`/`.tools`); `--all` = full repo reset |
 

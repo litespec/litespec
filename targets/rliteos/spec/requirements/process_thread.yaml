@@ -292,3 +292,129 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_pt_idle_001
+  title: The idle task (task 0) is managed explicitly; the boot context is not a TCB
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The reference manages the idle task explicitly: LiteOS-A creates
+      OsIdleTask via OsIdleTaskCreate (los_task.c) — a real TCB that runs when no
+      other task is ready; the boot context before the first dispatch is NOT a TCB.
+      The rliteos process core currently has no idle/task-0 management (the round-robin
+      returns None when no task is Ready — the idle slot is implicit). When the scheduler
+      activates, the idle task becomes a first-class task 0 with the lowest priority;
+      the boot context stays outside the TCB space.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: idle_task_is_a_tcb_boot_context_is_not
+      description: task 0 is a TCB; the boot context never is
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_pt_first_switch_001
+  title: The first switch from the boot context saves nothing
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The first-switch contract: the scaffold (arch/task_switch.S) writes
+      runTask->stackPointer unconditionally — correct for task-to-task, but a NULL
+      runTask (the first switch from the boot context, which is not a TCB per REQ_pt_idle_001)
+      would fault. The reference separates the first dispatch (load-only, no save)
+      from the task-to-task switch (save + load). When the scheduler activates, the
+      first dispatch must not save the boot context.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: first_switch_never_saves_boot_context
+      description: the initial dispatch is load-only
+    invariants:
+    - expression: task_to_task_switch_saves_and_loads
+      description: subsequent switches save the outgoing TCB
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_pt_task_mode_001
+  title: 'Tasks carry a mode: kernel or user, with the user stack in the user space'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The reference distinguishes the two: LiteOS-A''s taskStatus carries
+      OS_TASK_FLAG_USER_MODE, and user-mode tasks own a user stack + userMapBase (los_task.c)
+      — kernel tasks run on the kernel stack. The rliteos Tcb gained the mode field;
+      today every task is kernel-mode (user mode is dormant — REQ_pt_process_001),
+      and the honest rule is recorded: a user-mode task''s stack lives in the user
+      address space (the VMM, vmm.yaml) and enters the kernel ONLY through the syscall
+      seam (kernel_user_boundary.yaml).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: user_stack_in_user_space_kernel_stack_in_kernel
+      description: the stack-space rule
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'process crate: the Tcb mode is observable and every spawned task
+        is kernel-mode while user mode is dormant'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_pt_recycle_001
+  title: Every terminated task is recycled — normal exit or exceptional crash
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/process_thread.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The reference''s discipline (los_task.c): deletion — normal OR
+      from the exception/signal path — inserts the TCB into g_taskRecycleList (OsTaskInsertToRecycleList),
+      and the idle path frees it (OsTaskCBRecycleToFree). Nothing frees a running
+      task''s resources in place; the recycle list makes cleanup crash-safe. The rliteos
+      model implements the same: exit and crash share one termination path, the TCB
+      joins the recycle list, and reap() (the idle path) removes it and returns its
+      stack region for the pool. No task resource leaks, even for exceptionally terminated
+      tasks.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: terminated_tasks_are_reaped
+      description: every exited/crashed task's TCB and stack are returned
+    invariants:
+    - expression: no_task_resource_leak
+      description: no terminated task keeps its TCB or stack
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'process crate: exit and crash share the recycle path; reap returns
+        the stack regions and shrinks the table'
+      verification_status: approximate
+    properties: []
+    refinement: []

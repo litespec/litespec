@@ -149,3 +149,35 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_mm_frag_001
+  title: Adjacent freed blocks coalesce so contiguous requests of the combined size
+    succeed
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_mm.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The fragmentation fix the LiteOS-A reference implements as OsMemMergeNode
+      (los_memory.c, called on every free): adjacent free blocks merge, so external
+      fragmentation cannot strand a contiguous request that the combined free space
+      could satisfy. The kernel_mm pool''s free now coalesces before rebuilding the
+      size-ordered free list.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: adjacent_free_blocks_are_merged
+      description: no two adjacent blocks are both free
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'kernel_mm adjacent_frees_coalesce_against_fragmentation: interleaved
+        churn merges the neighbors and a contiguous request of the combined size succeeds'
+      verification_status: approximate
+    properties: []
+    refinement: []

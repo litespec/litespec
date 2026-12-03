@@ -56,7 +56,9 @@ impl BlockPool {
         Some(self.blocks[idx].offset)
     }
 
-    /// Free a block back to the pool.
+    /// Free a block back to the pool, then coalesce adjacent free blocks
+    /// (REQ_mm_frag_001 — the LiteOS OsMemMergeNode semantics): merged
+    /// neighbors satisfy contiguous requests of the combined size.
     pub fn free(&mut self, offset: u64) -> bool {
         let Some(idx) = self.blocks.iter().position(|b| b.offset == offset) else {
             return false;
@@ -65,8 +67,25 @@ impl BlockPool {
             return false;
         }
         self.blocks[idx].free = true;
+        self.coalesce();
         self.rebuild_free_list();
         true
+    }
+
+    /// Merge every run of adjacent free blocks (address order, in place).
+    fn coalesce(&mut self) {
+        let mut i = 0;
+        while i + 1 < self.blocks.len() {
+            if self.blocks[i].free && self.blocks[i + 1].free
+                && self.blocks[i].offset + self.blocks[i].size == self.blocks[i + 1].offset
+            {
+                self.blocks[i].size += self.blocks[i + 1].size;
+                self.blocks.remove(i + 1);
+                // stay on the same index: another neighbor may be adjacent
+                continue;
+            }
+            i += 1;
+        }
     }
 
     /// The LIR's `free_list` observable: free block sizes in order.
@@ -112,7 +131,7 @@ mod tests {
     #[test]
     fn free_list_stays_ordered_by_size() {
         let mut pool = BlockPool::new();
-        pool.init(&[(0x0, 64), (0x40, 16), (0x50, 32)]);
+        pool.init(&[(0x0, 64), (0x80, 16), (0xA0, 32)]);  // gaps: no adjacency
         assert_eq!(pool.free_list(), vec![16, 32, 64], "initial order by size");
         let taken = pool.alloc(30).unwrap();
         assert_eq!(pool.free_list(), vec![16, 64], "alloc removes the taken block");
@@ -121,11 +140,28 @@ mod tests {
         assert_eq!(pool.free_list(), vec![16, 32, 64], "free restores the order");
     }
 
+    /// REQ_mm_frag_001: adjacent freed blocks coalesce — a contiguous request
+    /// of the combined size succeeds (the reference's OsMemMergeNode fix).
+    #[test]
+    fn adjacent_frees_coalesce_against_fragmentation() {
+        let mut pool = BlockPool::new();
+        pool.init(&[(0x0, 8), (0x8, 8), (0x10, 8)]);
+        // interleaved churn: allocate two, free all three
+        let a = pool.alloc(4).unwrap();
+        let b = pool.alloc(4).unwrap();
+        pool.free(a);
+        pool.free(b);
+        pool.free(0x10);
+        assert_eq!(pool.free_list(), vec![24], "the three neighbors merged into one block");
+        assert!(pool.alloc(20).is_some(), "the combined block satisfies the contiguous request");
+        assert!(pool.free_list_ordered_by_size());
+    }
+
     /// Alloc/free churn preserves the invariant.
     #[test]
     fn invariant_holds_across_churn() {
         let mut pool = BlockPool::new();
-        pool.init(&[(0x0, 8), (0x8, 128), (0x88, 16), (0x98, 64)]);
+        pool.init(&[(0x0, 8), (0x10, 128), (0x100, 16), (0x120, 64)]);  // gaps: no adjacency
         let a = pool.alloc(64).unwrap();
         let b = pool.alloc(4).unwrap();
         pool.free(a);

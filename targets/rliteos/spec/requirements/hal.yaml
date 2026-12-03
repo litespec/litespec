@@ -442,11 +442,11 @@ specs:
     excerpt: ''
     context_note: 'DRIVER.md validation-order step 5, executed: the RISC-V reset vector
       (arch/riscv64/start.S — stack setup, .bss zeroing, kmain call), the virt linker
-      script (board/riscv-virt.ld, BASE 0x80000000), and the boot harness (board/riscv_qemu_main.rs)
-      using the hal-arch-riscv SiFive console binding boot qemu-system-riscv64 -machine
-      virt and print ''hello from rliteos''. The UART base was corrected to 0x10000000
-      (QEMU virt''s uart0 — the parameter-injection principle: the board supplies
-      the address). targets/rliteos/run-riscv.sh reproduces the build.'
+      script (board/riscv-virt.ld, BASE 0x80200000 — above the firmware), and the
+      boot harness (board/riscv_qemu_main.rs) using the hal-arch-riscv SiFive console
+      binding (QEMU virt base 0x10000000). The kernel boots UNDER OPENsBI as the firmware
+      (the default -bios, REQ_hal_boot_001) as the S-mode payload and prints ''hello
+      from rliteos''; targets/rliteos/run-riscv.sh reproduces the build.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -500,6 +500,149 @@ specs:
       level: primary
       description: tests/integration/test_x86_boot.py — builds via run-x86.sh and
         asserts the QEMU serial output (gated on qemu-system-x86_64 + the i686 target)
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_hal_aarch64_boot_001
+  title: The AArch64 QEMU virt live boot prints the boot line
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'DRIVER.md validation-order step 4''s software half, executed: the
+      AArch64 reset vector (arch/aarch64/start.S — SP setup, .bss zeroing, kmain call;
+      QEMU enters at EL1), the virt linker script (board/aarch64-virt.ld, BASE 0x40000000),
+      and the boot harness (board/aarch64_qemu_main.rs) driving the existing hal-arch-arm
+      PL011 console (QEMU virt base 0x09000000) boot qemu-system-aarch64 -machine
+      virt and print ''hello from rliteos'' — the driver layer now boots all three
+      ISA families in BOTH ARM execution states with zero driver-file changes. The
+      image carries the 64-byte arm64 Linux header (the ''ARM\x64'' magic at offset
+      0x38 — REQ_hal_boot_001), so U-Boot''s booti accepts it as well as QEMU''s -kernel.
+      targets/rliteos/run-aarch64.sh reproduces the build.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: aarch64_boot_line_printed
+      description: hello from rliteos on the virt serial console
+    invariants:
+    - expression: aarch64_boot_artifacts_committed
+      description: start.S, linker, harness, and run-aarch64.sh are committed
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: tests/integration/test_aarch64_boot.py — builds via run-aarch64.sh
+        and asserts the QEMU serial output (gated on qemu-system-aarch64 + the aarch64
+        target)
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_hal_x86_boot_002
+  title: The x86_64 long-mode live boot prints the boot line
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The 64-bit variant of the x86 boot: the Multiboot1 32-bit entry
+      (arch/x86_64/start_long.S) switches to long mode (PAE + LME + identity-mapped
+      low 64M via 2M pages) and calls the embedded 64-bit Rust payload (the x86_64-unknown-none
+      build of the same console harness, .incbin''d at 0x200000 and linked with the
+      compiler_builtins rlib) — qemu-system-x86_64 -kernel prints ''hello from rliteos''.
+      Both the 32-bit (REQ_hal_x86_boot_001) and the 64-bit variants build from targets/rliteos/run-x86.sh.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: x64_boot_line_printed
+      description: hello from rliteos on COM1 in long mode
+    invariants:
+    - expression: x64_boot_artifacts_committed
+      description: start_long.S, x64-link.ld, long-multiboot.ld are committed
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: tests/integration/test_x86_boot.py — the long-mode image boots
+        under qemu-system-x86_64 and prints the boot line
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_hal_boot_001
+  title: 'The per-arch boot-loading strategy: QEMU bare ELF today, the standard loaders
+    on hardware'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The boot-loading strategy per arch, recorded as the plan. TODAY
+      (all executed): QEMU loads a bare ELF directly for AArch32/AArch64 (-kernel,
+      no loader) and RISC-V (-bios none + -kernel); x86 uses the Multiboot1 protocol
+      (QEMU''s loader, 32-bit entry; the 64-bit variant embeds the x86_64 payload
+      in the elf32 container). HARDWARE paths (the standards, to adopt when each board
+      arrives): ARM — U-Boot loading an Image with the 64-byte arm64 Linux header
+      (also accepted by QEMU''s -kernel), FIT/uImage for AArch32; RISC-V — OpenSBI
+      as the firmware with the kernel as the S-mode payload (the SBI ABI replaces
+      the bare -bios none path; VisionFive 2''s chain is U-Boot SPL → OpenSBI → U-Boot
+      → kernel); x86 — Multiboot via GRUB (the QEMU image is already GRUB-compatible)
+      or UEFI (OVMF, PE/COFF) as the modern standard. The driver layer is untouched
+      by any of these — the loading protocol is a boot-artifact concern, not a driver
+      concern.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: boot_strategy_recorded_per_arch
+      description: the per-arch loader path is explicit
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_hal_uefi_boot_001
+  title: The UEFI (OVMF) live boot prints the boot line via ConOut
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The modern x86 loader path (REQ_hal_boot_001): an EFI application
+      (board/uefi_qemu_main.rs, x86_64-unknown-uefi) prints ''hello from rliteos''
+      through the firmware''s SimpleTextOutput ConOut, booted under OVMF (edk2-x86_64-code.fd
+      via pflash) with the .efi on a FAT drive. Development notes: the SystemTable
+      layout (ConOut at offset 64) and the std-less runtime''s missing memset (the
+      [u16; N] zero-init) were the two real bugs — fixed with the full table view
+      and a static TEXT constant. targets/rliteos/run-uefi.sh reproduces the build.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: uefi_boot_line_printed
+      description: hello from rliteos on the OVMF console
+    invariants:
+    - expression: uefi_boot_artifacts_committed
+      description: the harness and run-uefi.sh are committed
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: tests/integration/test_uefi_boot.py — builds via run-uefi.sh and
+        asserts the OVMF console output (gated on the uefi target + OVMF)
       verification_status: approximate
     properties: []
     refinement: []

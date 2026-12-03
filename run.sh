@@ -36,6 +36,7 @@ Target commands (delegate to targets/<port>/run.sh):
   build, qemu, asm
   riscv-qemu     build + boot the RISC-V QEMU virt image (targets/rliteos/run-riscv.sh)
   x86-qemu       build + boot the x86 Multiboot image (targets/rliteos/run-x86.sh)
+  aarch64-qemu   build + boot the AArch64 QEMU virt image (targets/rliteos/run-aarch64.sh)
 
 Workspace:
   clean          caches + artifacts + third_party/ (keeps .venv + uv caches)
@@ -111,7 +112,7 @@ case "$CMD" in
       exit 2
     fi
     "$RISCV_SCRIPT"
-    exec qemu-system-riscv64 -machine virt -nographic -bios none \
+    exec qemu-system-riscv64 -machine virt -nographic \
       -kernel targets/rliteos/build/rliteos-riscv.elf
     ;;
   x86-qemu)
@@ -122,6 +123,16 @@ case "$CMD" in
     fi
     "$X86_SCRIPT"
     exec qemu-system-x86_64 -nographic -kernel targets/rliteos/build/rliteos-x86.elf
+    ;;
+  aarch64-qemu)
+    A64_SCRIPT="targets/rliteos/run-aarch64.sh"
+    if [ ! -x "$A64_SCRIPT" ]; then
+      echo "run.sh: $A64_SCRIPT not found" >&2
+      exit 2
+    fi
+    "$A64_SCRIPT"
+    exec qemu-system-aarch64 -machine virt -cpu cortex-a53 -m 128M -nographic \
+      -kernel targets/rliteos/build/rliteos-aarch64.elf
     ;;
   build|qemu|asm)
     entry="$($UV python -c "from litespec.targets import target_entrypoint; p=target_entrypoint(); print(p if p else '')")"

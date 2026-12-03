@@ -42,7 +42,7 @@ def test_kernel_mm_contract_suite_passes():
     assert r.returncode == 0, r.stderr[:800]
     run = subprocess.run(["/tmp/kmm_tests"], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stdout
-    assert "test result: ok. 4 passed" in run.stdout
+    assert "test result: ok. 5 passed" in run.stdout
 
 
 def test_kernel_mm_observables_name_the_lir_state():

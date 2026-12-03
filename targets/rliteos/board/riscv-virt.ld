@@ -1,6 +1,6 @@
 OUTPUT_ARCH(riscv)
 ENTRY(_start)
-BASE_ADDRESS = 0x80000000;
+BASE_ADDRESS = 0x80200000;
 
 SECTIONS {
     . = BASE_ADDRESS;
@@ -15,5 +15,5 @@ SECTIONS {
         *(.bss .bss.*)
         _bss_end = .;
     }
-    _stack_start = BASE_ADDRESS + 128M;
+    _stack_start = BASE_ADDRESS + 126M;
 }

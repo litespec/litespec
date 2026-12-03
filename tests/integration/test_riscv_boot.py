@@ -41,8 +41,6 @@ def test_riscv_qemu_boot_prints_the_boot_line(riscv_available):
                 "-machine",
                 "virt",
                 "-nographic",
-                "-bios",
-                "none",
                 "-kernel",
                 str(TARGET / "build" / "rliteos-riscv.elf"),
             ],

@@ -260,9 +260,13 @@ specs:
     line_range: []
     excerpt: ''
     context_note: 'Host-feature roadmap (Phase V5): a NUMA topology record — node
-      sets, distances, and placement affinity for the VMM and the pool allocator.
-      Requirements-only: rliteos targets single-node today; the revisit trigger is
-      the first multi-node deployment (Virthub cluster mode is the candidate consumer).'
+      sets, distances, and placement affinity. Verdict: NUMA support SHOULD be planned
+      (Virthub''s scheduler is NUMA-aware: numa_node, NUMA placement), but NOT implemented
+      while rliteos is single-node. The planned shape: per-node kernel_mm pools (node-local
+      allocation with the coalescing of REQ_mm_frag_001), node affinity in the VMM''s
+      page/frame placement and the memlock pinning accounts, and a distance table
+      the placement scheduler consumes. Requirements-only; the revisit trigger is
+      the first multi-node deployment.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -270,6 +274,64 @@ specs:
     invariants:
     - expression: numa_recorded_requirements_only = true
       description: NUMA stays requirements-only until multi-node
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_vmm_cow_001
+  title: Copy-on-write page sharing is specified on the write-protect fault path
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vmm.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'VMM-level COW (the storage-level COW already exists in rhfs.yaml
+      REQ_rhfs_cow_001): a shared frame is mapped write-protect; a write-protect fault
+      (FaultKind::WriteProtect) triggers the COW sequence — copy the frame, remap
+      the faulting page to the private copy, and re-run the faulting access; the original
+      frame''s other sharers are untouched. The UFFD writeprotect op (REQ_uffd_api_001)
+      is the user-space face of the same mechanism. Dormant with the arch walks (REQ_vmm_prereq_001);
+      the MOVE primitive (REQ_vmm_move_001) is the remap half.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: cow_preserves_other_sharers
+      description: the original frame's other sharers are untouched
+    invariants:
+    - expression: cow_is_wp_fault_driven
+      description: COW triggers only on write-protect faults of shared frames
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_vmm_fault_efficiency_001
+  title: 'The fault path is efficient by design: batch, zero-copy, and prefetch hooks'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/vmm.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The efficiency contract for page-fault handling, already discharged
+      model-level: classification is O(1) on the flat table (vmm translate), resolution
+      is BATCHED (REQ_uffd_handler_001 drains the wake-token queue in one round),
+      MOVE resolves without copying (REQ_vmm_move_001), and the stride report (REQ_ebpf_stride_001,
+      wired by test_uffd_stride.py) is the prefetch hook''s input (Virthub''s prefetch
+      engine is the consumer). The arch-level walk latency is the dormant activation
+      half (REQ_vmm_prereq_001).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: fault_path_batches_and_zero_copies
+      description: batch resolution and MOVE are the design
     performance: []
   verification:
     targets: []

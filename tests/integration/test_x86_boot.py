@@ -47,3 +47,17 @@ def test_x86_qemu_boot_prints_the_boot_line(x86_available):
         # is the expected terminal state; the output so far is the evidence.
         booted = (exc.stdout or b"").decode(errors="replace") + (exc.stderr or b"").decode(errors="replace")
     assert "hello from rliteos" in booted, booted[-200:]
+
+
+def test_x64_long_mode_boot_prints_the_boot_line(x86_available):
+    try:
+        subprocess.run(
+            ["qemu-system-x86_64", "-nographic", "-kernel", str(TARGET / "build" / "rliteos-x64.elf")],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        booted = ""
+    except subprocess.TimeoutExpired as exc:
+        booted = (exc.stdout or b"").decode(errors="replace") + (exc.stderr or b"").decode(errors="replace")
+    assert "hello from rliteos" in booted, booted[-200:]
