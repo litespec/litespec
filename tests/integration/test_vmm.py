@@ -45,7 +45,7 @@ def test_vmm_contract_suite_passes():
     assert r.returncode == 0, r.stderr[:800]
     run = subprocess.run(["/tmp/vmm_tests"], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stdout
-    assert "test result: ok. 5 passed" in run.stdout
+    assert "test result: ok. 6 passed" in run.stdout
 
 
 def test_vmm_activation_stays_dormant():

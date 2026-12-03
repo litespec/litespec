@@ -306,7 +306,12 @@ specs:
       description: COW triggers only on write-protect faults of shared frames
     performance: []
   verification:
-    targets: []
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'vmm cow_fault_path_copies_and_preserves_sharers: cow_resolve maps
+        the private copy at the faulting vaddr and the sharer''s translation is untouched'
+      verification_status: approximate
     properties: []
     refinement: []
 - id: REQ_vmm_fault_efficiency_001

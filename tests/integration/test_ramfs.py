@@ -74,7 +74,7 @@ def test_ramfs_contract_suite_passes(vfs_core_rlib):
     assert r.returncode == 0, r.stderr[:800]
     run = subprocess.run(["/tmp/ramfs_tests"], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stdout
-    assert "test result: ok. 3 passed" in run.stdout
+    assert "test result: ok. 4 passed" in run.stdout
 
 
 def test_requirement_lir_is_load_bearing_for_ramfs():

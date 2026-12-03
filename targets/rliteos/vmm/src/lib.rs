@@ -106,6 +106,17 @@ impl PageTable {
         }
     }
 
+    /// Resolve a write-protect fault with copy-on-write (REQ_vmm_cow_001):
+    /// map the faulting vaddr to a fresh frame, leaving the shared frame's
+    /// other mappings untouched.
+    pub fn cow_resolve(&mut self, vaddr: u64, fresh_frame: u64) -> bool {
+        if self.translate(vaddr).is_err() {
+            return false;
+        }
+        self.map(vaddr, fresh_frame, false);
+        true
+    }
+
     /// The `mapped_pages` observable (LIR traceability).
     pub fn mapped_pages(&self) -> &[u64] {
         &self.mapped_pages
@@ -189,6 +200,20 @@ mod tests {
         table.unmap(7);
         assert_eq!(table.translate(7), Err(FaultKind::Missing));
         assert!(!table.mapped_pages().contains(&7));
+    }
+
+    /// REQ_vmm_cow_001: the WP fault resolves to a private copy; the shared
+    /// frame's other mapping is untouched.
+    #[test]
+    fn cow_fault_path_copies_and_preserves_sharers() {
+        let mut pt = PageTable::new();
+        pt.map(0x1000, 0xA, false); // sharer A
+        pt.map(0x2000, 0xA, false); // sharer B — the same shared frame
+        assert!(pt.cow_resolve(0x1000, 0xB), "the WP fault resolves");
+        let a = pt.translate(0x1000).unwrap();
+        let b = pt.translate(0x2000).unwrap();
+        assert_eq!(a.frame, 0xB, "the faulting page is now the private copy");
+        assert_eq!(b.frame, 0xA, "the sharer keeps the shared frame");
     }
 
     /// REQ_vmm_move_001: MOVE preserves the frame identity with zero copy —

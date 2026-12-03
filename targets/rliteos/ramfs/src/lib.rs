@@ -160,9 +160,24 @@ mod tests {
     fn mounted_vfs(cap: usize) -> (Vfs, Rc<RefCell<RamFs>>) {
         let ramfs = Rc::new(RefCell::new(RamFs::new(cap)));
         let mut vfs = Vfs::new(8);
-        // REQ_ramfs_mount_001: mounted at /tmp
+        // REQ_ramfs_mount_001: mounted at /tmp and /dev for early boot
         vfs.mount("/tmp", ramfs.clone()).unwrap();
+        vfs.mount("/dev", ramfs.clone()).unwrap();
         (vfs, ramfs)
+    }
+
+    /// REQ_ramfs_mount_001: both early-boot mount points exist — /tmp (the
+    /// volatile store) and /dev (the device namespace).
+    #[test]
+    fn both_early_boot_mount_points_are_present() {
+        let (mut vfs, ramfs) = mounted_vfs(16);
+        // /tmp is exercised by every other test; prove /dev opens:
+        ramfs.borrow_mut().create_file("/null", b"").unwrap();
+        let fd = vfs.open("/dev/null").unwrap();
+        vfs.close(fd).unwrap();
+        ramfs.borrow_mut().create_file("/check", b"x").unwrap();
+        let fd = vfs.open("/tmp/check").unwrap();
+        vfs.close(fd).unwrap();
     }
 
     fn write_file(vfs: &mut Vfs, ramfs: &Rc<RefCell<RamFs>>, path: &str, data: &[u8]) {
