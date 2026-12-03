@@ -66,7 +66,7 @@ def test_boundary_rule_holds_statically():
 
 def test_domain_spec_records_are_contract_only():
     doc = load_litespec(str(SPEC))
-    assert len(doc.specs) == 7
+    assert len(doc.specs) == 8
     for spec in doc.specs:
         assert spec.state_machine is None or not spec.state_machine.actions, (
             f"{spec.id}: domain records stay contract-only"

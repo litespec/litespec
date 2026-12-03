@@ -181,3 +181,68 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_mm_uaf_001
+  title: 'Use-after-free is detected: stale allocation handles are rejected'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_mm.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'UAF analysis: a client holding a plain offset after free can write
+      to a block another client now owns — the classic use-after-free. The reference
+      ships a protection: LiteOS-A''s LMS (los_lms.c) poisons freed memory''s shadow
+      with LMS_SHADOW_AFTERFREE_U8 and detects accesses. The model-level rliteos mechanism:
+      generation-tagged handles (AllocHandle) — every free bumps the block''s generation,
+      and a stale handle''s free is rejected (the new owner can never be corrupted
+      through the old handle). The shadow-poison escalation (redzones + poison-on-free)
+      rides the same record when the sanitizer port activates.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: stale_handle_rejected
+      description: a post-reuse handle frees nothing
+    invariants:
+    - expression: generation_bumps_on_every_free
+      description: no reuse without a generation bump
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'kernel_mm stale_handles_are_rejected_after_reuse: free + reuse
+        bumps the generation; the old handle is rejected; the current handle still
+        works'
+      verification_status: approximate
+    properties: []
+    refinement: []
+- id: REQ_mm_safety_001
+  title: 'The memory-safety pair is complete: double-free rejected, use-after-free
+    handled'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/kernel_mm.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The safety audit''s consolidation: double-free is rejected (free
+      of an already-free block returns false — REQ_mm_pool_api_001, tested) and use-after-free
+      is detected by the generation-tagged handles (REQ_mm_uaf_001, tested). The remaining
+      escalations are recorded here: the LMS shadow-poison port (redzones + poison-on-free,
+      the reference''s los_lms.c), and boot-stack guard pages when the arch walks
+      activate.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: double_free_and_uaf_both_rejected
+      description: the safety pair holds
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

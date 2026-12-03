@@ -70,7 +70,7 @@ long_mode_start:
     mov %ax, %ds
     mov %ax, %es
     mov %ax, %ss
-    movabs $0x200320, %rax
+    movabs $KMAIN_ADDR, %rax
     call *%rax
 .hang:
     hlt

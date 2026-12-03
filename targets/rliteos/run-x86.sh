@@ -42,7 +42,9 @@ build_x64() {
     "$RUST_LD" -flavor gnu -m elf_x86_64 -T "$DIR/board/x64-link.ld" \
         -o "$BUILD/x64_payload.elf" "$BUILD/libx64_main.a" "$X64_CB"
     "$OBJCOPY" -O binary "$BUILD/x64_payload.elf" "$BUILD/x64_blob.bin"
-    "$CC" --target=i386-unknown-none -I "$DIR" -c "$DIR/arch/x86_64/start_long.S" -o "$BUILD/start_long.o"
+    KMAIN_ADDR="$("${NM:-/opt/homebrew/opt/llvm/bin/llvm-nm}" "$BUILD/x64_payload.elf" | awk '$3 == "kmain" { print $1 }')"
+    sed "s/KMAIN_ADDR/0x$KMAIN_ADDR/" "$DIR/arch/x86_64/start_long.S" > "$BUILD/start_long_patched.S"
+    "$CC" --target=i386-unknown-none -I "$DIR" -c "$BUILD/start_long_patched.S" -o "$BUILD/start_long.o"
     "$RUST_LD" -flavor gnu -m elf_i386 -T "$DIR/board/long-multiboot.ld" \
         -o "$BUILD/rliteos-x64.elf" "$BUILD/start_long.o"
     echo "built build/rliteos-x64.elf"

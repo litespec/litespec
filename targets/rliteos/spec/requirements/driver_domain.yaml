@@ -182,3 +182,38 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_dd_isolation_001
+  title: Driver crashes are fail-stop and contained to the driver's surface
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/driver_domain.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The driver-crash containment contract, honestly stated. TODAY:
+      a driver panic halts the whole machine (the boot panic handlers are fail-stop
+      loops — no silent corruption, but full-system halt); the driver cores contain
+      no unsafe/raw-pointer surface (the unsafe lives in the bindings/arch — measured:
+      the uart/timer/intc/dma/flash cores have zero unsafe, gpio has the journal only),
+      so a driver''s reachable fault surface excludes arbitrary memory. The reference
+      has the same trust model (LiteOS-A drivers are in-kernel). The escalation is
+      recorded: user-space driver processes (UIO-style) become possible with user
+      mode — the dormant boundary (REQ_boundary_*).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: driver_panic_is_fail_stop
+      description: a driver panic halts, never corrupts-and-continues
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: the driver cores compile with zero unsafe (conformance suites)
+        and the panic handlers are fail-stop loops
+      verification_status: approximate
+    properties: []
+    refinement: []

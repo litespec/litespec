@@ -646,3 +646,37 @@ specs:
       verification_status: approximate
     properties: []
     refinement: []
+- id: REQ_hal_dump_001
+  title: 'A kernel dump precedes every fail-stop: the faulting context reaches the
+    console'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/hal.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The kernel-dump contract: the reference prints a backtrace on the
+      fatal path (OsBackTrace, los_task.c) — a silent halt leaves nothing to debug.
+      Every board''s panic handler now dumps the panic message + the source location
+      to the console (the PL011/SiFive/16550 bindings, ConOut under UEFI) and then
+      fail-stops (REQ_dd_isolation_001). The escalation with the exception frames
+      is recorded: the arch-level register dump + backtrace walk join when the arch
+      exception vectors activate (the same dormant boundary as the walks).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: panic_dumps_then_halt
+      description: every panic prints the faulting context before fail-stop
+    invariants: []
+    performance: []
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: the four board harnesses compile with the dump path (-D warnings,
+        the boot builds) and still print the boot line
+      verification_status: approximate
+    properties: []
+    refinement: []

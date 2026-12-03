@@ -18,6 +18,17 @@ pub struct Block {
     pub offset: u64,
     pub size: u64,
     pub free: bool,
+    /// Reuse generation (REQ_mm_uaf_001): bumped on every free, so a stale
+    /// handle from before the reuse can never be mistaken for the new owner.
+    pub gen: u64,
+}
+
+/// A generation-tagged allocation handle (REQ_mm_uaf_001): the UAF guard —
+/// a stale handle's generation no longer matches after a free + reuse.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct AllocHandle {
+    pub offset: u64,
+    pub gen: u64,
 }
 
 /// A fixed block pool over a byte region.
@@ -36,7 +47,7 @@ impl BlockPool {
     /// Initialize the pool from a region of block sizes (in order).
     pub fn init(&mut self, region: &[(u64, u64)]) {
         for (offset, size) in region {
-            self.blocks.push(Block { offset: *offset, size: *size, free: true });
+            self.blocks.push(Block { offset: *offset, size: *size, free: true, gen: 0 });
         }
         self.rebuild_free_list();
     }
@@ -54,6 +65,30 @@ impl BlockPool {
         self.blocks[idx].free = false;
         self.rebuild_free_list();
         Some(self.blocks[idx].offset)
+    }
+
+    /// Allocate with a generation-tagged handle (REQ_mm_uaf_001).
+    pub fn alloc_handled(&mut self, size: u64) -> Option<AllocHandle> {
+        let offset = self.alloc(size)?;
+        let gen = self.blocks.iter().find(|b| b.offset == offset).map(|b| b.gen).unwrap_or(0);
+        Some(AllocHandle { offset, gen })
+    }
+
+    /// Free a generation-tagged handle: the generation must match the block's
+    /// current one — a stale (post-reuse) handle is rejected, so a use-after-
+    /// free can never free or corrupt the block's new owner.
+    pub fn free_handled(&mut self, handle: AllocHandle) -> bool {
+        let Some(idx) = self.blocks.iter().position(|b| b.offset == handle.offset) else {
+            return false;
+        };
+        if self.blocks[idx].free || self.blocks[idx].gen != handle.gen {
+            return false;
+        }
+        self.blocks[idx].free = true;
+        self.blocks[idx].gen = self.blocks[idx].gen.wrapping_add(1);
+        self.coalesce();
+        self.rebuild_free_list();
+        true
     }
 
     /// Free a block back to the pool, then coalesce adjacent free blocks
@@ -138,6 +173,23 @@ mod tests {
         pool.free(taken);
         assert!(pool.free_list_ordered_by_size());
         assert_eq!(pool.free_list(), vec![16, 32, 64], "free restores the order");
+    }
+
+    /// REQ_mm_uaf_001: a stale handle is rejected after a free + reuse — the
+    /// use-after-free can neither free nor corrupt the block's new owner.
+    #[test]
+    fn stale_handles_are_rejected_after_reuse() {
+        let mut pool = BlockPool::new();
+        pool.init(&[(0x0, 16)]);
+        let h1 = pool.alloc_handled(8).unwrap();
+        assert_eq!(h1.gen, 0);
+        assert!(pool.free_handled(h1));
+        let h2 = pool.alloc_handled(8).unwrap();
+        assert_eq!(h2.offset, h1.offset, "the block is reused");
+        assert_ne!(h2.gen, h1.gen, "the generation bumped on reuse");
+        assert!(!pool.free_handled(h1), "the stale handle is rejected");
+        assert!(pool.free_handled(h2), "the current handle still works");
+        assert!(pool.free_list_ordered_by_size());
     }
 
     /// REQ_mm_frag_001: adjacent freed blocks coalesce — a contiguous request

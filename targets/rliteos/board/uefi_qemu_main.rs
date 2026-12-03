@@ -31,11 +31,27 @@ struct SystemTable {
 
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo) -> ! {
+    // REQ_hal_dump_001: dump the faulting context via ConOut, then fail-stop.
+    static HEADER: [u16; 22] = [
+        b'[' as u16, b'r' as u16, b'l' as u16, b'i' as u16, b't' as u16, b'e' as u16,
+        b'o' as u16, b's' as u16, b']' as u16, b' ' as u16, b'k' as u16, b'e' as u16,
+        b'r' as u16, b'n' as u16, b'e' as u16, b'l' as u16, b' ' as u16, b'd' as u16,
+        b'u' as u16, b'm' as u16, b'p' as u16, 0,
+    ];
+    unsafe {
+        if let Some(st) = (EFI_ST as *const SystemTable).as_ref() {
+            ((*st.con_out).output_string)(st.con_out, HEADER.as_ptr());
+        }
+    }
     loop {}
 }
 
+/// The system table address captured at entry, for the panic path.
+static mut EFI_ST: usize = 0;
+
 #[no_mangle]
 extern "efiapi" fn efi_main(_handle: *const c_void, system_table: *const SystemTable) -> usize {
+    unsafe { EFI_ST = system_table as usize; }
     static TEXT: [u16; 21] = [
         b'h' as u16, b'e' as u16, b'l' as u16, b'l' as u16, b'o' as u16,
         b' ' as u16, b'f' as u16, b'r' as u16, b'o' as u16, b'm' as u16,
