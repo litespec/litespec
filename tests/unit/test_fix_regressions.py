@@ -88,7 +88,9 @@ def test_safe_unsafe_pair_compiles():
         p = Path(d) / "m.rs"
         p.write_text(rust + "\n" + safe)
         r = subprocess.run(
-            ["rustc", "--edition", "2021", "--crate-type", "lib", str(p)], capture_output=True, text=True
+            ["rustc", "--edition", "2021", "--crate-type", "lib", str(p), "-o", str(Path(d) / "libm.rlib")],
+            capture_output=True,
+            text=True,
         )
         assert r.returncode == 0, r.stderr[:300]
 

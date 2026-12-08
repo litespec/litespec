@@ -428,7 +428,12 @@ specs:
       description: the page-level HAL contract exists
     performance: []
   verification:
-    targets: []
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'pagemmu walk_resolves_huge_and_small_pages: the 2M huge path and
+        the 4K path resolve; missing entries fault'
+      verification_status: approximate
     properties: []
     refinement: []
 - id: REQ_hal_riscv_boot_001

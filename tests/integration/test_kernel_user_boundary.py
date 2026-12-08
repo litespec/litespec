@@ -19,8 +19,11 @@ def _docs():
 
 def test_no_userspace_artifacts_in_the_kernel_tree():
     # REQ_boundary_policy_001: the repo-level split is the differentiation
-    for name in ("apps", "libc", "user", "musl", "newlib"):
+    for name in ("apps", "user", "musl", "newlib"):
         assert not (TARGET / name).exists(), f"user-space artifact {name!r} in the kernel tree"
+    # post-activation (R162): the seam layer IS the boundary's kernel-side
+    # home — the libc layer crate lives there, not a user-space app.
+    assert (TARGET / "libc" / "core.rs").exists(), "the libc layer crate is the seam's home"
 
 
 def test_syscall_seam_layers_reserved_until_first_syscall():

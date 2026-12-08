@@ -1,0 +1,67 @@
+isir_version: '0.1'
+module:
+  name: REQ_pt_thread_model_001
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: tasks
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: running
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: REQ_pt_thread_model_001
+    action:
+    - SetUpdate(target='tasks', source='tasks', removed=Var(name='tid'), added=Var(name='tid'))
+    - (write running tid)
+    notes: 'unsupported-op: unsupported-construct: SetUpdate; unknown-register: read
+      of ''tid'' (not a module register/input)'
+  functions:
+  - name: tid
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_tasks := sigma.tasks, sig_running := sigma.running
+        }
+      totality: true
+      notes: null
+    signals:
+    - sig_tasks
+    - sig_running
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: running_count <= 1
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

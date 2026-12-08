@@ -508,7 +508,7 @@
   ],
   "return_type": "ssize_t",
   "source": {
-    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "commit": "92cab0135ae51bc36718db994a13a2bf1a6018b1",
     "file": "/Users/user/Documents/deepseek-harness/default-workspace/litespec/litespec/third_party/liteos/fs/vfs/operation/vfs_writev.c"
   },
   "state_vars": [

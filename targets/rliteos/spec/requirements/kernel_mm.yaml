@@ -208,6 +208,23 @@ specs:
     - expression: generation_bumps_on_every_free
       description: no reuse without a generation bump
     performance: []
+  state_machine:
+    state_variables:
+    - name: gen
+      type: Nat
+      description: the block's reuse generation
+    - name: live
+      type: Bool
+      description: a valid (gen-matching) handle is live
+    init:
+      description: Initial state
+      expression: gen = 0 and live = false
+    actions:
+    - name: REQ_mm_uaf_001
+      trigger: call
+      guard: 'true'
+      effect: seq { guard live = true; gen' = gen + 1; live' = false }
+      context: thread
   verification:
     targets:
     - tool: cargo-test

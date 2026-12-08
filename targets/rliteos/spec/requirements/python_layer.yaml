@@ -1,0 +1,92 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: python_layer
+  display_name: python_layer
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_py_boundary_001
+  title: The GPU, the CUDA kernels, and the inference engines stay host-side
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/python_layer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The plan''s M4 boundary: vllm-pspkv''s GPU kernels (the PSP-KV
+      formats) and the inference engines (vLLM/SGLang/LMCache) run on the HOST — rliteos
+      serves the memory-mesh kernel-side (the UFFD/io_uring/eBPF surfaces). The Virthub
+      architecture already draws this boundary: the connectors speak to the daemon
+      over the control socket. No GPU driver ever lands in rliteos.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: gpu_and_engines_stay_host_side
+      description: gpu_and_engines_stay_host_side
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_py_runtime_001
+  title: The Python runtime's POSIX surface rides the libc layer
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/python_layer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The Python bindings' runtime needs (the maturin-built extension,
+      CPython's POSIX usage) are served by the libc layer (libc_layer.yaml) over the
+      seam — the same std surface the daemon uses. The native extension's test build
+      on eco2 needed the maturin/PYO3 link (recorded R155) — that stays a host-side
+      build concern; only the runtime's syscalls reach rliteos. Dormant with M4.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: python_posix_surface_rides_the_libc_layer
+      description: python_posix_surface_rides_the_libc_layer
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_py_connectors_001
+  title: The connectors remain host-side clients of the control socket
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/python_layer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The vllm/sglang/lmcache connectors (and the Python bindings) are
+      the inference engines' clients — they run host-side and speak to the daemon
+      over the control socket (the protocol the control_probe exercised, R158). They
+      are NOT ported to rliteos; the daemon's control path already proven is their
+      only interface.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: connectors_are_host_side_control_socket_clients
+      description: connectors_are_host_side_control_socket_clients
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

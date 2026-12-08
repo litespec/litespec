@@ -1,0 +1,54 @@
+isir_version: '0.1'
+module:
+  name: REQ_mm_uaf_001
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: gen
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: live
+    kind: register
+    type: bool
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: REQ_mm_uaf_001
+    action:
+    - Guard(cond=Compare(op='=', left=Var(name='live'), right=BoolLit(value=True)))
+    - (write gen (add (read gen) 1))
+    - (write live false)
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_gen := sigma.gen, sig_live := sigma.live }
+      totality: true
+      notes: null
+    signals:
+    - sig_gen
+    - sig_live
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: stale_handle_rejected
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

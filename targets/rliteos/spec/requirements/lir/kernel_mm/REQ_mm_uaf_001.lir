@@ -1,0 +1,77 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_mm_uaf_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "live",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "=",
+          "right": {
+            "node": "BoolLit",
+            "value": true
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "gen",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "gen",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "node": "BoolLit",
+          "value": false
+        },
+        "node": "Assign",
+        "target": {
+          "name": "live",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "kernel_mm",
+  "requirement": "REQ_mm_uaf_001",
+  "source": {
+    "file": "requirements/kernel_mm.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "the block's reuse generation",
+      "name": "gen",
+      "type": "Nat"
+    },
+    {
+      "description": "a valid (gen-matching) handle is live",
+      "name": "live",
+      "type": "Bool"
+    }
+  ],
+  "title": "Use-after-free is detected: stale allocation handles are rejected"
+}

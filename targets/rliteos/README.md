@@ -5,23 +5,22 @@ port (`rliteos`). It holds the target-specific *data* — assembly, linker scrip
 UART stub, ISIR specs, and the OpenHarmony build template — that the generic
 pipeline (`src/litespec/`) consumes via `config/targets/liteos.yaml`.
 
-## Layout
+## The syscall layer
 
-```
-targets/rliteos/
-├── arch/
-│   ├── reset_vector.S      # ARM32 reset + exception vectors (→ rmain)
-│   └── task_switch.S       # minimal HalTaskSwitch (save/restore r4–r11)
-├── drivers/
-│   └── uart_pl011.rs       # PL011 MMIO UART stub (prints "hello")
-├── spec/                   # emitted ISIR specs (kernel_mm, kernel_sched,
-│                           #   kernel_ipc, kernel_pm, and unassigned functions)
-├── liteos.ld               # linker script (qemu -machine virt, RAM @0x4000_0000)
-├── BUILD.gn                # OpenHarmony gn static_library("rliteos") template
-├── install.sh              # dependency installer (QEMU, ARM Rust target, clang/ld.lld)
-├── run.sh                  # target entry point: asm | build | clean | qemu
-└── build/                  # generated artifacts (git-ignored)
-```
+`syscall/` is the Linux-style syscall layer (the frozen dispatch table, the
+errno ABI, the three services — userfaultfd, io_uring, and the bpf attach — and
+the trap path). Its companion crates are the `libc` wrapper layer, `pagemmu`,
+`executor`, `config`, `control_plane`, `daemon`, and `control_transport`; the
+requirement corpus lives in `spec/requirements/`.
+The boot-level smoke is `board/aarch64_seam_main.rs`, built by
+`run-aarch64.sh` (which also builds the plain kernel).
+
+## The std-lite
+
+`toolchain/` holds the custom target specs (`aarch64-unknown-rliteos`,
+`riscv64-unknown-rliteos`, `x86_64-unknown-rliteos`) for the std-lite — a
+Rust `std` whose backend is the seam-bound hooks.
+The klnk stack compiles against it unchanged via `-Z build-std`.
 
 ## Commands
 

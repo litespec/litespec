@@ -54,5 +54,9 @@ pub extern "C" fn kmain() -> ! {
     let mut console = SifiveUart::new();
     console.init().ok();
     console.write_str("hello from rliteos\n").ok();
+    // the panic-path smoke (REQ_hal_dump_001, the conformance test)
+    #[cfg(panic_test)]
+    panic!("kernel-dump-smoke");
+    #[cfg(not(panic_test))]
     loop {}
 }

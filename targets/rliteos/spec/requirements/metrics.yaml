@@ -1,0 +1,89 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: metrics
+  display_name: metrics
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_metric_stride_001
+  title: The stride-report end-to-end metric is measured against the stride=3 baseline
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/metrics.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The plan''s M5 metric 1: the stride report reaching the daemon
+      end-to-end — the acceptance baseline is the model-level stride=3 proof (test_uffd_stride.py);
+      the seam-level measurement must reproduce the report''s arrival, not a smaller
+      stride. Dormant with M5.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: stride_end_to_end_against_the_stride3_baseline
+      description: stride_end_to_end_against_the_stride3_baseline
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_metric_uffd_batch_001
+  title: The UFFD batch throughput is measured against the one-round drain baseline
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/metrics.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The plan''s M5 metric 2: the batch throughput at the seam — the
+      acceptance baseline is the wake-token queue''s one-round drain (REQ_uffd_handler_001,
+      proven model-level); the seam-level measurement must show the batch resolving
+      in the same order and count. Dormant with M5.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: batch_throughput_against_the_oneround_drain
+      description: batch_throughput_against_the_oneround_drain
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_metric_memlock_001
+  title: The memlock enforcement is measured against the pinning-accounting baseline
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/metrics.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The plan''s M5 metric 3: the limits enforced at the seam — the
+      acceptance baseline is the memlock→vmm pinning accounting (test_memlock_vmm_wiring.py);
+      the seam-level measurement must reject a pin beyond the limit exactly as the
+      model does. Dormant with M5.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: memlock_enforcement_against_the_pinning_accounts
+      description: memlock_enforcement_against_the_pinning_accounts
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

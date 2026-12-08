@@ -89,7 +89,8 @@ case "$CMD" in
   clean|--clean)
     rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage htmlcov
     rm -rf librust_out.rlib kernel_mm
-    rm -rf output tmp* temp*
+    rm -rf output tmp* temp* dist .eggs
+    find . -maxdepth 2 -name "*.egg-info" -type d -exec rm -rf {} + 2>/dev/null || true
     entry="$(PYTHONDONTWRITEBYTECODE=1 $UV python -c "from litespec.targets import target_entrypoint; p=target_entrypoint(); print(p if p else '')")"
     if [ -n "$entry" ] && [ -x "$entry" ]; then
       "$entry" clean

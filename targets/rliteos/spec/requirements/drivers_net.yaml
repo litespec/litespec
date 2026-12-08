@@ -1,0 +1,81 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_net
+  display_name: drivers_net
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_drv_net_001
+  title: The network driver core follows the parameter-injected binding model
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_net.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The Virthub plan''s M3 needs the TCP data plane (klnk-net''s fallback):
+      a network driver core with TX/RX descriptor rings (the DMA core''s scatter-gather
+      + the ring primitives), the single-IRQ discipline (REQ_hal_dma_irq_001''s pattern),
+      and a virtio-net binding for the QEMU virt machines. Dormant with M3; the core
+      compiles testable on the host like the other cores.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: net_core_is_parameter_injected
+      description: net_core_is_parameter_injected
+    performance: []
+  state_machine:
+    state_variables:
+    - name: head
+      type: Nat
+      description: the ring's submit head
+    - name: tail
+      type: Nat
+      description: the ring's complete tail
+    init:
+      description: Initial state
+      expression: head = 0 and tail = 0
+    actions:
+    - name: REQ_drv_net_001
+      trigger: call
+      guard: 'true'
+      effect: seq { guard head < depth; head' = head + 1; tail' = tail + 1 }
+      context: thread
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_drv_net_002
+  title: The net driver's IRQ-driven completions feed the block-bridge path
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_net.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The io_uring→block-bridge wiring''s net twin: received/completed
+      packets publish through the same ordered-completion mechanism (REQ_iou_block_001''s
+      pattern). Dormant with M3.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: net_completions_are_ordered
+      description: net_completions_are_ordered
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

@@ -1,0 +1,70 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_pt_recycle_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "left": {
+            "name": "exited",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "exited",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "reaped",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "reaped",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "process_thread",
+  "requirement": "REQ_pt_recycle_001",
+  "source": {
+    "file": "requirements/process_thread.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "terminated TCBs awaiting the reap",
+      "name": "exited",
+      "type": "Nat"
+    },
+    {
+      "description": "TCBs the idle path has reclaimed",
+      "name": "reaped",
+      "type": "Nat"
+    }
+  ],
+  "title": "Every terminated task is recycled \u2014 normal exit or exceptional crash"
+}

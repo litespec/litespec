@@ -1,0 +1,92 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: executor
+  display_name: executor
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_exec_core_001
+  title: The rliteos executor is the priority scheduler plus the sync primitives
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/executor.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The Virthub plan''s M2: the Tokio replacement. The executor''s
+      runtime core IS the process crate''s priority scheduler (REQ_pt_sched_001 —
+      strict-proven) with the queue/sem/mux/event crates as the synchronization primitives
+      — no new scheduler is built; the executor is the thin async layer over the already-proven
+      pieces. Dormant until M2 (the seam''s user mode is its host).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: executor_core_is_the_priority_scheduler
+      description: executor_core_is_the_priority_scheduler
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_exec_completion_001
+  title: The completion driver is the UFFD batch path
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/executor.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The executor's I/O completion driver = the UFFD Handler's batch
+      drain (REQ_uffd_handler_001 — the wake-token queue's one-round drain, proven)
+      plus the io_uring completion ring (REQ_iou_block_001's ordered completions).
+      The two proven completion paths are the executor's ready-sources. Dormant until
+      M2.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: completion_driver_is_the_uffd_batch
+      description: completion_driver_is_the_uffd_batch
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_exec_tokio_swap_001
+  title: The Tokio swap is isolated to klnk-net's reactor module
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/executor.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'klnk-net carries TWO backends (Tokio and io_uring): the swap replaces
+      only the Tokio backend''s reactor with the executor — the io_uring backend is
+      untouched (it maps 1:1 to the io_uring crate). The swap''s contract: the daemon''s
+      public behavior (the control socket, the UFFD serving, the stride publishing)
+      is unchanged across the swap. Dormant until M2.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: tokio_swap_isolated_to_the_reactor_module
+      description: tokio_swap_isolated_to_the_reactor_module
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

@@ -1,0 +1,22 @@
+{
+  "arch": "aarch64",
+  "cpu": "generic",
+  "data-layout": "e-m:e-p270:32:32-p271:32:32-p272:64:64-i8:8:32-i16:16:32-i64:64-i128:128-n32:64-S128-Fn32",
+  "llvm-target": "aarch64-unknown-none",
+  "max-atomic-width": 128,
+  "os": "rliteos",
+  "panic-strategy": "abort",
+  "relocation-model": "static",
+  "target-pointer-width": 64,
+  "features": "+strict-align,+neon,+fp-armv8",
+  "linker-flavor": "gnu-lld",
+  "linker": "rust-lld",
+  "executables": true,
+  "eh-frame-header": false,
+  "crt-objects-fallback": "false",
+  "dynamic-linking": false,
+  "position-independent-executables": false,
+  "has-thread-local": false,
+  "singlethread": true,
+  "default-codegen-units": 1
+}

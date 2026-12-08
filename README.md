@@ -81,6 +81,14 @@ resource-limits — each with a conformance suite pinning compile, behavior, and
 LIR traceability (`tests/integration/test_*.py`), plus cross-domain wiring
 suites and the Path A extraction of real LiteOS-A VFS functions.
 
+Beyond the kernel core, the corpus drives the **syscall layer** — `syscall/`
+(the frozen Linux-style dispatch table, the errno ABI, and the three services:
+userfaultfd, io_uring, bpf) with its companion crates `libc`, `pagemmu`,
+`executor`, `config`, `control_plane`, `daemon`, and `control_transport` — and
+the **std-lite**: a Rust `std` for the rliteos target whose backend is the
+seam-bound hooks (`toolchain/{aarch64,riscv64,x86_64}-unknown-rliteos.json`), on which the klnk stack compiles unchanged via
+`-Z build-std`.
+
 ## 📦 Install
 
 ```bash
@@ -99,7 +107,8 @@ Flags outside this surface are rejected with exit 2.
 The portable toolchain (clang/lld, `armv7a-none-eabi` and
 `riscv64gc-unknown-none-elf` Rust stds, qemu for ARM + RISC-V) is activated
 with `source scripts/dev-env.sh`; ACL2 (the strict ISIR prover gate) is
-provisioned separately via Homebrew.
+provisioned separately via Homebrew. The std-lite's custom targets use the
+nightly toolchain's `-Z build-std`.
 
 ## 🛠️ Commands
 

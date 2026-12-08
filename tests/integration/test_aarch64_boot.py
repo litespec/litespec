@@ -155,3 +155,33 @@ def test_aarch64_kernel_dump_fires_on_panic(aarch64_available):
         dumped = (exc.stdout or b"").decode(errors="replace") + (exc.stderr or b"").decode(errors="replace")
     assert "[rliteos] kernel dump:" in dumped, dumped[-300:]
     assert "kernel-dump-smoke" in dumped, dumped[-300:]
+
+
+def test_aarch64_seam_boot_runs_the_service_rounds(aarch64_available):
+    # the plan's M3 real-system step: the seam's handlers run at boot
+    r = subprocess.run([str(TARGET / "run-aarch64.sh")], capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stdout[-400:] + r.stderr[-400:]
+    try:
+        subprocess.run(
+            [
+                "qemu-system-aarch64",
+                "-machine",
+                "virt",
+                "-cpu",
+                "cortex-a53",
+                "-m",
+                "128M",
+                "-nographic",
+                "-kernel",
+                str(TARGET / "build" / "rliteos-seam.elf"),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+        booted = ""
+    except subprocess.TimeoutExpired as exc:
+        booted = (exc.stdout or b"").decode(errors="replace") + (exc.stderr or b"").decode(errors="replace")
+    assert "[rliteos] seam ok" in booted, booted[-300:]
+    assert "[rliteos] daemon ok" in booted, booted[-300:]
+    assert "[rliteos] rounds ok" in booted, booted[-300:]

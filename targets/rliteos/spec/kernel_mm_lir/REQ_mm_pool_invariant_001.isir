@@ -1,0 +1,57 @@
+isir_version: '0.1'
+module:
+  name: REQ_mm_pool_invariant_001
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: free_list
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: cursor
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: REQ_mm_pool_invariant_001
+    action:
+    - (write cursor (advance_cursor (read cursor)))
+    notes: 'unsupported-op: unknown-operator: call ''advance_cursor'' (no uninterpreted
+      functions in the InterScope DSL)'
+  functions:
+  - name: advance_cursor
+    arity: 1
+    inputs:
+    - name: a0
+      type: bits<32>
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_free_list := sigma.free_list, sig_cursor := sigma.cursor
+        }
+      totality: true
+      notes: null
+    signals:
+    - sig_free_list
+    - sig_cursor

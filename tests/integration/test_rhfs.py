@@ -127,8 +127,9 @@ def test_rhfs_conforms_to_the_placement_record():
     # REQ_rhfs_placement_001: kernel-space core now, user-space service at R4
     target = REPO / "targets" / "rliteos"
     assert (target / "rhfs" / "src" / "lib.rs").exists(), "rhfs lives in the kernel tree"
-    for name in ("apps", "libc", "user", "service", "fuse"):
+    for name in ("apps", "user", "service", "fuse"):
         assert not (target / name).exists(), f"user-space artifact {name!r} present prematurely"
+    # post-activation (R162): the libc layer is the seam's kernel-side home
     doc = load_litespec(str(RHFS_SPEC))
     placement = next(s for s in doc.specs if s.id == "REQ_rhfs_placement_001")
     assert placement.verification is not None, "the placement record is enforced"

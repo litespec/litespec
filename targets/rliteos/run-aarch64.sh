@@ -24,3 +24,24 @@ rustc --edition 2021 --target "$TRIPLE" --crate-type staticlib -D warnings \
 "$RUST_LD" -flavor gnu -m aarch64elf -T "$DIR/board/aarch64-virt.ld" \
     -o "$BUILD/rliteos-aarch64.elf" "$BUILD/start_a64.o" "$BUILD/liba64_main.a"
 echo "built build/rliteos-aarch64.elf"
+
+# The syscall layer's rounds (the plan's M3 real-system step): the seam chain
+# builds the three services' live bindings and the seam boot harness.
+rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name rliteos_vmm -D warnings "$DIR/vmm/src/lib.rs" -o "$BUILD/librliteos_vmm.rlib"
+rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name uffd -D warnings -L "dependency=$BUILD" --extern "rliteos_vmm=$BUILD/librliteos_vmm.rlib" "$DIR/uffd/src/lib.rs" -o "$BUILD/libuffd.rlib"
+rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name io_uring -D warnings "$DIR/io_uring/src/lib.rs" -o "$BUILD/libio_uring.rlib"
+rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name ebpf_lite -D warnings "$DIR/ebpf_lite/src/lib.rs" -o "$BUILD/libebpf_lite.rlib"
+rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name config_core -D warnings "$DIR/config/core.rs" -o "$BUILD/libconfig_core.rlib"
+rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name control_plane -D warnings "$DIR/control_plane/core.rs" -o "$BUILD/libcontrol_plane.rlib"
+rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name syscall -D warnings -L "dependency=$BUILD" \
+    --extern "io_uring=$BUILD/libio_uring.rlib" --extern "uffd=$BUILD/libuffd.rlib" --extern "ebpf_lite=$BUILD/libebpf_lite.rlib" \
+    "$DIR/syscall/core.rs" -o "$BUILD/libsyscall.rlib"
+rustc --edition 2021 --target "$TRIPLE" --crate-type staticlib -D warnings -L "dependency=$BUILD" \
+    --extern "hal_core=$BUILD/libhal_core_a64.rlib" --extern "hal_arch_arm=$BUILD/libhal_arch_arm.rlib" \
+    --extern "io_uring=$BUILD/libio_uring.rlib" --extern "uffd=$BUILD/libuffd.rlib" \
+    --extern "ebpf_lite=$BUILD/libebpf_lite.rlib" --extern "syscall=$BUILD/libsyscall.rlib" \
+    --extern "config_core=$BUILD/libconfig_core.rlib" --extern "control_plane=$BUILD/libcontrol_plane.rlib" \
+    "$DIR/board/aarch64_seam_main.rs" -o "$BUILD/libseam_main.a"
+"$RUST_LD" -flavor gnu -m aarch64elf -T "$DIR/board/aarch64-virt.ld" \
+    -o "$BUILD/rliteos-seam.elf" "$BUILD/start_a64.o" "$BUILD/libseam_main.a"
+echo "built build/rliteos-seam.elf"

@@ -1,0 +1,65 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: drivers_nvme
+  display_name: drivers_nvme
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_drv_nvme_001
+  title: The NVMe driver core maps the L2 tier onto the queue + block-bridge crates
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_nvme.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The Virthub store''s L2 tier (the NVMe SSD, l2_path in virthub.toml):
+      the NVMe admin/I/O submission queues map to the queue crate, the completions
+      to the block-bridge, and the PCIe binding is the per-arch substrate (QEMU virt
+      has no NVMe by default — the board config adds it when M3 activates). Dormant
+      with M3.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: nvme_queues_map_to_the_queue_crate
+      description: nvme_queues_map_to_the_queue_crate
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_drv_pcie_001
+  title: The PCIe binding is the per-board substrate for NVMe and the NIC
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/drivers_nvme.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Real hardware puts NVMe and the NIC behind PCIe; the binding scans
+      the config space and hands BAR ranges to the drivers as parameter-injected regions
+      — the same pattern the MMIO/port bindings use. Dormant with M3 (QEMU's virtio
+      paths stand in first).
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: pcie_hands_bars_as_parameter_regions
+      description: pcie_hands_bars_as_parameter_regions
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

@@ -1,0 +1,85 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_drv_net_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "head",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": "<",
+          "right": {
+            "name": "depth",
+            "node": "Var"
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "head",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "head",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "left": {
+            "name": "tail",
+            "node": "Var"
+          },
+          "node": "BinOp",
+          "op": "+",
+          "right": {
+            "node": "IntLit",
+            "value": 1
+          }
+        },
+        "node": "Assign",
+        "target": {
+          "name": "tail",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "drivers_net",
+  "requirement": "REQ_drv_net_001",
+  "source": {
+    "file": "requirements/drivers_net.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "the ring's submit head",
+      "name": "head",
+      "type": "Nat"
+    },
+    {
+      "description": "the ring's complete tail",
+      "name": "tail",
+      "type": "Nat"
+    }
+  ],
+  "title": "The network driver core follows the parameter-injected binding model"
+}

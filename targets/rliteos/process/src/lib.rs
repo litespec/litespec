@@ -67,10 +67,21 @@ impl ProcessTable {
 
     /// Spawn a task at an explicit priority (0 = highest).
     pub fn spawn_at(&mut self, pid: u64, stack_pointer: u32, priority: u8) -> bool {
+        self.spawn_mode(pid, stack_pointer, priority, TaskMode::Kernel)
+    }
+
+    /// Spawn a user-mode task (REQ_pt_task_mode_001's User flip, activated
+    /// R162): the stack lives in the user address space — the caller passes a
+    /// user-region stack pointer.
+    pub fn spawn_user(&mut self, pid: u64, stack_pointer: u32, priority: u8) -> bool {
+        self.spawn_mode(pid, stack_pointer, priority, TaskMode::User)
+    }
+
+    fn spawn_mode(&mut self, pid: u64, stack_pointer: u32, priority: u8, mode: TaskMode) -> bool {
         if self.tasks.iter().any(|t| t.pid == pid) {
             return false;
         }
-        self.tasks.push(Tcb { pid, state: TaskState::Ready, stack_pointer, mode: TaskMode::Kernel, priority });
+        self.tasks.push(Tcb { pid, state: TaskState::Ready, stack_pointer, mode, priority });
         true
     }
 
@@ -265,6 +276,17 @@ mod tests {
         assert!(table.invariants_hold(), "no running task after block");
     }
 
+    /// REQ_pt_task_mode_001's activated flip: spawn_user produces a User-mode
+    /// task with the user stack; the scheduler picks it like any other.
+    #[test]
+    fn user_mode_tasks_spawn_and_run() {
+        let mut table = ProcessTable::new();
+        assert!(table.spawn_user(7, 0x4000, 3), "the user task spawns");
+        assert_eq!(table.mode(7), Some(TaskMode::User));
+        assert_eq!(table.schedule(), Some(7), "the user task runs");
+        assert!(table.sched_invariant_holds());
+    }
+
     /// REQ_pt_sched_001: the highest-priority Ready task runs; equal priorities
     /// rotate; the invariant holds across picks.
     #[test]
@@ -279,6 +301,17 @@ mod tests {
         assert_eq!(table.schedule(), Some(3), "equal priorities rotate from the cursor");
         assert_eq!(table.schedule(), Some(1));
         assert!(table.sched_invariant_holds());
+    }
+
+    /// REQ_pt_first_switch_001: the FIRST dispatch from no running task is
+    /// load-only — the boot context is never a TCB, so nothing is saved.
+    #[test]
+    fn the_first_dispatch_saves_nothing() {
+        let mut table = ProcessTable::new();
+        table.spawn(1, 0x100);
+        assert!(table.running().is_none(), "no running task before the first dispatch");
+        assert_eq!(table.schedule(), Some(1), "the first dispatch loads task 1");
+        assert_eq!(table.running(), Some(1), "and only task 1 — no boot context was written");
     }
 
     /// REQ_pt_recycle_001: exit and crash share the recycle path — reap returns

@@ -1,0 +1,251 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: syscall_seam
+  display_name: syscall_seam
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_seam_linux_table_001
+  title: 'The seam exposes the Linux-style syscall table: the three services plus
+    the base classes'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The Virthub-only objective''s M1 (VIRTHUB-FEATURES-PLAN.md, the
+      Round 143 scoping): the seam''s syscall_mapping holds the LINUX-style table
+      (not the LOS_* table — that stays the separate OH track). The three services
+      map 1:1 to the strict-proven crates: userfaultfd (uffd Handler), io_uring_setup/io_uring_enter
+      (io_uring, wired to the block-bridge), bpf (ebpf_lite). The base classes: fd/fs
+      (openat/read/write/close/stat), mm (mmap/munmap/madvise/membarrier/mlock — resource-limits
+      + the VMM), process (clone/exit/wait — the process crate), the socket family
+      (socket/bind/connect/sendmsg/recvmsg — drivers_net''s M3 core), misc (gettid/sched_yield/clock_gettime).
+      The M1-pre census (REQ_seam_census_001) is the authoritative refinement of this
+      list.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: linux_table_three_services_plus_base_classes
+      description: linux_table_three_services_plus_base_classes
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_seam_errno_001
+  title: The ABIEntry semantics are the Linux errno convention
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The seam''s ABIEntry home (kernel_user_boundary.yaml reserves it):
+      syscalls return 0 or a negative errno (the Linux convention), the errno values
+      follow the Linux uapi (EINVAL/EFAULT/ENOMEM/...), and the musl-style libc (M2)
+      translates them. Contract-only — the semantics ride the three services'' own
+      LIR.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: errno_convention_is_linux
+      description: errno_convention_is_linux
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_seam_census_001
+  title: The syscall census is the table's ground truth (the M1-pre step)
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'M1-pre EXECUTED AND COMPLETE (Rounds 150-152, 156, 158 on the eco2
+      Linux host). Startup/idle profile + the load observations: userfaultfd+ioctl
+      (the UFFDIO register/copy path, the klnk-uffd tests), io_uring_setup/enter (the
+      syscall probe), and the TCP plane live (connect/accept4/sendmsg). Round 158:
+      the control_probe example ran the FULL control sequence against the daemon (heartbeat,
+      region register, duplicate-register rejection, lock acquire/release, deregister,
+      duplicate-deregister rejection — 0 failures). HONEST FINDING: the daemon''s
+      own UFFD/io_uring service paths are LAZY — no userfaultfd/io_uring calls fire
+      in the idle-registration window (the faults/transport must move pages, and the
+      staging shim is host-side); the SYSCALL surfaces are measured (R150-152), and
+      the control path is proven end-to-end. bpf is simulated by design. THE TABLE
+      MAY FREEZE.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: census_precedes_table_freeze
+      description: census_precedes_table_freeze
+    performance: []
+  verification:
+    targets:
+    - tool: syscall_compatibility_checker
+      level: bounded
+      description: 'EXECUTED on eco2: the startup profile, the userfaultfd/io_uring
+        load observations, the TCP transport plane, and the control-probe sequence
+        (0 failures); the daemon''s service paths are lazy by design'
+      verification_status: verified
+    properties: []
+    refinement: []
+- id: REQ_seam_activation_001
+  title: The seam activates with the multi-process condition; the arch walks activate
+    with it
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'ACTIVATED BY DECISION (Round 162): the multi-process condition
+      now HOLDS — the user explicitly opened the gate, so M1''s implementation starts.
+      The order: the seam core (the dispatch table + the errno + the entry frame),
+      then user mode, then the arch walks, then the memlock accounting live at the
+      seam. REQ_pt_revisit_001''s trigger is marked fired in the same round.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: activation_trigger_is_the_multi_process_condition
+      description: activation_trigger_is_the_multi_process_condition
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_seam_table_frozen_001
+  title: 'The syscall_mapping table is frozen: every measured syscall has a named
+    owner'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The frozen table (the census''s authoritative output, Rounds 150-152):
+      futex → the executor''s sync primitives (queue/sem/mux crates); epoll_wait/epoll_ctl/poll
+      → the executor''s completion driver (REQ_exec_completion_001); sched_yield →
+      the priority scheduler (REQ_pt_sched_001); mmap/munmap/mprotect/madvise/membarrier/mlock
+      → the VMM + resource-limits; clone3/exit/wait → the process crate (REQ_pt_*);
+      openat/read/write/close/statx/fstat/lseek/pread64/getdents64/unlink/access →
+      vfs-core + ramfs; socket/bind/socketpair/sendmsg/recvmsg → drivers_net (M3);
+      gettid/rseq/sched_getaffinity/set_robust_list/set_tid_address → the process
+      crate''s thread model; rt_sigprocmask/rt_sigaction/sigaltstack → the recorded
+      signal-table future; getrandom → the recorded RNG future; prctl/arch_prctl/ioctl/prlimit64/brk
+      → the recorded misc table; userfaultfd → the uffd Handler; io_uring_setup/io_uring_enter
+      → the io_uring crate; bpf → ebpf_lite. Every entry has a named owner — no unattributed
+      syscall remains.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: every_syscall_has_a_named_owner
+      description: no unattributed entry in the frozen table
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_seam_signal_001
+  title: The signal table rides the process crate's wake/block states
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The frozen table''s signal future (rt_sigprocmask/rt_sigaction/sigaltstack):
+      the delivery model is the process crate''s Blocked/Running states — a delivered
+      signal moves a blocked task to Ready (the wake path the driver-domain wiring
+      already proves). The pending-bitmask table is the new state; the arch vectors
+      deliver. Dormant with the seam.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: signals_move_blocked_tasks_to_ready
+      description: signals_move_blocked_tasks_to_ready
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_seam_rng_001
+  title: getrandom is served by a jitter-entropy source, not a device
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The frozen table''s RNG future (getrandom): a CSRNG seeded from
+      the timer/jitter path — no hardware RNG required (the QEMU virt boards have
+      none). Dormant with the seam; the syscall returns the seeded stream per the
+      Linux getrandom semantics.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: rng_is_jitter_seeded
+      description: rng_is_jitter_seeded
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_seam_misc_001
+  title: 'The misc table: brk grows the VMM space, prlimit64 enforces the resource-limits,
+    ioctl is the device channel'
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/syscall_seam.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The frozen table''s misc future: brk → the VMM''s address-space
+      growth (the VmaSet); prlimit64 → the resource-limits crate (memlock/the limits
+      already modeled); ioctl → the device layer''s operation channel (the driver
+      domain''s parameter-injected handles); arch_prctl → the per-arch state (dormant
+      with the walks).'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: misc_table_has_named_owners
+      description: misc_table_has_named_owners
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

@@ -1,0 +1,60 @@
+isir_version: '0.1'
+module:
+  name: REQ_pt_sched_001
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: running
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: REQ_pt_sched_001
+    action:
+    - (write running next_ready)
+    notes: 'unsupported-op: unknown-register: read of ''next_ready'' (not a module
+      register/input)'
+  functions:
+  - name: next_ready
+    arity: 0
+    inputs: []
+    output: bits<32>
+    effect: pure
+    contract:
+      pre: []
+      post: []
+      frame: []
+      axioms: []
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_running := sigma.running }
+      totality: true
+      notes: null
+    signals:
+    - sig_running
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: running = argmax(priority, ready)
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2

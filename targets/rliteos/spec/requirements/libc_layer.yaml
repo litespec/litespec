@@ -1,0 +1,91 @@
+litespec_version: 0.28.3
+profile:
+  name: litespec-liteos
+  version: 1.0.0
+module:
+  name: libc_layer
+  display_name: libc_layer
+  phase: lightweight
+  module_type: kernel
+  source_repo: ''
+  source_commit: ''
+  extraction_timestamp: '2025-01-01T00:00:00Z'
+  extractor: litespec-requirements-yaml
+specs:
+- id: REQ_libc_surface_001
+  title: The musl-style layer exposes exactly the function surface the census measured
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/libc_layer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: 'The Virthub plan''s M2 first item: the std layer''s function surface
+      is NOT guessed — it is the census''s measured set (R150-152): futex, epoll_wait/ctl,
+      poll, sched_yield, mmap/munmap/mprotect/madvise/membarrier/mlock, clone/exit/wait
+      wrappers, openat/read/write/close/statx/fstat/lseek/pread64/getdents64, socket/bind/socketpair/sendmsg/recvmsg,
+      gettid/rseq/sched_getaffinity/set_robust_list/set_tid_address, rt_sig*, getrandom,
+      prctl/ioctl/arch_prctl/prlimit64/brk, and the three services'' wrappers. Dormant
+      with M2.'
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: libc_surface_is_the_measured_set
+      description: libc_surface_is_the_measured_set
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_libc_binding_001
+  title: Every libc wrapper binds 1:1 to the frozen syscall_mapping table
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/libc_layer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: Each wrapper is a thin binding to its frozen-table entry (REQ_seam_table_frozen_001's
+      owners) — no wrapper introduces a syscall absent from the table, and no table
+      entry the census measured lacks a wrapper. The 1:1 rule is what keeps the daemon's
+      std usage (the reference baseline, 235 tests) runnable unchanged.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: libc_binds_one_to_one_to_the_table
+      description: libc_binds_one_to_one_to_the_table
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []
+- id: REQ_libc_errno_001
+  title: The errno translation follows the seam's ABIEntry convention
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/libc_layer.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The wrappers translate the seam's negative-errno returns into the
+      C errno convention (REQ_seam_errno_001) — the musl-compatible behavior the daemon's
+      std expects. Dormant with M2.
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: errno_translation_is_musl_compatible
+      description: errno_translation_is_musl_compatible
+    performance: []
+  verification:
+    targets: []
+    properties: []
+    refinement: []

@@ -1,0 +1,54 @@
+isir_version: '0.1'
+module:
+  name: REQ_pt_recycle_001
+  clocks:
+  - name: clk
+    edge: posedge
+  resets:
+  - name: rst
+    polarity: active_high
+    async: false
+    affects: all
+  state:
+  - name: exited
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: reaped
+    kind: register
+    type: bits<32>
+    initial: 0
+  - name: mem
+    kind: memory
+    type:
+      type: memory
+      elem: bits<32>
+      depth: 65536
+  rules:
+  - name: REQ_pt_recycle_001
+    action:
+    - (write exited (add (read exited) 1))
+    - (write reaped (add (read reaped) 1))
+  abstraction:
+    relation:
+      name: alpha
+      source: LIR
+      target: ISIR
+      map_expr: lambda sigma. { sig_exited := sigma.exited, sig_reaped := sigma.reaped
+        }
+      totality: true
+      notes: null
+    signals:
+    - sig_exited
+    - sig_reaped
+  properties:
+  - name: post_0
+    kind: safety
+    expression:
+      kind: always
+      operand: terminated_tasks_are_reaped
+  proof_obligations:
+  - property: post_0
+    status: unproved
+    engine: theorem_proving
+    backend: acl2
