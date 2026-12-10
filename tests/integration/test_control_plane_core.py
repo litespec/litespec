@@ -1,7 +1,7 @@
 # tests/integration/test_control_plane_core.py
 #
-# The control-plane core conformance (the plan's M2 fourth item): the daemon's
-# control protocol sequence — the behaviors the control_probe proved on eco2.
+# The control-plane core conformance: the daemon's
+# control protocol sequence — the behaviors the control_probe proved.
 
 import shutil
 import subprocess

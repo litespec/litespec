@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -156,7 +156,7 @@ specs:
     file: requirements/drivers_uart.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 2 Why 16550 First: the 16550 UART is port-mapped on
+    context_note: 'The 16550 UART is port-mapped on
       x86 and MMIO-mapped on ARM/RISC-V; one register/state-machine core parameterized
       over PortIoOp/MmioOp, validated on two ISAs with the same device logic.'
     non_code_source: requirements-yaml
@@ -187,7 +187,7 @@ specs:
     file: requirements/drivers_uart.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 2 Task 1: the RliteUart interface is a set of execution-model-specific
+    context_note: 'The RliteUart interface is a set of execution-model-specific
       traits (inherent operations + blocking + non-blocking), not a single trait mixing
       all concerns.'
     non_code_source: requirements-yaml
@@ -209,7 +209,7 @@ specs:
     file: requirements/drivers_uart.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 2 Task 4: migrate the existing uart_pl011.rs logic
+    context_note: 'Migrate the existing uart_pl011.rs logic
       into core/ + bindings/mmio.rs; the PL011 sanity check confirms the abstraction
       did not regress the original device.'
     non_code_source: requirements-yaml

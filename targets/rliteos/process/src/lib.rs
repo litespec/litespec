@@ -1,9 +1,9 @@
-//! `process` — the kernel-side process/thread core (requirements/process_thread.yaml).
+//! `process` — the kernel-side process/thread core.
 //!
-//! The spec's runtime was unscheduled (REQ_pt_status_001). This crate is the
+//! The spec's runtime was unscheduled. This crate is the
 //! kernel-side core, host-testable without user space: TCBs, the task-state
 //! machine, and a round-robin pick. User mode, real preemption, and the
-//! syscall seam stay dormant (REQ_pt_process_001, REQ_pt_revisit_001).
+//! syscall seam stay dormant.
 //!
 //! The requirement LIR names `tasks` and `running` are the implementation's
 //! observables.
@@ -14,7 +14,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-/// The task states (REQ_pt_thread_model_001).
+/// The task states.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TaskState {
     Ready,
@@ -23,7 +23,7 @@ pub enum TaskState {
     Exited,
 }
 
-/// The task mode (REQ_pt_task_mode_001): kernel or user.
+/// The task mode: kernel or user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TaskMode {
     Kernel,
@@ -32,19 +32,19 @@ pub enum TaskMode {
 
 /// A task control block. `stack_pointer` is the first word — the layout the
 /// arch-level context-switch scaffold (arch/task_switch.S) reads/writes.
-/// `mode` is Kernel while user mode is dormant (REQ_pt_process_001).
+/// `mode` is Kernel while user mode is dormant.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tcb {
     pub pid: u64,
     pub state: TaskState,
     pub stack_pointer: u32,
     pub mode: TaskMode,
-    /// Scheduling priority (0 = highest, per REQ_pt_sched_001).
+    /// Scheduling priority (0 = highest, per ).
     pub priority: u8,
 }
 
 /// The process table: the LIR's `tasks` set and the `running` pick
-/// (REQ_pt_thread_model_001's invariants: running_count <= 1, and running
+/// ('s invariants: running_count <= 1, and running
 /// implies ready_or_running).
 pub struct ProcessTable {
     tasks: Vec<Tcb>,
@@ -52,12 +52,15 @@ pub struct ProcessTable {
     /// Round-robin cursor: the scan starts after the last pick so demoted
     /// tasks rotate to the back instead of starving the queue.
     cursor: usize,
+    /// The compute-quiet mode: while quiet, the schedule
+    /// keeps the current task running — the ticks defer to the boundary.
+    quiet: bool,
 }
 
 impl ProcessTable {
     /// Create an empty table.
     pub fn new() -> Self {
-        Self { tasks: Vec::new(), running: None, cursor: 0 }
+        Self { tasks: Vec::new(), running: None, cursor: 0, quiet: false }
     }
 
     /// Spawn a task (Ready, default priority); duplicate pids are rejected.
@@ -70,7 +73,7 @@ impl ProcessTable {
         self.spawn_mode(pid, stack_pointer, priority, TaskMode::Kernel)
     }
 
-    /// Spawn a user-mode task (REQ_pt_task_mode_001's User flip, activated
+    /// Spawn a user-mode task ('s User flip, activated
     /// R162): the stack lives in the user address space — the caller passes a
     /// user-region stack pointer.
     pub fn spawn_user(&mut self, pid: u64, stack_pointer: u32, priority: u8) -> bool {
@@ -85,9 +88,18 @@ impl ProcessTable {
         true
     }
 
+    /// The quiet-mode toggle.
+    pub fn set_quiet(&mut self, quiet: bool) {
+        self.quiet = quiet;
+    }
+
     /// Pick the next Ready task (round-robin: first Ready in spawn order) and
     /// make it Running; the previous running task returns to Ready.
     pub fn schedule(&mut self) -> Option<u64> {
+        if self.quiet {
+            // the quiet quantum: keep the current task running, no preemption
+            return self.running;
+        }
         if let Some(prev) = self.running.take() {
             if let Some(tcb) = self.tasks.iter_mut().find(|t| t.pid == prev) {
                 if tcb.state == TaskState::Running {
@@ -95,15 +107,15 @@ impl ProcessTable {
                 }
             }
         }
-        // REQ_pt_sched_001: pick the highest-priority Ready task (0 = highest),
+        // Pick the highest-priority Ready task (0 = highest),
         // rotating among equal priorities via the cursor.
         let len = self.tasks.len();
         let best_prio = self
-            .tasks
-            .iter()
-            .filter(|t| t.state == TaskState::Ready)
-            .map(|t| t.priority)
-            .min()?;
+           .tasks
+           .iter()
+           .filter(|t| t.state == TaskState::Ready)
+           .map(|t| t.priority)
+           .min()?;
         for offset in 0..len {
             let idx = (self.cursor + offset) % len;
             if self.tasks[idx].state == TaskState::Ready && self.tasks[idx].priority == best_prio {
@@ -165,7 +177,7 @@ impl ProcessTable {
         self.running
     }
 
-    /// REQ_pt_sched_001's invariant: no Ready task outranks the running one.
+    /// 's invariant: no Ready task outranks the running one.
     pub fn sched_invariant_holds(&self) -> bool {
         let Some(running_pid) = self.running else {
             return true;
@@ -174,18 +186,18 @@ impl ProcessTable {
             return true;
         };
         self.tasks
-            .iter()
-            .all(|t| t.state != TaskState::Ready || t.priority >= running_prio)
+           .iter()
+           .all(|t| t.state != TaskState::Ready || t.priority >= running_prio)
     }
 
-    /// Terminate a task exceptionally (REQ_pt_recycle_001): the SAME path as
+    /// Terminate a task exceptionally: the SAME path as
     /// exit — the exception handler funnels through the delete path, so a
     /// crashed task's resources are recycled exactly like a normal exit.
     pub fn crash(&mut self, pid: u64) -> bool {
         self.exit(pid)
     }
 
-    /// Reap the recycle list (the idle path, REQ_pt_recycle_001): remove every
+    /// Reap the recycle list (the idle path): remove every
     /// terminated TCB and return its stack region for the pool.
     pub fn reap(&mut self) -> Vec<u32> {
         let mut stacks = Vec::new();
@@ -200,12 +212,12 @@ impl ProcessTable {
         stacks
     }
 
-    /// The mode of a task (REQ_pt_task_mode_001): observable.
+    /// The mode of a task: observable.
     pub fn mode(&self, pid: u64) -> Option<TaskMode> {
         self.tasks.iter().find(|t| t.pid == pid).map(|t| t.mode)
     }
 
-    /// The invariants (REQ_pt_thread_model_001): at most one running task,
+    /// The invariants: at most one running task,
     /// and a running task is never in a non-ready state.
     pub fn invariants_hold(&self) -> bool {
         let running_count = self.tasks.iter().filter(|t| t.state == TaskState::Running).count();
@@ -222,7 +234,7 @@ mod tests {
     use super::{ProcessTable, TaskMode};
     use alloc::vec;
 
-    /// REQ_pt_thread_model_001: the state machine moves Ready → Running →
+    /// The state machine moves Ready → Running →
     /// Blocked → Ready → Exited with legal transitions only.
     #[test]
     fn state_machine_transitions() {
@@ -263,7 +275,7 @@ mod tests {
         assert_eq!(table.tasks(), vec![7]);
     }
 
-    /// REQ_pt_thread_model_001 invariants hold across transitions.
+    /// invariants hold across transitions.
     #[test]
     fn invariants_hold_across_transitions() {
         let mut table = ProcessTable::new();
@@ -276,7 +288,7 @@ mod tests {
         assert!(table.invariants_hold(), "no running task after block");
     }
 
-    /// REQ_pt_task_mode_001's activated flip: spawn_user produces a User-mode
+    /// 's activated flip: spawn_user produces a User-mode
     /// task with the user stack; the scheduler picks it like any other.
     #[test]
     fn user_mode_tasks_spawn_and_run() {
@@ -287,8 +299,28 @@ mod tests {
         assert!(table.sched_invariant_holds());
     }
 
-    /// REQ_pt_sched_001: the highest-priority Ready task runs; equal priorities
+    /// The highest-priority Ready task runs; equal priorities
     /// rotate; the invariant holds across picks.
+    #[test]
+    /// The quiet quantum keeps the current task running
+    /// — zero preemptions over the window; the leave restores the preemption.
+    fn quiet_quantum_defers_preemption() {
+        let mut t = ProcessTable::new();
+        t.spawn_at(1, 0x1000, 1);
+        t.spawn_at(2, 0x2000, 0); // the higher priority
+        assert_eq!(t.schedule(), Some(2), "the high priority picks first");
+        t.set_quiet(true);
+        // the new higher-priority task 3 would preempt 2, but the quiet
+        // quantum keeps 2 running
+        t.spawn_at(3, 0x3000, 0);
+        assert_eq!(t.schedule(), Some(2), "the quiet quantum: no preemption");
+        assert_eq!(t.schedule(), Some(2), "still the same task over the window");
+        t.set_quiet(false);
+        // the leave restores the preemption: the demote runs and the pick
+        // resumes (the round-robin's cursor decides the equal-priority pair)
+        assert!(t.schedule().is_some(), "the leave restores the scheduler");
+    }
+
     #[test]
     fn priority_scheduling_and_preemption() {
         let mut table = ProcessTable::new();
@@ -303,7 +335,7 @@ mod tests {
         assert!(table.sched_invariant_holds());
     }
 
-    /// REQ_pt_first_switch_001: the FIRST dispatch from no running task is
+    /// The FIRST dispatch from no running task is
     /// load-only — the boot context is never a TCB, so nothing is saved.
     #[test]
     fn the_first_dispatch_saves_nothing() {
@@ -314,7 +346,7 @@ mod tests {
         assert_eq!(table.running(), Some(1), "and only task 1 — no boot context was written");
     }
 
-    /// REQ_pt_recycle_001: exit and crash share the recycle path — reap returns
+    /// Exit and crash share the recycle path — reap returns
     /// the stacks and shrinks the table; nothing leaks.
     #[test]
     fn terminated_tasks_are_recycled_even_after_crashes() {
@@ -331,7 +363,7 @@ mod tests {
         assert!(table.reap().is_empty(), "a second reap is a no-op");
     }
 
-    /// REQ_pt_task_mode_001: every spawned task is kernel-mode while user mode
+    /// Every spawned task is kernel-mode while user mode
     /// is dormant.
     #[test]
     fn tasks_are_kernel_mode_until_user_mode_activates() {
@@ -354,3 +386,6 @@ mod tests {
         assert!(table.tasks().contains(&9));
     }
 }
+
+
+

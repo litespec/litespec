@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,7 +21,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2 Architectural Positioning: RHFS adheres strictly
+    context_note: 'RHFS adheres strictly
       to the rliteos-vfs trait contracts; path resolution, fd management and syscall
       dispatch remain unchanged; complexity is encapsulated in the rhfs crate. The
       VFS contract layer itself is specified in requirements/vfs.yaml.'
@@ -37,8 +37,7 @@ specs:
     targets:
     - tool: cargo-test
       level: primary
-      description: passes the complete rliteos-vfs-test contract suite (RHFS.md Phase
-        R1)
+      description: passes the complete rliteos-vfs-test contract suite
       verification_status: approximate
     properties: []
     refinement: []
@@ -51,7 +50,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2.1 Metadata Layer: stateless metadata service
+    context_note: 'Stateless metadata service
       (inodes, directory trees, block-to-replica mappings) separated from data payloads;
       metadata resides in fixed regions of the Mem/SSD tiers; primary battleground
       for crash consistency.'
@@ -74,7 +73,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2.2: files are segmented into fixed-size blocks;
+    context_note: 'Files are segmented into fixed-size blocks;
       each block has a configurable replication factor K with K >= 3 by default; the
       system tolerates failure of any individual block copy.'
     non_code_source: requirements-yaml
@@ -96,7 +95,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2.2 Quorum Voting: write ack only after W replicas
+    context_note: 'Write ack only after W replicas
       successfully persist the block; W and R satisfy W + R > K.'
     non_code_source: requirements-yaml
   contract:
@@ -136,7 +135,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2.2 Read Voting: a read waits for R responses;
+    context_note: 'A read waits for R responses;
       conflicting version numbers trigger Data Voting (Read-Repair) which returns
       the highest version and asynchronously restores the K-copy invariant.'
     non_code_source: requirements-yaml
@@ -176,7 +175,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2.2 Background Anti-Entropy: a permanently failed
+    context_note: 'A permanently failed
       replica is detected by background health-checks and a new replica is provisioned
       on a healthy node to restore K.'
     non_code_source: requirements-yaml
@@ -199,10 +198,10 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2.3 Block Device Adaptation Layer: reuses the block-bridge
+    context_note: 'Reuses the block-bridge
       crate; wraps driver-domain Mem and SSD handles into BlockBackend, tagged with
       tier identifiers (Tier::VolatileFast, Tier::PersistentSlow). The VolatileFast
-      provider is ramfs (requirements/ramfs.yaml, REQ_ramfs_volatile_001) — named
+      provider is ramfs (requirements/ramfs.yaml) — named
       for LiteOS-A alignment.'
     non_code_source: requirements-yaml
   contract:
@@ -221,7 +220,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 3 Tier 1 Typestate: the Typestate machine must
+    context_note: 'The Typestate machine must
       ensure a block is only marked Committed in the metadata after the Quorum (W)
       of persistent replicas has acknowledged the write; compilation success guarantees
       the ordering.'
@@ -272,7 +271,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 3 Tier 2 COW: block allocations and metadata modifications
+    context_note: 'Block allocations and metadata modifications
       use COW; commits are atomic pointer flips or small transactional logs; recovery
       encounters only a valid old state or a valid new state.'
     non_code_source: requirements-yaml
@@ -295,7 +294,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 3 Tier 3 rhfs-test: crash injection asserts post-recovery
+    context_note: 'Crash injection asserts post-recovery
       invariants - no loss of committed data, no exposure of uncommitted data, and
       successful convergence of the K replicas.'
     non_code_source: requirements-yaml
@@ -329,7 +328,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 6.2 (critical): volatile DRAM cannot count toward
+    context_note: 'Volatile DRAM cannot count toward
       the persistent Write Quorum; BlockBackend must distinguish VolatileCache from
       PersistentTier; for fsync/VFS persistence contracts only PersistentTier ACKs
       count; volatile replicas are read-cache or write-back buffers only.'
@@ -352,7 +351,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 6.1 mitigation: W and R are exposed as configurable
+    context_note: 'W and R are exposed as configurable
       parameters per file or mount point while strictly enforcing W + R > K at compile/runtime.'
     non_code_source: requirements-yaml
   contract:
@@ -379,7 +378,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 6.3 mitigation: the read returns the winning version
+    context_note: 'The read returns the winning version
       immediately while stale-replica synchronization runs in a background thread.'
     non_code_source: requirements-yaml
   contract:
@@ -400,7 +399,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 6.4 mitigation: strictly limit Typestate to transaction
+    context_note: 'Strictly limit Typestate to transaction
       boundaries or journal append paths; standard data block writes rely on runtime
       quorum voting and COW.'
     non_code_source: requirements-yaml
@@ -421,7 +420,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 7 Synergy with LiteSpec: COW metadata updates,
+    context_note: 'Synergy with LiteSpec: COW metadata updates,
       Quorum Voting state transitions and Typestate constraints are extracted into
       LIR; crash recovery and quorum invariants (post-recovery, any committed transaction
       has W persistent replicas and consistent metadata pointers) are discharged by
@@ -455,7 +454,7 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 7 Progressive Verification: initially target the
+    context_note: 'Progressive Verification: initially target the
       block-bridge to placement layer quorum logic for the highest verification return
       on investment.'
     non_code_source: requirements-yaml
@@ -476,16 +475,15 @@ specs:
     file: requirements/rhfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'Placement decision (RHFS-PLACEMENT.md): Phases R1-R3 (quorum, typestate,
+    context_note: 'Placement decision: The initial phases (quorum, typestate,
       COW, tiering, crash consistency) implement in kernel space now — the FileSystem
       trait, fd/mount/path machinery and errno ABI are kernel-side (vfs-core), the
       block-bridge wraps kernel driver handles, the VolatileFast tier is ramfs, and
-      no user space exists. Phase R4 (multi-host/distributed) is re-evaluated as a
+      no user space exists. The multi-host/distributed phase is re-evaluated as a
       user-space storage service above the VFS, following the OpenHarmony distributed-file-service
       pattern; the seam is the reserved syscall/ABI layers plus a future FUSE-like
       FS proxy (kernel_user_boundary.yaml). Revisit trigger: multi-process user mode
-      + FUSE-like VFS seam — the multi-process condition is defined by requirements/process_thread.yaml
-      (REQ_pt_revisit_001).'
+      + FUSE-like VFS seam — the multi-process condition is defined by requirements/process_thread.yaml.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -514,8 +512,8 @@ specs:
     line_range: []
     excerpt: ''
     context_note: 'Implementation extension (gap-analysis tiering gap): the tier assignment
-      must reserve at least W persistent slots, otherwise the write quorum is unsatisfiable
-      (REQ_rhfs_persist_001); RhFs::new rejects configurations with fewer than W PersistentSlow
+      must reserve at least W persistent slots, otherwise the write quorum is unsatisfiable; 
+      RhFs::new rejects configurations with fewer than W PersistentSlow
       backends (tiering.rs).'
     non_code_source: requirements-yaml
   contract:
@@ -536,7 +534,7 @@ specs:
     excerpt: ''
     context_note: 'Implementation extension (gap-analysis version-semantics gap):
       every committed write bumps the block version; the version is the read-repair
-      winner selector (REQ_rhfs_quorum_002''s max_version).'
+      winner selector.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -572,11 +570,7 @@ specs:
       BlockBackend trait + Tier + MemBackend) and targets/rliteos/rhfs (crate rliteos-rhfs:
       config with W+R>K enforcement, placement engine discharging the quorum/typestate
       LIR, tiering constraint, COW metadata store, read-repair/anti-entropy recovery,
-      FileSystem integration through vfs-core). Phase mapping per REQ_rhfs_placement_001:
-      R1 (quorum foundation + block versioning) discharged; R2 (typestate core) discharged;
-      R3 partial — COW metadata, read-repair, anti-entropy discharged, the rhfs-test
-      crash-injection suite remains pending (roadmap remainder). R4 (user-space distributed
-      service) deliberately not implemented — revisit trigger not reached.'
+      FileSystem integration through vfs-core).'
     non_code_source: requirements-yaml
   contract:
     preconditions: []

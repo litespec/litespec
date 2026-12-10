@@ -42,7 +42,7 @@ fn probe_binds_highest_scoring_unattempted_driver() {
     assert_eq!(plan.candidates, vec![(DeviceId(0), vec![DriverId(2), DriverId(1)])], "candidates ordered by score");
     let ok = reg.commit(ProbeResult { generation: plan.generation, bindings: vec![(DeviceId(0), DriverId(2))] });
     assert!(ok);
-    assert_eq!(reg.bound(DeviceId(0)), Some(DriverId(2)), "argmax bound (REQ_dd_probe_001)");
+    assert_eq!(reg.bound(DeviceId(0)), Some(DriverId(2)), "argmax bound");
     assert!(reg.is_attempted(DeviceId(0), DriverId(2)), "bound implies attempted");
 }
 
@@ -55,7 +55,7 @@ fn stale_generation_commits_are_discarded() {
     // the registry changes after the plan was computed: the result is stale
     reg.register(desc(2, "b", &[DeviceId(0)], &[], None, 20), &HIGH);
     let ok = reg.commit(ProbeResult { generation: plan.generation, bindings: vec![(DeviceId(0), DriverId(1))] });
-    assert!(!ok, "stale commit rejected (REQ_dd_probe_002)");
+    assert!(!ok, "stale commit rejected");
     assert_eq!(reg.bound(DeviceId(0)), None);
 
     let fresh = reg.start_probe();
@@ -67,7 +67,7 @@ fn stale_generation_commits_are_discarded() {
 fn dependency_wakeups_are_order_independent() {
     // PROVIDER binds device 0 and provides it; DEPENDENT binds device 1 and
     // depends on device 0. Notify-before-park and park-before-notify must both
-    // end with the dependent bound (no lost wakeup, REQ_dd_depend_001).
+    // end with the dependent bound (no lost wakeup).
     for notify_first in [true, false] {
         let mut reg = Registry::new(2);
         reg.register(desc(1, "provider", &[DeviceId(0)], &[], Some(0), 10), &PROVIDER);
@@ -103,7 +103,7 @@ fn teardown_is_exclusive_and_children_first() {
     reg.commit(ProbeResult { generation: plan.generation, bindings: vec![(DeviceId(1), DriverId(2))] });
 
     let freed = reg.teardown(DeviceId(0)).expect("exclusive claim granted");
-    assert_eq!(freed, vec![DriverId(2), DriverId(1)], "children first (REQ_dd_lifecycle_001)");
+    assert_eq!(freed, vec![DriverId(2), DriverId(1)], "children first");
     assert_eq!(reg.teardowns, vec![DriverId(2), DriverId(1)], "free order recorded");
     assert_eq!(reg.bound(DeviceId(0)), None);
     assert!(reg.teardown(DeviceId(0)).is_none(), "nothing left to tear down");

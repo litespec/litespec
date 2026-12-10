@@ -1,5 +1,5 @@
 /* x86_64 long-mode entry for the rliteos boot harness
- * (REQ_hal_x86_boot_001's 64-bit variant): the Multiboot1 header, the 32-bit
+ * the Multiboot1 header, the 32-bit
  * entry that switches to long mode over an identity-mapped low 64M, and the
  * embedded 64-bit Rust payload (incbin'd at 0x200000).
  */

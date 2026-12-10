@@ -1,12 +1,9 @@
-//! rliteos driver domain: registry, probe engine, dependency parking, and
-//! lifecycle (`REQ_dd_probe_001`/`002`, `REQ_dd_depend_001`,
-//! `REQ_dd_lifecycle_001`, `REQ_dd_dispatch_001`, `REQ_dd_boundary_001`).
+//! rliteos driver domain: registry, probe engine, dependency parking, and lifecycle.
 //!
 //! Dynamic dispatch is confined to the registry/probe boundary (the domain
 //! owns `&'static dyn DriverOps`); the driver-core hot paths stay generic.
 //! The domain handles only opaque [`DeviceId`]/[`DriverId`] handles — no MMIO,
-//! DMA, IRQ, or firmware metadata appears anywhere in this crate
-//! (`REQ_dd_boundary_001`).
+//! DMA, IRQ, or firmware metadata appears anywhere in this crate.
 
 #![no_std]
 
@@ -31,7 +28,7 @@ pub trait DriverOps {
     fn probe(&self, device: DeviceId) -> bool;
 }
 
-/// Registry metadata for one driver (`REQ_dd_dispatch_001`: dyn stays here).
+/// Registry metadata for one driver.
 pub struct DriverDescriptor {
     /// The driver's id.
     pub id: DriverId,
@@ -47,8 +44,7 @@ pub struct DriverDescriptor {
     pub score: u32,
 }
 
-/// A candidate list produced without holding the registry (`REQ_dd_probe_002`:
-/// driver execution happens outside the domain lock).
+/// A candidate list produced without holding the registry.
 pub struct ProbePlan {
     /// The registry generation this plan was computed against.
     pub generation: u64,
@@ -84,8 +80,6 @@ pub struct Registry {
     devices: Vec<DeviceEntry>,
     drivers: Vec<(DriverDescriptor, &'static dyn DriverOps)>,
     generation: u64,
-    /// Teardown order log: every driver whose core must be freed, in order
-    /// (`REQ_dd_lifecycle_001` — the in-kernel callback invokes `core.free()`).
     pub teardowns: Vec<DriverId>,
 }
 
@@ -128,8 +122,7 @@ impl Registry {
     }
 
     /// Compute a lock-free probe plan: for every unbound device, the
-    /// highest-score-first list of unattempted drivers whose dependencies are
-    /// satisfied (`REQ_dd_probe_001`: argmax over scores).
+    /// highest-score-first list of unattempted drivers whose dependencies are satisfied.
     pub fn start_probe(&self) -> ProbePlan {
         let mut candidates = Vec::new();
         for (i, entry) in self.devices.iter().enumerate() {
@@ -159,7 +152,7 @@ impl Registry {
     }
 
     /// Commit probe results; stale-generation commits are discarded
-    /// (`REQ_dd_probe_002`). On success: the bound driver is marked attempted
+    /// On success: the bound driver is marked attempted
     /// (`bound implies attempted`), providers wake their parked dependents.
     pub fn commit(&mut self, result: ProbeResult) -> bool {
         if result.generation != self.generation {
@@ -183,7 +176,7 @@ impl Registry {
         true
     }
 
-    /// Park a device whose dependencies are unsatisfied (`REQ_dd_depend_001`).
+    /// Park a device whose dependencies are unsatisfied.
     /// Wakeups are state-driven (dependency satisfaction), not event-driven, so
     /// a provider notification can never be lost between park and wait: parking
     /// re-checks satisfaction at park time.
@@ -217,7 +210,7 @@ impl Registry {
     }
 
     /// Teardown a device: exclusive claim, children-first cascade, and the
-    /// freed cores recorded in order (`REQ_dd_lifecycle_001`).
+    /// freed cores recorded in order.
     pub fn teardown(&mut self, device: DeviceId) -> Option<Vec<DriverId>> {
         let entry = &mut self.devices[device.0 as usize];
         if entry.tearing_down || entry.bound.is_none() {

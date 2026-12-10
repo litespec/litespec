@@ -1,11 +1,10 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
 module:
   name: vmm
-  display_name: rliteos user VMM — requirements-first (Phase V1 of the host-feature
-    roadmap)
+  display_name: rliteos user VMM — requirements-first
   phase: lightweight
   module_type: kernel
   source_repo: ''
@@ -24,12 +23,11 @@ specs:
     line_range: []
     excerpt: ''
     context_note: 'Current state (measured): rliteos has no user space (the process
-      model is dormant, REQ_pt_process_001), no syscall seam (REQ_boundary_syscall_001),
-      and the MMU HAL covers device-region mapping only (hal-core/src/mmu.rs). This
-      document is the user-VMM requirement domain named by REQ_uffd_prereq_001. What
+      model is dormant), no syscall seam,
+      and the MMU HAL covers device-region mapping only (hal-core/src/mmu.rs). What
       is implementable now is the kernel-side core — page tables, VMA ranges, fault
       kinds, and the MOVE remap primitive — as a host-tested no_std crate; the per-process
-      activation waits for the multi-process condition (REQ_pt_revisit_001) and the
+      activation waits for the multi-process condition and the
       syscall seam.'
     non_code_source: requirements-yaml
   contract:
@@ -50,8 +48,8 @@ specs:
     excerpt: ''
     context_note: 'The address-space model: each process owns a set of VMA ranges
       (start, end, flags). Ranges never overlap within a space; large-page-capable
-      ranges carry a huge flag and are 2M-aligned (REQ_vmm_largepage_001). This is
-      the per-process structure the UFFD registry (REQ_uffd_api_001) will register
+      ranges carry a huge flag and are 2M-aligned. This is
+      the per-process structure the UFFD registry will register
       against.'
     non_code_source: requirements-yaml
   contract:
@@ -105,7 +103,7 @@ specs:
     file: requirements/vmm.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The zero-copy primitive the UFFD seam needs (REQ_uffd_move_001):
+    context_note: 'The zero-copy primitive the UFFD seam needs:
       remap dst to src''s frame — the frame identity is preserved (no data copy),
       the source mapping is dropped, and a subsequent translate of dst returns src''s
       frame. This is the kernel-side twin of UFFDIO_MOVE.'
@@ -144,8 +142,8 @@ specs:
     excerpt: ''
     context_note: 'The VMM side of the UFFD interception contract: a translation miss
       is classified missing (absent), write-protect (present but protected), or present
-      — and registered UFFD ranges (REQ_uffd_api_001) route missing faults to the
-      user-space handler instead of in-kernel resolution. Mirrors REQ_uffd_fault_001.'
+      — and registered UFFD ranges route missing faults to the
+      user-space handler instead of in-kernel resolution.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -185,8 +183,8 @@ specs:
     file: requirements/vmm.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The activation chain (shared with REQ_uffd_prereq_001): per-process
-      address spaces bind to processes only when REQ_pt_revisit_001''s multi-process
+    context_note: 'The activation chain: per-process
+      address spaces bind to processes only when multi-process
       condition holds, and the page-level arch walk goes through the future PageMmu
       HAL contract; the syscall_mapping/ABIEntry layers (kernel_user_boundary.yaml)
       carry the UFFDIO seam that consumes this VMM.'
@@ -231,8 +229,7 @@ specs:
     context_note: 'Implementation artifact: targets/rliteos/vmm (no_std) — PageTable
       (map/unmap/remap/translate; MOVE preserves frame identity with zero copy), VmaSet
       (overlap-free ranges, huge-flag 2M alignment), and FaultKind classification.
-      The per-process and arch-walk halves are deliberately not implemented — REQ_vmm_prereq_001
-      keeps them dormant.'
+      The per-process and arch-walk halves are deliberately not implemented.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -259,11 +256,10 @@ specs:
     file: requirements/vmm.yaml
     line_range: []
     excerpt: ''
-    context_note: 'Host-feature roadmap (Phase V5): a NUMA topology record — node
+    context_note: 'Host-feature roadmap: a NUMA topology record — node
       sets, distances, and placement affinity. Verdict: NUMA support SHOULD be planned
       (Virthub''s scheduler is NUMA-aware: numa_node, NUMA placement), but NOT implemented
-      while rliteos is single-node. The planned shape: per-node kernel_mm pools (node-local
-      allocation with the coalescing of REQ_mm_frag_001), node affinity in the VMM''s
+      while rliteos is single-node. The planned shape: per-node kernel_mm pools, node affinity in the VMM''s
       page/frame placement and the memlock pinning accounts, and a distance table
       the placement scheduler consumes. Requirements-only; the revisit trigger is
       the first multi-node deployment.'
@@ -288,13 +284,12 @@ specs:
     file: requirements/vmm.yaml
     line_range: []
     excerpt: ''
-    context_note: 'VMM-level COW (the storage-level COW already exists in rhfs.yaml
-      REQ_rhfs_cow_001): a shared frame is mapped write-protect; a write-protect fault
+    context_note: 'VMM-level COW: a shared frame is mapped write-protect; a write-protect fault
       (FaultKind::WriteProtect) triggers the COW sequence — copy the frame, remap
       the faulting page to the private copy, and re-run the faulting access; the original
-      frame''s other sharers are untouched. The UFFD writeprotect op (REQ_uffd_api_001)
-      is the user-space face of the same mechanism. Dormant with the arch walks (REQ_vmm_prereq_001);
-      the MOVE primitive (REQ_vmm_move_001) is the remap half.'
+      frame''s other sharers are untouched. The UFFD writeprotect op
+      is the user-space face of the same mechanism. Dormant with the arch walks;
+      the MOVE primitive is the remap half.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -325,11 +320,8 @@ specs:
     excerpt: ''
     context_note: 'The efficiency contract for page-fault handling, already discharged
       model-level: classification is O(1) on the flat table (vmm translate), resolution
-      is BATCHED (REQ_uffd_handler_001 drains the wake-token queue in one round),
-      MOVE resolves without copying (REQ_vmm_move_001), and the stride report (REQ_ebpf_stride_001,
-      wired by test_uffd_stride.py) is the prefetch hook''s input (Virthub''s prefetch
-      engine is the consumer). The arch-level walk latency is the dormant activation
-      half (REQ_vmm_prereq_001).'
+      is BATCHED, MOVE resolves without copying, and the stride report is the prefetch hook''s input (Virthub''s prefetch
+      engine is the consumer). The arch-level walk latency is the dormant activation half.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []

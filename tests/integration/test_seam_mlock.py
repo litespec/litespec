@@ -1,7 +1,6 @@
 # tests/integration/test_seam_mlock.py
 #
-# The memlock accounting live at the seam (the M1 wiring, REQ_metric_memlock_001
-# + REQ_seam_linux_table_001): the mlock/munlock dispatch path reaches the
+# The memlock accounting live at the seam: the mlock/munlock dispatch path reaches the
 # resource-limits accounting, and a pin beyond the cap is -ENOMEM — the seam-
 # level twin of the memlock→vmm wiring.
 

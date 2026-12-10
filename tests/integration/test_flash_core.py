@@ -1,6 +1,6 @@
 # tests/integration/test_flash_core.py
 #
-# Flash core conformance (requirements/drivers_flash.yaml).
+# Flash core conformance.
 
 import shutil
 import subprocess

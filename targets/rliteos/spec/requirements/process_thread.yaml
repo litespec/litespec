@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -24,10 +24,8 @@ specs:
     context_note: 'Current state (measured): targets/rliteos/process (no_std) implements
       the kernel-side core — TCBs (stack_pointer first, the arch task_switch.S layout),
       the task-state machine (Ready/Running/Blocked/Exited with legal transitions),
-      and round-robin scheduling with a rotation cursor; the arch-level context-switch
-      scaffold targets/rliteos/arch/task_switch.S preserves r4-r11 (REQ_pt_ctx_switch_001).
-      Still absent by design: user mode, real preemption, and the syscall seam — REQ_pt_process_001
-      and REQ_pt_revisit_001 keep the runtime unscheduled.'
+      and round-robin scheduling with a rotation cursor.
+      Still absent by design: user mode, real preemption, and the syscall seam.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -153,7 +151,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: The existing scaffold targets/rliteos/arch/task_switch.S saves/restores
-      r4-r11 (README.md); any scheduler built on it must preserve the callee-saved
+      r4-r11; any scheduler built on it must preserve the callee-saved
       set across switches, so a resumed task observes its registers unchanged.
     non_code_source: requirements-yaml
   contract:
@@ -225,9 +223,8 @@ specs:
     file: requirements/process_thread.yaml
     line_range: []
     excerpt: ''
-    context_note: 'TRIGGER FIRED (Round 162, by the explicit activation decision):
-      the multi-process condition now holds — process model + user mode + syscall
-      seam proceed together per the Virthub plan''s M1. The task mode (REQ_pt_task_mode_001)
+    context_note: 'TRIGGER FIRED:
+      the multi-process condition now holds. The task mode
       flips User for the first user process; the recycle/reap and the priority scheduler
       serve the seam''s process table.'
     non_code_source: requirements-yaml
@@ -270,10 +267,9 @@ specs:
     excerpt: ''
     context_note: 'Implementation artifacts: targets/rliteos/process (the TCB/state/RR
       core, 5-test suite) plus tests/integration/test_process_thread.py, which enforces
-      — the status record holds (kernel-side core exists, user mode dormant), the
-      task_switch.S scaffold preserves r4-r11 (REQ_pt_ctx_switch_001), every Ctx:
-      isr requirement LIR action across the corpus is non-blocking (REQ_pt_isr_001),
-      the process seams stay dormant (REQ_pt_process_001), and the process_thread
+      — the status record holds (kernel-side core exists, user mode dormant), every Ctx:
+      isr requirement LIR action across the corpus is non-blocking,
+      the process seams stay dormant, and the process_thread
       LIR actions parse/decompose with artifacts and name the implementation''s observables
       (tasks, running).'
     non_code_source: requirements-yaml
@@ -332,7 +328,7 @@ specs:
     excerpt: ''
     context_note: 'The first-switch contract: the scaffold (arch/task_switch.S) writes
       runTask->stackPointer unconditionally — correct for task-to-task, but a NULL
-      runTask (the first switch from the boot context, which is not a TCB per REQ_pt_idle_001)
+      runTask (the first switch from the boot context)
       would fault. The reference separates the first dispatch (load-only, no save)
       from the task-to-task switch (save + load). When the scheduler activates, the
       first dispatch must not save the boot context.'
@@ -367,7 +363,7 @@ specs:
     context_note: 'The reference distinguishes the two: LiteOS-A''s taskStatus carries
       OS_TASK_FLAG_USER_MODE, and user-mode tasks own a user stack + userMapBase (los_task.c)
       — kernel tasks run on the kernel stack. The rliteos Tcb gained the mode field;
-      today every task is kernel-mode (user mode is dormant — REQ_pt_process_001),
+      today every task is kernel-mode (user mode is dormant),
       and the honest rule is recorded: a user-mode task''s stack lives in the user
       address space (the VMM, vmm.yaml) and enters the kernel ONLY through the syscall
       seam (kernel_user_boundary.yaml).'

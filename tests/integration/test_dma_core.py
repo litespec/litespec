@@ -1,6 +1,6 @@
 # tests/integration/test_dma_core.py
 #
-# DMA core conformance (requirements/drivers_dma.yaml).
+# DMA core conformance.
 
 import shutil
 import subprocess

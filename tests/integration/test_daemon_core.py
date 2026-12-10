@@ -1,7 +1,7 @@
 # tests/integration/test_daemon_core.py
 #
-# The klnk-daemon harness conformance (the plan's M3): the boot sequence
-# composes the M2 crates, serves the control_probe's sequence, and runs the
+# The klnk-daemon harness conformance: the boot sequence
+# composes the core crates, serves the control_probe's sequence, and runs the
 # fault-serving round with the stride publication.
 
 import shutil

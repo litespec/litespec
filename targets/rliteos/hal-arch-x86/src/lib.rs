@@ -1,6 +1,6 @@
 //! `hal-arch-x86` — per-ISA implementations of the `hal-core` traits.
 //!
-//! Phase 1 skeleton (`REQ_hal_impl_001`): the ISA-specific volatile
+//! Phase 1 skeleton (``): the ISA-specific volatile
 //! access (MMIO/port I/O) and interrupt-controller bindings land here; the
 //! `unsafe` code of the architecture is confined to this crate, never
 //! `hal-core`.

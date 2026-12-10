@@ -1,6 +1,6 @@
 # tests/integration/test_vmm.py
 #
-# VMM kernel-side core conformance (requirements/vmm.yaml, Phase V1).
+# VMM kernel-side core conformance.
 
 import shutil
 import subprocess
@@ -49,8 +49,6 @@ def test_vmm_contract_suite_passes():
 
 
 def test_vmm_activation_stays_dormant():
-    # REQ_vmm_status_001 / REQ_vmm_prereq_001: per-process activation and the
-    # syscall seam are dormant; the HAL page-level contract is recorded.
     doc = load_litespec(str(VMM_SPEC))
     for spec in doc.specs:
         assert spec.syscall_mapping is None and spec.ipc is None, spec.id

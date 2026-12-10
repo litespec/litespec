@@ -1,7 +1,7 @@
-# Extended Example — `mm_search_typed_binder` (Volume 1, v0.28.3).
+# Extended Example — `mm_search_typed_binder` (Volume 1, v0.1).
 # A bounded C-style for-loop with typed binders, desugared by ForCLoweringPass
 # (Stage 2) into SequenceExpr([init, WhileExpr(guard, SequenceExpr([body, step]))]).
-litespec_version: "0.28.3"
+litespec_version: "0.1"
 
 profile:
   name: "litespec-liteos"

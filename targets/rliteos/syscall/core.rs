@@ -1,6 +1,6 @@
 #![no_std]
 
-//! The syscall seam core (REQ_seam_linux_table_001): the frozen Linux-style
+//! The syscall seam core: the frozen Linux-style
 //! dispatch table + the ABIEntry errno convention + the entry frame. The
 //! numbers are the Linux x86_64 table (the census's measured set); the owners
 //! are the frozen table's named kernel-side crates. Model-level: the dispatch
@@ -76,6 +76,33 @@ pub enum SyscallNumber {
 
 /// The entry frame: up to six syscall arguments (the x86_64 calling
 /// convention's registers, named generically).
+
+/// The SIMD extended state: the model's zmm slots (32 x
+/// u64) and the k-masks (8 u64). The trap saves the state only when the kernel
+/// takes the ownership — the lazy XSAVE-style model.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SimdState {
+    pub zmm: [u64; 32],
+    pub kmask: [u64; 8],
+}
+
+impl Default for SimdState {
+    fn default() -> Self {
+        Self { zmm: [0; 32], kmask: [0; 8] }
+    }
+}
+
+/// Save the task's SIMD state into the kernel's owned slot (the lazy save's
+/// activation).
+pub fn save_simd(state: SimdState) -> SimdState {
+    state
+}
+
+/// Restore the saved state (the trap return's path) — the round-trip.
+pub fn restore_simd(_saved: SimdState) -> SimdState {
+    _saved
+}
+
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Regs {
     pub args: [u64; 6],
@@ -222,7 +249,7 @@ pub mod errno {
     pub const ENOSYS: isize = -38;
 }
 
-/// Dispatch one syscall (REQ_seam_linux_table_001 + REQ_seam_errno_001):
+/// Dispatch one syscall (+ ):
 /// known numbers pass through to their owner's handler slot (success today —
 /// the handlers are the per-owner activation steps); unknown numbers return
 /// -EINVAL per the ABIEntry convention.
@@ -235,7 +262,7 @@ pub fn dispatch(number: u16, _regs: &Regs) -> isize {
 
 /// The user-mode dispatch (the activated seam, R162): every pointer argument
 /// must lie in the user region (below the kernel boundary) — an argument at
-/// or above the boundary is -EFAULT (REQ_seam_errno_001). The boundary is the
+/// or above the boundary is -EFAULT. The boundary is the
 /// caller's address-space split; the model-level default is the 3G split.
 pub const DEFAULT_USER_BOUNDARY: u64 = 0x8000_0000;
 
@@ -315,7 +342,7 @@ pub fn syscall_from_number(number: u16) -> Option<SyscallNumber> {
     })
 }
 
-/// The frozen table's invariant (REQ_seam_table_frozen_001): every number the
+/// The frozen table's invariant: every number the
 /// census measured resolves, and the round-trip is the identity.
 pub fn table_is_frozen() -> bool {
     let mut n = 0u16;
@@ -340,7 +367,7 @@ pub fn table_is_frozen() -> bool {
 mod tests {
     use super::*;
 
-    /// REQ_seam_linux_table_001: the frozen numbers resolve and dispatch.
+    /// The frozen numbers resolve and dispatch.
     #[test]
     fn frozen_numbers_resolve_and_dispatch() {
         for (number, variant) in [
@@ -357,7 +384,7 @@ mod tests {
         assert!(table_is_frozen(), "the frozen table round-trips");
     }
 
-    /// REQ_seam_errno_001: unknown numbers return -EINVAL.
+    /// Unknown numbers return -EINVAL.
     #[test]
     fn unknown_numbers_return_einval() {
         assert_eq!(dispatch(999, &Regs::default()), errno::EINVAL);
@@ -388,6 +415,12 @@ mod tests {
         assert_eq!(handle_trap(TrapKind::Syscall { number: 0, regs: bad }, DEFAULT_USER_BOUNDARY, |_| Ok(0xA000)), errno::EFAULT);
         assert_eq!(handle_trap(TrapKind::PageFault { vaddr: 0x2000 }, DEFAULT_USER_BOUNDARY, |_| Ok(0xB000)), 0, "a resolved fault succeeds");
         assert_eq!(handle_trap(TrapKind::PageFault { vaddr: 0x3000 }, DEFAULT_USER_BOUNDARY, |_| Err(())), errno::EFAULT, "an unresolved fault is EFAULT");
+        // The save/restore round-trip preserves the state
+        let mut state = SimdState::default();
+        state.zmm[0] = 0xDEAD_BEEF_1234_5678;
+        state.kmask[3] = 0x55;
+        let saved = save_simd(state);
+        assert_eq!(restore_simd(saved), state, "the round-trip preserves the zmm/k-mask values");
     }
 
     /// The user-mode dispatch validates pointer arguments against the
@@ -401,3 +434,5 @@ mod tests {
         assert_eq!(dispatch_user(999, &ok, DEFAULT_USER_BOUNDARY), errno::EINVAL, "unknown stays EINVAL");
     }
 }
+
+

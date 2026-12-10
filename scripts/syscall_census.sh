@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# M1-pre (VIRTHUB-FEATURES-PLAN.md, REQ_seam_census_001): the syscall census —
+# The syscall census —
 # the klnk-daemon's strace summary becomes the syscall_mapping table's ground
 # truth. Runs on a Linux host with the virthub repo built; the output feeds
 # the seam round's ABI table.

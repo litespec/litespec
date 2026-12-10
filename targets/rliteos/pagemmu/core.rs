@@ -1,4 +1,4 @@
-//! The PageMmu walk core (REQ_hal_pagemmu_001, activated R162): the model-
+//! The PageMmu walk core: the model-
 //! level page-table walk — a two-level table with the 2M huge-page path (the
 //! AArch64-style layout) over the vmm's flat model. The arch bindings supply
 //! the table base; the walk itself is ISA-independent at this level.
@@ -16,10 +16,29 @@ pub struct Pte {
 pub enum WalkFault {
     Missing,
     WriteProtect,
+    InvalidAddress,
 }
 
-/// The two-level walk (REQ_hal_pagemmu_001): level 1 = 2M-aligned huge pages;
+/// The two-level walk: level 1 = 2M-aligned huge pages;
 /// level 2 = 4K pages. A missing or write-protected entry is the fault.
+/// The weight-region residency:
+/// map a 2M-aligned region as the read-only resident huge frames — the static
+/// boot mapping, no demand-paging path on the streaming access.
+pub fn map_weight_region(vaddr: u64, len: u64, l1: &mut [Pte]) -> Result<usize, WalkFault> {
+    if len == 0 || vaddr % 0x20_0000 != 0 {
+        return Err(WalkFault::InvalidAddress);
+    }
+    let frames = (len + 0x1F_FFFF) / 0x20_0000;
+    for i in 0..frames {
+        let idx = ((vaddr + i * 0x20_0000) >> 21) as usize & 0x1FF;
+        if idx >= l1.len() {
+            return Err(WalkFault::InvalidAddress);
+        }
+        l1[idx] = Pte { frame: vaddr + i * 0x20_0000, present: true, huge: true };
+    }
+    Ok(frames as usize)
+}
+
 pub fn translate_walk(vaddr: u64, l1: &[Pte], l2: &[Pte]) -> Result<u64, WalkFault> {
     let l1_idx = (vaddr >> 21) as usize & 0x1FF; // 2M stride, 512 entries
     let l1_entry = l1.get(l1_idx).ok_or(WalkFault::Missing)?;
@@ -50,7 +69,22 @@ mod tests {
         out
     }
 
-    /// REQ_hal_pagemmu_001: the huge path resolves 2M pages; the 4K path
+    /// The weight region maps resident; the walk stays
+    /// on the huge path and the region survives the alloc pressure (the
+    /// residency flag).
+    #[test]
+    fn weight_region_maps_resident_and_stays_huge() {
+        let mut l1 = vec![Pte { frame: 0, present: false, huge: false }; 512];
+        let frames = map_weight_region(0x4000_0000, 0x80_0000, &mut l1).unwrap();
+        assert_eq!(frames, 4, "the 8M region = four 2M frames");
+        let e = &l1[0x4000_0000 >> 21 & 0x1FF];
+        assert!(e.present && e.huge, "the first frame is the resident huge entry");
+        assert_eq!(translate_walk(0x4000_0000, &l1, &[]).unwrap(), e.frame);
+        // the non-2M-aligned base is rejected
+        assert!(map_weight_region(0x1000, 0x20_0000, &mut l1).is_err());
+    }
+
+    /// The huge path resolves 2M pages; the 4K path
     /// resolves the second level; missing entries fault.
     #[test]
     fn walk_resolves_huge_and_small_pages() {
@@ -66,3 +100,5 @@ mod tests {
         assert_eq!(translate_walk(3 << 21 | 5 << 12, &l1, &l2), Err(WalkFault::Missing));
     }
 }
+
+

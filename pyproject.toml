@@ -1,6 +1,6 @@
 [project]
 name = "litespec"
-version = "0.28.3"
+version = "0.1"
 description = "LiteSpec: a unified specification and lowering framework (C -> LIR -> Rust) with ISIR/InterScope integration"
 readme = "README.md"
 requires-python = ">=3.11"

@@ -1,8 +1,7 @@
 # tests/integration/test_uffd_stride.py
 #
-# Candidate A (plan deviation 3): the model-level consumer wiring — the UFFD
-# batch trace feeds an `uffd_fault` probe whose payload run yields the stride
-# (REQ_ebpf_stride_001, REQ_uffd_handler_001).
+# Candidate A: the model-level consumer wiring — the UFFD
+# batch trace feeds an `uffd_fault` probe whose payload run yields the stride.
 
 import shutil
 import subprocess

@@ -1,0 +1,38 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_config_vectors_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "BoolLit",
+          "value": true
+        },
+        "node": "Assign",
+        "target": {
+          "name": "vnni_selected",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "config",
+  "requirement": "REQ_config_vectors_001",
+  "source": {
+    "file": "targets/rliteos/config/core.rs"
+  },
+  "state_variables": [
+    {
+      "description": "the VNNI variant's selection flag",
+      "name": "vnni_selected",
+      "type": "bool"
+    }
+  ],
+  "title": "The runtime probes the vector width and selects the kernel variant"
+}

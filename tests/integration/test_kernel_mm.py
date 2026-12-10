@@ -1,6 +1,6 @@
 # tests/integration/test_kernel_mm.py
 #
-# kernel_mm block-pool conformance (requirements/kernel_mm.yaml).
+# kernel_mm block-pool conformance.
 
 import shutil
 import subprocess

@@ -1,7 +1,7 @@
 # tests/integration/test_driver_process_wiring.py
 #
 # Model-level wiring between the driver domain's park/wake discipline
-# (REQ_dd_depend_001) and the process core's task states (REQ_pt_thread_model_001):
+# and the process core's task states:
 # a parked dependent probe blocks a task; the provider notification unblocks it;
 # the state-driven re-check at park time makes wakeups unlosable.
 

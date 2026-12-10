@@ -1,5 +1,4 @@
-//! The musl-style libc layer (REQ_libc_surface_001 + REQ_libc_binding_001 +
-//! REQ_libc_errno_001, M2, activated after the seam): the census's measured
+//! The musl-style libc layer: the census's measured
 //! wrapper set, each binding 1:1 to the frozen syscall table, with the C
 //! errno translation (the negative-errno return becomes errno + -1).
 //!
@@ -19,27 +18,27 @@ static mut ERRNO: isize = 0;
 
 /// Read the current errno (the translation's output).
 pub fn get_errno() -> isize {
-    unsafe { ERRNO }
+ unsafe { ERRNO }
 }
 
 /// Translate a seam return: negative → errno + -1 (the C convention).
 fn translate(ret: isize) -> isize {
-    if ret < 0 {
-        unsafe { ERRNO = -ret };
-        -1
-    } else {
-        ret
-    }
+ if ret < 0 {
+ unsafe { ERRNO = -ret };
+ -1
+ } else {
+ ret
+ }
 }
 
 /// One wrapper (the pattern every function below follows): the 1:1 binding
 /// to its frozen number + the translation.
 macro_rules! wrapper {
-    ($name:ident, $number:expr) => {
-        pub fn $name(args: &syscall::Regs) -> isize {
-            translate(syscall::dispatch($number, args))
-        }
-    };
+ ($name:ident, $number:expr) => {
+ pub fn $name(args: &syscall::Regs) -> isize {
+ translate(syscall::dispatch($number, args))
+ }
+ };
 }
 
 // the mm family
@@ -106,56 +105,57 @@ wrapper!(io_uring_setup, 425);
 wrapper!(io_uring_enter, 426);
 wrapper!(bpf, 321);
 
-/// The 1:1 binding invariant (REQ_libc_binding_001): every wrapper's number
+/// The 1:1 binding invariant: every wrapper's number
 /// resolves in the frozen table and round-trips to itself.
 pub fn bindings_are_one_to_one() -> bool {
-    let numbers: [(u16, u16); 52] = [
-        (9, 9), (10, 10), (11, 11), (12, 12), (28, 28), (149, 149), (150, 150), (151, 151),
-        (0, 0), (1, 1), (3, 3), (8, 8), (17, 17), (19, 19), (20, 20), (21, 21), (72, 72),
-        (217, 217), (257, 257), (332, 332), (56, 56), (60, 60), (61, 61), (435, 435),
-        (231, 231), (24, 24), (202, 202), (213, 213), (233, 233), (232, 232), (7, 7),
-        (186, 186), (334, 334), (324, 324), (318, 318), (157, 157), (158, 158),
-        (302, 302), (218, 218), (273, 273), (228, 228), (41, 41), (42, 42), (46, 46),
-        (47, 47), (49, 49), (53, 53), (288, 288), (323, 323), (425, 425), (426, 426),
-        (321, 321),
-    ];
-    let mut ok = true;
-    for &(number, expected) in &numbers {
-        match syscall::syscall_from_number(number) {
-            Some(variant) => {
-                if variant as u16 != expected {
-                    ok = false;
-                }
-            }
-            None => ok = false,
-        }
-    }
-    ok
+ let numbers: [(u16, u16); 52] = [
+ (9, 9), (10, 10), (11, 11), (12, 12), (28, 28), (149, 149), (150, 150), (151, 151),
+ (0, 0), (1, 1), (3, 3), (8, 8), (17, 17), (19, 19), (20, 20), (21, 21), (72, 72),
+ (217, 217), (257, 257), (332, 332), (56, 56), (60, 60), (61, 61), (435, 435),
+ (231, 231), (24, 24), (202, 202), (213, 213), (233, 233), (232, 232), (7, 7),
+ (186, 186), (334, 334), (324, 324), (318, 318), (157, 157), (158, 158),
+ (302, 302), (218, 218), (273, 273), (228, 228), (41, 41), (42, 42), (46, 46),
+ (47, 47), (49, 49), (53, 53), (288, 288), (323, 323), (425, 425), (426, 426),
+ (321, 321),
+ ];
+ let mut ok = true;
+ for &(number, expected) in &numbers {
+ match syscall::syscall_from_number(number) {
+ Some(variant) => {
+ if variant as u16 != expected {
+ ok = false;
+ }
+ }
+ None => ok = false,
+ }
+ }
+ ok
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+ use super::*;
 
-    /// REQ_libc_binding_001: every wrapper binds 1:1 to the frozen table.
-    #[test]
-    fn the_wrappers_bind_one_to_one() {
-        assert!(bindings_are_one_to_one());
-    }
+ /// Every wrapper binds 1:1 to the frozen table.
+ #[test]
+ fn the_wrappers_bind_one_to_one() {
+ assert!(bindings_are_one_to_one());
+ }
 
-    /// REQ_libc_errno_001: the negative-errno translation sets errno and
-    /// returns -1 (the C convention).
-    #[test]
-    fn the_errno_translation_is_musl_compatible() {
-        let ret = translate(syscall::errno::EINVAL);
-        assert_eq!(ret, -1);
-        assert_eq!(get_errno(), 22, "errno = EINVAL (22)");
-    }
+ /// The negative-errno translation sets errno and
+ /// returns -1 (the C convention).
+ #[test]
+ fn the_errno_translation_is_musl_compatible() {
+ let ret = translate(syscall::errno::EINVAL);
+ assert_eq!(ret, -1);
+ assert_eq!(get_errno(), 22, "errno = EINVAL (22)");
+ }
 
-    /// A wrapper dispatches through the seam (the known pass-through).
-    #[test]
-    fn a_wrapper_dispatches_through_the_seam() {
-        let regs = syscall::Regs::default();
-        assert_eq!(sched_yield(&regs), 0, "the wrapper dispatches through the seam");
-    }
+ /// A wrapper dispatches through the seam (the known pass-through).
+ #[test]
+ fn a_wrapper_dispatches_through_the_seam() {
+ let regs = syscall::Regs::default();
+ assert_eq!(sched_yield(&regs), 0, "the wrapper dispatches through the seam");
+ }
 }
+

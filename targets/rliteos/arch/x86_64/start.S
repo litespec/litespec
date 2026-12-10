@@ -1,4 +1,4 @@
-/* x86 Multiboot1 entry for the rliteos boot harness (REQ_hal_x86_boot_001).
+/* x86 Multiboot1 entry for the rliteos boot harness.
  *
  * QEMU's -kernel protocol: the Multiboot header at the top of the image and
  * a 32-bit entry (EAX carries the Multiboot magic), a stack, and the Rust

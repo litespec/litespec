@@ -1,6 +1,6 @@
 # tests/integration/test_resource_limits.py
 #
-# Resource-limit registry conformance (REQ_uffd_memlock_001).
+# Resource-limit registry conformance.
 
 import shutil
 import subprocess

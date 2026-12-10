@@ -1,7 +1,7 @@
 //! `riscv_qemu_main` — the RISC-V QEMU `virt` boot harness.
 //!
-//! REQ_hal_riscv_boot_001: the reset vector (arch/riscv64/start.S) zeroes
-//! .bss, enters kmain, the SiFive console binding prints the boot line, and
+//! the reset vector (arch/riscv64/start.S) zeroes
+//!.bss, enters kmain, the SiFive console binding prints the boot line, and
 //! the machine halts. This is the RISC-V twin of the ARM smoke boot.
 
 #![no_std]
@@ -16,7 +16,7 @@ use hal_core::console::Console;
 
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
-    // REQ_hal_dump_001: dump the faulting context to the console, then fail-stop.
+    // dump the faulting context to the console, then fail-stop.
     let mut console = SifiveUart::new();
     console.init().ok();
     console.write_str("[rliteos] kernel dump: ").ok();
@@ -54,9 +54,10 @@ pub extern "C" fn kmain() -> ! {
     let mut console = SifiveUart::new();
     console.init().ok();
     console.write_str("hello from rliteos\n").ok();
-    // the panic-path smoke (REQ_hal_dump_001, the conformance test)
+    // the panic-path smoke
     #[cfg(panic_test)]
     panic!("kernel-dump-smoke");
     #[cfg(not(panic_test))]
     loop {}
 }
+

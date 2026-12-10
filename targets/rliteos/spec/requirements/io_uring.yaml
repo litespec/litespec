@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -23,9 +23,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: 'Current state (measured): rliteos has no user space and no syscall
-      seam (REQ_boundary_syscall_001), and the block-bridge is synchronous. This document
-      is the io_uring requirement domain named by REQ_uffd_virthub_001 (Virthub''s
-      software transport uses io_uring). What is implementable now is the kernel-side
+      seam, and the block-bridge is synchronous. What is implementable now is the kernel-side
       ring core — submission/completion ring semantics, batch processing, and the
       no-lost-completion discipline — as a host-tested no_std crate; the syscall entry
       (io_uring_setup/enter) and async block dispatch stay dormant until the seam
@@ -140,7 +138,7 @@ specs:
     context_note: 'The batch pattern (Virthub''s transport is batch-oriented, like
       its batch fault processing): multiple submissions are queued in one round and
       all completions drained in one round; a batch drains fully — nothing is stranded
-      between batches (mirrors REQ_uffd_handler_001).'
+      between batches.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -175,7 +173,7 @@ specs:
     context_note: 'The activation chain: io_uring_setup/enter live on the syscall_mapping/ABIEntry
       layers (kernel_user_boundary.yaml), and real READ/WRITE dispatch needs async
       block/net driver domains (the block-bridge is synchronous today). Shared with
-      the VMM/UFFD chain (REQ_uffd_prereq_001, vmm.yaml).'
+      the VMM/UFFD chain.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -216,7 +214,7 @@ specs:
     context_note: 'Implementation artifact: targets/rliteos/io_uring (no_std) — fixed-size
       SQ/CQ with wrapping power-of-two indices, submit (READ/WRITE/NOP, full queue
       rejects), exactly-one completion in submission order, and batch submit/drain.
-      The syscall entry and async I/O dispatch are deliberately not implemented (REQ_iou_prereq_001).'
+      The syscall entry and async I/O dispatch are deliberately not implemented.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []

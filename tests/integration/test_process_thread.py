@@ -1,6 +1,6 @@
 # tests/integration/test_process_thread.py
 #
-# Process/thread spec conformance (requirements/process_thread.yaml). The kernel-side core (targets/rliteos/process: TCBs, the state machine, round-robin) is implemented; user mode stays dormant (REQ_pt_status_001). These tests pin: 1. the status record holds (kernel-side core exists, user mode dormant); 2. the task_switch.S scaffold preserves the callee-saved set r4-r11 (REQ_pt_ctx_switch_001); 3. every `Ctx: isr` requirement action's LIR across the corpus is non-blocking — no while loops, no sync calls (REQ_pt_isr_001); 4. the process_thread LIR actions parse, decompose, and have artifacts, and their state identifiers (tasks, running) name the implementation's observables; 5. the process seams stay dormant (no syscall_mapping/ipc usage); 6. the process crate compiles and its 5-test suite passes.
+# Process/thread spec conformance. The kernel-side core (targets/rliteos/process: TCBs, the state machine, round-robin) is implemented; user mode stays dormant. These tests pin: 1. the status record holds (kernel-side core exists, user mode dormant); 2. the task_switch.S scaffold preserves the callee-saved set r4-r11; 3. every `Ctx: isr` requirement action's LIR across the corpus is non-blocking — no while loops, no sync calls; 4. the process_thread LIR actions parse, decompose, and have artifacts, and their state identifiers (tasks, running) name the implementation's observables; 5. the process seams stay dormant (no syscall_mapping/ipc usage); 6. the process crate compiles and its 5-test suite passes.
 
 import re
 from pathlib import Path
@@ -29,7 +29,6 @@ def _walk(effect, visit):
 
 
 def test_kernel_side_core_exists_user_mode_dormant():
-    # REQ_pt_status_001: the kernel-side core exists; user mode stays dormant
     for name in ("sched", "scheduler", "task"):
         assert not (TARGET / name).exists(), f"{name!r} implementation present prematurely"
     assert (TARGET / "process").exists(), "the kernel-side process core exists"
@@ -37,14 +36,12 @@ def test_kernel_side_core_exists_user_mode_dormant():
 
 
 def test_context_switch_scaffold_preserves_callee_saved():
-    # REQ_pt_ctx_switch_001: r4-r11 saved and restored
     text = (TARGET / "arch" / "task_switch.S").read_text()
     assert re.search(r"push\s*\{r4-r11", text), "save missing"
     assert re.search(r"pop\s*\{r4-r11", text), "restore missing"
 
 
 def test_isr_requirement_lir_actions_never_block():
-    # REQ_pt_isr_001 enforced on the corpus: the requirement LIR is the input
     count = 0
     for yaml_path in sorted(REQ_DIR.glob("*.yaml")):
         doc = load_litespec(str(yaml_path))
@@ -93,7 +90,6 @@ def test_process_thread_lir_actions_are_load_bearing():
 
 
 def test_process_seams_stay_dormant():
-    # REQ_pt_process_001: the process model stays dormant until the seam activates
     doc = load_litespec(str(PT_SPEC))
     process = next(s for s in doc.specs if s.id == "REQ_pt_process_001")
     assert "unimplemented" in (process.source.context_note or "")
@@ -144,10 +140,9 @@ def test_process_crate_compiles_and_suite_passes():
     assert r.returncode == 0, r.stderr[:800]
     run = subprocess.run(["/tmp/proc_tests"], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stdout
-    assert "test result: ok. 10 passed" in run.stdout
+    assert "test result: ok. 11 passed" in run.stdout
 
 
 def test_process_observables_name_the_lir_state():
-    # REQ_pt_thread_model_001: tasks and running are the implementation's names
     source = (TARGET / "process" / "src" / "lib.rs").read_text()
     assert "fn tasks(" in source and "fn running(" in source

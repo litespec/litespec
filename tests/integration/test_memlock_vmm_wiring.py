@@ -1,7 +1,6 @@
 # tests/integration/test_memlock_vmm_wiring.py
 #
-# Model-level wiring between the memlock registry (REQ_uffd_memlock_001,
-# REQ_uffd_memlock_pin_001) and the VMM (vmm.yaml): each page map acquires one
+# Model-level wiring between the memlock registry: each page map acquires one
 # budget unit, the cap-bound map is refused, unmap releases, headroom returns.
 
 import shutil

@@ -9,7 +9,7 @@ from litespec.serialization import dumps_litespec, load_litespec, loads_litespec
 def test_load_worked_example(mm_search_typed_binder_path):
     doc = load_litespec(mm_search_typed_binder_path)
     assert isinstance(doc, LiteSpecDocument)
-    assert doc.litespec_version == "0.28.3"
+    assert doc.litespec_version == "0.1"
     assert doc.module.name == "kernel_mm"
     assert len(doc.specs) == 1
 

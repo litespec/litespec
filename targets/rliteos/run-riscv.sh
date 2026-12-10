@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RISC-V QEMU virt live boot (REQ_hal_riscv_boot_001): the reset vector +
+# RISC-V QEMU virt live boot: the reset vector +
 # the SiFive console binding print the boot line under qemu-system-riscv64.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

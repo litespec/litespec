@@ -1,0 +1,49 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_exec_quiet_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "BoolLit",
+          "value": true
+        },
+        "node": "Assign",
+        "target": {
+          "name": "quiet",
+          "node": "Var"
+        }
+      },
+      {
+        "expr": {
+          "name": "run_once",
+          "node": "Var"
+        },
+        "node": "Assign",
+        "target": {
+          "name": "run_once",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "executor",
+  "requirement": "REQ_exec_quiet_001",
+  "source": {
+    "file": "requirements/executor.yaml"
+  },
+  "state_variables": [
+    {
+      "description": "the quiet mode's flag",
+      "name": "quiet",
+      "type": "bool"
+    }
+  ],
+  "title": "The compute-quiet quantum defers the ticks to the quantum boundary"
+}

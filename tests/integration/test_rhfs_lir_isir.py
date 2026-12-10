@@ -1,6 +1,6 @@
 # tests/integration/test_rhfs_lir_isir.py
 #
-# RHFS requirement-LIR ISIR discharge (REQ_rhfs_litespec_001): the quorum, COW
+# RHFS requirement-LIR ISIR discharge: the quorum, COW
 # and typestate actions emit deterministically to ISIR and pass the strict
 # ACL2 gate.
 

@@ -1,4 +1,4 @@
-//! `aarch64_seam_main` — the seam's boot-level smoke (M3's real-system first
+//! `aarch64_seam_main` — the seam's boot-level smoke (the real-system first
 //! step): the boot initializes the seam's handler state and executes the
 //! three services' rounds through the dispatch, printing the result.
 
@@ -78,7 +78,6 @@ pub extern "C" fn kmain() -> ! {
         console.write_str("[rliteos] seam failed\n").ok();
     }
 
-    // the daemon's control plane at boot (M3): the probe sequence served
     let mut daemon_config = config_core::Config::defaults();
     config_core::apply(&mut daemon_config, "[klnk]\nstaging_num_pages = 32\n");
     let mut cp = control_plane::ControlPlane::new();

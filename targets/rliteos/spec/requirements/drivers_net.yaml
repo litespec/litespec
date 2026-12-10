@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,11 +21,9 @@ specs:
     file: requirements/drivers_net.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The Virthub plan''s M3 needs the TCP data plane (klnk-net''s fallback):
-      a network driver core with TX/RX descriptor rings (the DMA core''s scatter-gather
-      + the ring primitives), the single-IRQ discipline (REQ_hal_dma_irq_001''s pattern),
-      and a virtio-net binding for the QEMU virt machines. Dormant with M3; the core
-      compiles testable on the host like the other cores.'
+    context_note: 'a network driver core with TX/RX descriptor rings (the DMA core''s scatter-gather
+      + the ring primitives), the single-IRQ discipline,
+      and a virtio-net binding for the QEMU virt machines.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []

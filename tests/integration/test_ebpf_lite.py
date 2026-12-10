@@ -1,6 +1,6 @@
 # tests/integration/test_ebpf_lite.py
 #
-# eBPF-lite probe registry conformance (requirements/ebpf_lite.yaml, Phase V4).
+# eBPF-lite probe registry conformance.
 
 import shutil
 import subprocess
@@ -46,7 +46,6 @@ def test_ebpf_lite_contract_suite_passes():
 
 
 def test_ebpf_engine_stays_dormant():
-    # REQ_ebpf_prereq_001: the bytecode engine and verifier are dormant.
     doc = load_litespec(str(EBPF_SPEC))
     for spec in doc.specs:
         assert spec.syscall_mapping is None and spec.ipc is None, spec.id

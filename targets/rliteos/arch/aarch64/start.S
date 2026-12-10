@@ -1,9 +1,8 @@
-/* AArch64 QEMU virt reset vector for the rliteos boot harness
- * (REQ_hal_aarch64_boot_001). QEMU enters at EL1; the vector sets up the
+/* AArch64 QEMU virt reset vector for the rliteos boot harness. QEMU enters at EL1; the vector sets up the
  * stack, zeroes .bss, and calls the Rust kmain.
  */
 
-    /* The 64-byte arm64 Linux image header (REQ_hal_boot_001): makes the
+    /* The 64-byte arm64 Linux image header: makes the
      * image loadable by U-Boot's booti AND by QEMU's -kernel. Word 0 branches
      * to the entry; the magic "ARM\x64" sits at offset 0x38.
      */

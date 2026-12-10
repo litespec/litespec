@@ -1,7 +1,7 @@
 # kernel_ipc — the LiteOS IPC queue.
 #
 # Minimal conformance surface: declares the module + the in-scope function with its contract. 
-litespec_version: "0.28.3"
+litespec_version: "0.1"
 
 profile:
   name: "litespec-liteos"

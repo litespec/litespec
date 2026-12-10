@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -51,7 +51,7 @@ specs:
       (syscall number <-> LIR function binding, ABI) and ABIEntry (errno behavior,
       return semantics) for exactly this seam. Policy: they stay unused until the
       first syscall is implemented; from then on every user-reachable operation records
-      its mapping there. The errno ABI (REQ_vfs_errno_001) is the first boundary artifact.'
+      its mapping there. The errno ABI is the first boundary artifact (REQ_vfs_errno_001).'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -81,8 +81,8 @@ specs:
     excerpt: ''
     context_note: 'Kernel-side records already use Ctx: thread/isr (the kernel-internal
       execution axis). The user/kernel distinction is NOT a second per-record tag:
-      it is expressed structurally — the repo split (REQ_boundary_policy_001) and
-      the syscall ABI records (REQ_boundary_syscall_001). Adding a space tag to every
+      it is expressed structurally — the repo split and
+      the syscall ABI records. Adding a space tag to every
       record would duplicate the repository-level split LiteOS-A itself uses.'
     non_code_source: requirements-yaml
   contract:

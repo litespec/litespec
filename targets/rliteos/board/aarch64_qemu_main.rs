@@ -1,5 +1,5 @@
 //! `aarch64_qemu_main` — the AArch64 QEMU virt boot harness
-//! (REQ_hal_aarch64_boot_001): the reset vector enters kmain and the PL011
+//! the reset vector enters kmain and the PL011
 //! console binding prints the boot line.
 
 #![no_std]
@@ -14,7 +14,7 @@ use hal_core::console::Console;
 
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
-    // REQ_hal_dump_001: dump the faulting context to the console, then fail-stop.
+    // dump the faulting context to the console, then fail-stop.
     let mut console = Pl011::new();
     console.init().ok();
     console.write_str("[rliteos] kernel dump: ").ok();
@@ -52,7 +52,7 @@ pub extern "C" fn kmain() -> ! {
     let mut console = Pl011::new();
     console.init().ok();
     console.write_str("hello from rliteos\n").ok();
-    // the panic-path smoke (REQ_hal_dump_001, the conformance test): built
+    // the panic-path smoke: built
     // only with --cfg panic_test, it proves the dump fires in QEMU.
     #[cfg(panic_test)]
     panic!("kernel-dump-smoke");

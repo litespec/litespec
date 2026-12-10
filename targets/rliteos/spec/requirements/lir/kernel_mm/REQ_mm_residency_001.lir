@@ -1,0 +1,53 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_mm_residency_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "cond": {
+          "left": {
+            "name": "len",
+            "node": "Var"
+          },
+          "node": "Compare",
+          "op": ">",
+          "right": {
+            "node": "IntLit",
+            "value": 0
+          }
+        },
+        "node": "Guard"
+      },
+      {
+        "expr": {
+          "node": "BoolLit",
+          "value": true
+        },
+        "node": "Assign",
+        "target": {
+          "name": "resident",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "kernel_mm",
+  "requirement": "REQ_mm_residency_001",
+  "source": {
+    "file": "targets/rliteos/pagemmu/core.rs"
+  },
+  "state_variables": [
+    {
+      "description": "the region's resident flag",
+      "name": "resident",
+      "type": "bool"
+    }
+  ],
+  "title": "map the model-weight region as the resident huge region at boot"
+}

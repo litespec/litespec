@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -86,7 +86,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: 'The consumer contract (Virthub''s klnk-ebpf does stride detection):
-      the uffd batch handler (REQ_uffd_handler_001) publishes its fault sequence as
+      the uffd batch handler publishes its fault sequence as
       the ''uffd_fault'' event; a stride probe reports consecutive-address runs. Requirements-only
       until the seam and probes both exist; the event payload shape is specified now.'
     non_code_source: requirements-yaml
@@ -159,7 +159,7 @@ specs:
     context_note: 'Implementation artifact: targets/rliteos/ebpf_lite (no_std) — a
       probe registry (attach/detach with rejection rules) and a bounded-step runtime
       cap; probes are observer closures with a step budget and cannot mutate kernel
-      state. The bytecode engine is deliberately not implemented (REQ_ebpf_prereq_001).'
+      state. The bytecode engine is deliberately not implemented.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -189,7 +189,7 @@ specs:
     context_note: 'The event-publishing contract: the driver cores publish the named
       kernel events the probe registry declares — the uart core''s receive path publishes
       uart_rx (payload: the octet), the timer tick publishes timer_tick. A probe observes
-      the payload without mutation (REQ_ebpf_isolate_001); publishing is the only
+      the payload without mutation; publishing is the only
       path events enter the registry.'
     non_code_source: requirements-yaml
   contract:

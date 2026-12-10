@@ -1,9 +1,4 @@
-//! `dma` — the portable DMA core (requirements/drivers_dma.yaml).
-//!
-//! REQ_dma_xfer_001 (copy exactly len words, the LIR's `transferred`),
-//! REQ_dma_done_001 (exactly one completion interrupt per transfer,
-//! acknowledged by the driver), and REQ_dma_safe_001 (no overlapping transfer
-//! windows — a start while one is in flight is rejected).
+//! `dma` — the portable DMA core.
 
 #![no_std]
 
@@ -40,7 +35,7 @@ impl<R: DmaRegisterSet> DmaCore<R> {
     }
 
     /// Start a transfer of `len` words src → dst. A transfer in flight is
-    /// rejected — transfer windows never overlap (REQ_dma_safe_001).
+    /// rejected — transfer windows never overlap.
     pub fn start_transfer(&mut self, src: u32, dst: u32, len: u32) -> Result<(), ()> {
         if self.in_flight {
             return Err(());
@@ -56,7 +51,7 @@ impl<R: DmaRegisterSet> DmaCore<R> {
     }
 
     /// The engine completed: the transfer copied exactly `length` words
-    /// (REQ_dma_xfer_001) and the completion IRQ is raised (REQ_dma_done_001).
+    /// and the completion IRQ is raised.
     pub fn engine_completed(&mut self) {
         if !self.in_flight {
             return;
@@ -114,8 +109,7 @@ mod tests {
         }
     }
 
-    /// REQ_dma_xfer_001 + REQ_dma_done_001: the transfer copies exactly len
-    /// words and raises exactly one completion IRQ.
+    /// the transfer copies exactly len words and raises exactly one completion IRQ.
     #[test]
     fn transfer_copies_exactly_len_and_irqs_once() {
         let mut core = DmaCore::new(MockRegs { irq: false });
@@ -133,8 +127,6 @@ mod tests {
         assert!(!core.irq_pending());
     }
 
-    /// REQ_dma_safe_001: a start while a transfer is in flight is rejected —
-    /// windows never overlap.
     #[test]
     fn overlapping_transfer_windows_rejected() {
         let mut core = DmaCore::new(MockRegs { irq: false });

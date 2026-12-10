@@ -156,7 +156,7 @@
   "parameters": [],
   "return_type": "VOID",
   "source": {
-    "commit": "1b5d3de13bea4a93e6713f180710f2f307cad403",
+    "commit": "92cab0135ae51bc36718db994a13a2bf1a6018b1",
     "file": "third_party/liteos/kernel/base/sched/los_sched.c"
   },
   "state_vars": [

@@ -1,6 +1,6 @@
 # tests/integration/test_ramfs.py
 #
-# ramfs implementation conformance (requirements/ramfs.yaml + its generated LIR). The ramfs crate is implemented under targets/rliteos/ramfs (kernel space, per REQ_ramfs_placement_001) on top of vfs-core. These tests pin: 1. the crate compiles with `-D warnings` against vfs_core; 2. the contract suite passes (3 tests: size accounting + ENOSPC cap, unlink reclamation, the FileSystem contract through the VFS layer); 3. the generated requirement LIR is load-bearing: the ramfs actions parse, decompose, have artifacts, and share their state identifiers (`size`, `total_size`, `entries`) with the implementation sources.
+# ramfs implementation conformance. The ramfs crate is implemented under targets/rliteos/ramfs on top of vfs-core. These tests pin: 1. the crate compiles with `-D warnings` against vfs_core; 2. the contract suite passes (3 tests: size accounting + ENOSPC cap, unlink reclamation, the FileSystem contract through the VFS layer); 3. the generated requirement LIR is load-bearing: the ramfs actions parse, decompose, have artifacts, and share their state identifiers (`size`, `total_size`, `entries`) with the implementation sources.
 
 import shutil
 import subprocess

@@ -1,6 +1,6 @@
 # tests/integration/test_executor_core.py
 #
-# The rliteos executor conformance (REQ_exec_core_001 / REQ_exec_completion_001):
+# The rliteos executor conformance:
 # the runtime core IS the priority scheduler; the UFFD batch and the io_uring
 # ring drain into wake-ups — the Tokio replacement at the model level.
 

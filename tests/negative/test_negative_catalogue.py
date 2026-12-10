@@ -40,7 +40,7 @@ _CATALOGUE_FAILURE_MODES = [
 
 def _minimal_document(**overrides) -> str:
     doc = {
-        "litespec_version": "0.28.3",
+        "litespec_version": "0.1",
         "profile": {"name": "litespec-liteos", "version": "1.0.0"},
         "module": {
             "name": "kernel_mm",

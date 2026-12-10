@@ -1,6 +1,6 @@
 # tests/integration/test_uart_bindings.py
 #
-# UART driver binding conformance (drivers_uart.yaml + its generated LIR). The driver core (targets/rliteos/drivers/uart/core.rs) and its MMIO/port-I/O bindings are implemented per the requirement specs. These tests pin: 1. hal-core compiles under its crate-level lints (shared dependency); 2. the per-arch UART bindings (hal-arch-{arm,riscv,x86}/src/uart.rs) compile with `-D warnings` — unsafe volatile access confined to hal-arch; 3. the cross-ISA same-logic test discharges REQ_uart_16550_dual_001: the SAME UartCore state machine over the MMIO binding and the port-I/O binding produces identical counts and register sequences; 4. the requirement LIR is load-bearing: every drivers_uart action parses, decomposes, has its artifact, and shares its state identifiers with the driver sources.
+# UART driver binding conformance.
 
 import shutil
 import subprocess

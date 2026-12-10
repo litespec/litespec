@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,7 +21,7 @@ specs:
     file: requirements/driver_domain.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 3 Model — Probe: batch selection of the highest-scoring
+    context_note: 'Batch selection of the highest-scoring
       unattempted driver per device.'
     non_code_source: requirements-yaml
   contract:
@@ -44,7 +44,7 @@ specs:
     file: requirements/driver_domain.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 3 Model — Probe: driver execution outside the domain
+    context_note: 'Driver execution outside the domain
       lock; generation-guarded commits so stale probe results are discarded.'
     non_code_source: requirements-yaml
   contract:
@@ -65,7 +65,7 @@ specs:
     file: requirements/driver_domain.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 3 Model — Dependency: deferred-probe parking and wake-on-provider-available,
+    context_note: 'Deferred-probe parking and wake-on-provider-available,
       with lost-wakeup protection.'
     non_code_source: requirements-yaml
   contract:
@@ -96,7 +96,7 @@ specs:
     file: requirements/driver_domain.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 3 Model — Lifecycle: exclusive removal claims, children-first
+    context_note: 'Exclusive removal claims, children-first
       cascade teardown, observer dispatch; teardown invokes each driver core''s free
       to reclaim MMIO/IRQ/port handles.'
     non_code_source: requirements-yaml
@@ -120,8 +120,7 @@ specs:
     file: requirements/driver_domain.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 3 Interface to HAL and Driver Cores: registry/probe
-      uses dyn trait objects; driver core hot path remains generic (impl MmioOp /
+    context_note: 'registry/probe uses dyn trait objects; driver core hot path remains generic (impl MmioOp /
       impl PortIoOp) to avoid per-byte indirect calls.'
     non_code_source: requirements-yaml
   contract:
@@ -140,7 +139,7 @@ specs:
     file: requirements/driver_domain.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 3: the platform glue translating discovery results
+    context_note: 'The platform glue translating discovery results
       into resource handles must keep MMIO, DMA, IRQ, and firmware metadata at the
       boundary; no OS-runtime detail leaks into the portable driver core.'
     non_code_source: requirements-yaml

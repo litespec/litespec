@@ -1,5 +1,4 @@
 // PL011 UART stub for the QEMU `virt` board (MMIO at 0x0900_0000).
-//
 // Bare-metal `no_std`; used by the boot harness to emit "hello" before the real
 // UART driver is ported. Mirrors the MMIO lowering (`__read_mmio`/`__write_mmio`
 // → `read_volatile`/`write_volatile` on the ARM target).
@@ -23,3 +22,4 @@ pub unsafe fn uart_puts(s: &str) {
         uart_putc(b);
     }
 }
+

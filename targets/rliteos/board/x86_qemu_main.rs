@@ -1,4 +1,4 @@
-//! `x86_qemu_main` — the x86_64 QEMU boot harness (REQ_hal_x86_boot_001).
+//! `x86_qemu_main` — the x86_64 QEMU boot harness.
 //!
 //! The Multiboot entry (arch/x86_64/start.S) switches to long mode and calls
 //! kmain; the 16550 port-I/O binding (COM1 0x3F8) prints the boot line.
@@ -35,7 +35,7 @@ impl PortIoOp for X86Ports {
 
 #[panic_handler]
 fn panic(info: &core::panic::PanicInfo) -> ! {
-    // REQ_hal_dump_001: dump the faulting context to the console, then fail-stop.
+    // dump the faulting context to the console, then fail-stop.
     let mut console = Uart16550::new(X86Ports);
     console.init().ok();
     console.write_str("[rliteos] kernel dump: ").ok();

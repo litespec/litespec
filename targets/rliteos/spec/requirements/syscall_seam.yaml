@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -22,15 +22,14 @@ specs:
     file: requirements/syscall_seam.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The Virthub-only objective''s M1 (VIRTHUB-FEATURES-PLAN.md, the
-      Round 143 scoping): the seam''s syscall_mapping holds the LINUX-style table
+    context_note: 'The Virthub-only objective''s first milestone: the seam''s syscall_mapping holds the LINUX-style table
       (not the LOS_* table — that stays the separate OH track). The three services
       map 1:1 to the strict-proven crates: userfaultfd (uffd Handler), io_uring_setup/io_uring_enter
       (io_uring, wired to the block-bridge), bpf (ebpf_lite). The base classes: fd/fs
       (openat/read/write/close/stat), mm (mmap/munmap/madvise/membarrier/mlock — resource-limits
       + the VMM), process (clone/exit/wait — the process crate), the socket family
-      (socket/bind/connect/sendmsg/recvmsg — drivers_net''s M3 core), misc (gettid/sched_yield/clock_gettime).
-      The M1-pre census (REQ_seam_census_001) is the authoritative refinement of this
+      (socket/bind/connect/sendmsg/recvmsg — drivers_net''s core), misc (gettid/sched_yield/clock_gettime).
+      The pre-work census is the authoritative refinement of this
       list.'
     non_code_source: requirements-yaml
   contract:
@@ -79,16 +78,12 @@ specs:
     file: requirements/syscall_seam.yaml
     line_range: []
     excerpt: ''
-    context_note: 'M1-pre EXECUTED AND COMPLETE (Rounds 150-152, 156, 158 on the eco2
-      Linux host). Startup/idle profile + the load observations: userfaultfd+ioctl
+    context_note: 'Startup/idle profile + the load observations: userfaultfd+ioctl
       (the UFFDIO register/copy path, the klnk-uffd tests), io_uring_setup/enter (the
-      syscall probe), and the TCP plane live (connect/accept4/sendmsg). Round 158:
-      the control_probe example ran the FULL control sequence against the daemon (heartbeat,
-      region register, duplicate-register rejection, lock acquire/release, deregister,
-      duplicate-deregister rejection — 0 failures). HONEST FINDING: the daemon''s
+      syscall probe), and the TCP plane live (connect/accept4/sendmsg).  HONEST FINDING: the daemon''s
       own UFFD/io_uring service paths are LAZY — no userfaultfd/io_uring calls fire
       in the idle-registration window (the faults/transport must move pages, and the
-      staging shim is host-side); the SYSCALL surfaces are measured (R150-152), and
+      staging shim is host-side); the SYSCALL surfaces are measured, and
       the control path is proven end-to-end. bpf is simulated by design. THE TABLE
       MAY FREEZE.'
     non_code_source: requirements-yaml
@@ -103,7 +98,7 @@ specs:
     targets:
     - tool: syscall_compatibility_checker
       level: bounded
-      description: 'EXECUTED on eco2: the startup profile, the userfaultfd/io_uring
+      description: 'EXECUTED: the startup profile, the userfaultfd/io_uring
         load observations, the TCP transport plane, and the control-probe sequence
         (0 failures); the daemon''s service paths are lazy by design'
       verification_status: verified
@@ -119,11 +114,10 @@ specs:
     file: requirements/syscall_seam.yaml
     line_range: []
     excerpt: ''
-    context_note: 'ACTIVATED BY DECISION (Round 162): the multi-process condition
-      now HOLDS — the user explicitly opened the gate, so M1''s implementation starts.
-      The order: the seam core (the dispatch table + the errno + the entry frame),
+    context_note: 'ACTIVATED BY DECISION: the multi-process condition
+      now HOLDS. The order: the seam core (the dispatch table + the errno + the entry frame),
       then user mode, then the arch walks, then the memlock accounting live at the
-      seam. REQ_pt_revisit_001''s trigger is marked fired in the same round.'
+      seam.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -146,13 +140,13 @@ specs:
     file: requirements/syscall_seam.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The frozen table (the census''s authoritative output, Rounds 150-152):
+    context_note: 'The frozen table:
       futex → the executor''s sync primitives (queue/sem/mux crates); epoll_wait/epoll_ctl/poll
-      → the executor''s completion driver (REQ_exec_completion_001); sched_yield →
-      the priority scheduler (REQ_pt_sched_001); mmap/munmap/mprotect/madvise/membarrier/mlock
-      → the VMM + resource-limits; clone3/exit/wait → the process crate (REQ_pt_*);
+      → the executor''s completion driver; sched_yield →
+      the priority scheduler; mmap/munmap/mprotect/madvise/membarrier/mlock
+      → the VMM + resource-limits; clone3/exit/wait → the process crate;
       openat/read/write/close/statx/fstat/lseek/pread64/getdents64/unlink/access →
-      vfs-core + ramfs; socket/bind/socketpair/sendmsg/recvmsg → drivers_net (M3);
+      vfs-core + ramfs; socket/bind/socketpair/sendmsg/recvmsg → drivers_net;
       gettid/rseq/sched_getaffinity/set_robust_list/set_tid_address → the process
       crate''s thread model; rt_sigprocmask/rt_sigaction/sigaltstack → the recorded
       signal-table future; getrandom → the recorded RNG future; prctl/arch_prctl/ioctl/prlimit64/brk
@@ -247,5 +241,46 @@ specs:
     performance: []
   verification:
     targets: []
+    properties: []
+    refinement: []
+- id: REQ_seam_simd_001
+  title: The trap frame carries the SIMD state with the lazy save
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: targets/rliteos/syscall/core.rs
+    function: save_simd
+    line_range: []
+    excerpt: ''
+    context_note: The AVX-512/VNNI zmm state at the
+      trap, saved only when the kernel takes the ownership (the lazy XSAVE model).
+  contract:
+    preconditions: []
+    postconditions:
+    - expression: round_trip_preserves_state
+      description: round_trip_preserves_state
+    invariants: []
+    performance: []
+  state_machine:
+    state_variables:
+    - name: owned
+      type: bool
+      description: the kernel's SIMD ownership flag
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_seam_simd_001
+      trigger: call
+      guard: 'true'
+      effect: 'seq { owned'' = true }'
+      context: thread
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'the syscall suite''s round-trip: the zmm/k-mask values preserved'
+      verification_status: approximate
     properties: []
     refinement: []

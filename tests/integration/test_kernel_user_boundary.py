@@ -18,16 +18,14 @@ def _docs():
 
 
 def test_no_userspace_artifacts_in_the_kernel_tree():
-    # REQ_boundary_policy_001: the repo-level split is the differentiation
     for name in ("apps", "user", "musl", "newlib"):
         assert not (TARGET / name).exists(), f"user-space artifact {name!r} in the kernel tree"
-    # post-activation (R162): the seam layer IS the boundary's kernel-side
+    # post-activation: the seam layer IS the boundary's kernel-side
     # home — the libc layer crate lives there, not a user-space app.
     assert (TARGET / "libc" / "core.rs").exists(), "the libc layer crate is the seam's home"
 
 
 def test_syscall_seam_layers_reserved_until_first_syscall():
-    # REQ_boundary_syscall_001: syscall_mapping/ipc stay unused for now
     for yaml_path in _docs():
         doc = load_litespec(str(yaml_path))
         for spec in doc.specs:
@@ -36,7 +34,6 @@ def test_syscall_seam_layers_reserved_until_first_syscall():
 
 
 def test_no_per_record_space_tags():
-    # REQ_boundary_ctx_001: differentiation is structural, not per-record
     for yaml_path in _docs():
         doc = load_litespec(str(yaml_path))
         for spec in doc.specs:
@@ -48,7 +45,6 @@ def test_no_per_record_space_tags():
 
 
 def test_errno_abi_is_the_first_boundary_artifact():
-    # REQ_boundary_syscall_001: the errno ABI is implemented
     vfs_doc = load_litespec(str(REQ_DIR / "vfs.yaml"))
     assert any(s.id == "REQ_vfs_errno_001" for s in vfs_doc.specs)
     error_rs = (TARGET / "vfs-core" / "src" / "error.rs").read_text()

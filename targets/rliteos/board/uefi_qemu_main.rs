@@ -1,4 +1,4 @@
-//! `uefi_qemu_main` — the UEFI boot harness (REQ_hal_boot_001's x86 path):
+//! `uefi_qemu_main` — the UEFI boot harness:
 //! an EFI application printing the boot line via the system table's ConOut,
 //! booted under OVMF. The UEFI ABI is the modern x86 standard; the console
 //! path is the firmware's text output, not the 16550 binding.
@@ -31,7 +31,7 @@ struct SystemTable {
 
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo) -> ! {
-    // REQ_hal_dump_001: dump the faulting context via ConOut, then fail-stop.
+    // dump the faulting context via ConOut, then fail-stop.
     static HEADER: [u16; 22] = [
         b'[' as u16, b'r' as u16, b'l' as u16, b'i' as u16, b't' as u16, b'e' as u16,
         b'o' as u16, b's' as u16, b']' as u16, b' ' as u16, b'k' as u16, b'e' as u16,

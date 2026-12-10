@@ -1,17 +1,15 @@
 //! `uffd` — the kernel-side userfaultfd interception core (requirements/userfaultfd.yaml).
 //!
-//! REQ_uffd_status_001: full UFFD (user-space delegation) is not supportable
+//! Full UFFD (user-space delegation) is not supportable
 //! today — there is no user space, no syscall seam, and no user VMM. What IS
 //! implementable is the kernel-side interception core this crate provides:
 //!
 //! * [`FaultKind`] — missing / minor / write-protect classification
-//!   (REQ_uffd_fault_001);
 //! * [`UffdRegistry`] — the registered monitored ranges (the future UFFDIO_REGISTER
-//!   surface, REQ_uffd_api_001);
+//!   surface);
 //! * [`FaultQueue`] — the state-driven fault queue with no lost events
-//!   (REQ_uffd_queue_001);
 //! * [`dispatch`] — registered faults are queued, unregistered faults stay on
-//!   the kernel path (REQ_uffd_fault_001).
+//!   the kernel path.
 //!
 //! The requirement LIR name `fault_queue` is the implementation's observable.
 
@@ -22,7 +20,7 @@ extern crate rliteos_vmm as vmm;
 
 use alloc::vec::Vec;
 
-/// The fault kinds the kernel intercepts (REQ_uffd_fault_001).
+/// The fault kinds the kernel intercepts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FaultKind {
     /// The page is absent (demand paging / lazy allocation).
@@ -80,10 +78,21 @@ impl UffdRegistry {
 
 /// The fault queue (the LIR's `fault_queue` set, with a wake token).
 ///
-/// No-lost-event by construction (REQ_uffd_queue_001): every enqueue sets the
+/// No-lost-event by construction: every enqueue sets the
 /// token, and the token is only cleared by a drain — a handler that observes
 /// the token and drains sees every event that was enqueued before the drain,
 /// regardless of interleaving.
+/// The KV offload: the KV page beyond the residency
+/// window drops the resident mapping and queues the fault for the handler.
+pub fn kv_evict(reg: &mut UffdRegistry, queue: &mut FaultQueue, addr: u64, window_end: u64) -> bool {
+    if addr < window_end {
+        return false; // within the window: stays resident
+    }
+    reg.unregister(addr, addr + 0x1000);
+    queue.enqueue(addr);
+    true
+}
+
 pub struct FaultQueue {
     queue: Vec<u64>,
     token: bool,
@@ -122,7 +131,7 @@ pub enum Resolution {
     KernelResolved,
 }
 
-/// Dispatch one fault (REQ_uffd_fault_001): registered ranges queue for the
+/// Dispatch one fault: registered ranges queue for the
 /// user-space handler; everything else is resolved in-kernel.
 pub fn dispatch(fault: Fault, registry: &UffdRegistry, queue: &mut FaultQueue) -> Resolution {
     if registry.is_registered(fault.addr) {
@@ -135,10 +144,29 @@ pub fn dispatch(fault: Fault, registry: &UffdRegistry, queue: &mut FaultQueue) -
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    /// The beyond-window page evicts; the within-window
+    /// page stays resident.
+    #[test]
+    fn kv_offload_window_semantics() {
+        let mut reg = UffdRegistry::new();
+        let mut queue = FaultQueue::new();
+        reg.register(0x4000, 0x5000).unwrap(); // the beyond-window KV page
+        reg.register(0x2000, 0x3000).unwrap(); // the within-window KV page
+        // beyond the 0x3000 window: the eviction
+        assert!(kv_evict(&mut reg, &mut queue, 0x4000, 0x3000), "the beyond-window page evicts");
+        assert!(!reg.is_registered(0x4000), "the mapping dropped");
+        assert!(queue.token(), "the fault queued for the handler");
+        // within the window: stays resident
+        assert!(!kv_evict(&mut reg, &mut queue, 0x2000, 0x3000), "the within-window page stays");
+        assert!(reg.is_registered(0x2000), "still resident");
+    }
+
     use alloc::vec;
     use super::{dispatch, BatchResolution, Fault, FaultKind, FaultQueue, Handler, Resolution, UffdRegistry};
 
-    /// REQ_uffd_fault_001: registered faults are queued; unregistered stay on
+    /// Registered faults are queued; unregistered stay on
     /// the kernel path.
     #[test]
     fn dispatch_routes_by_registration() {
@@ -155,7 +183,7 @@ mod tests {
         assert!(queue.drain().is_empty());
     }
 
-    /// REQ_uffd_api_001's register surface: overlaps rejected, unregister idempotent.
+    /// 's register surface: overlaps rejected, unregister idempotent.
     #[test]
     fn registry_semantics() {
         let mut registry = UffdRegistry::new();
@@ -168,7 +196,7 @@ mod tests {
         assert!(!registry.is_registered(0x1fff));
     }
 
-    /// REQ_uffd_queue_001: no fault event is lost between enqueue and wake.
+    /// No fault event is lost between enqueue and wake.
     #[test]
     fn queue_never_loses_events() {
         let mut queue = FaultQueue::new();
@@ -192,7 +220,7 @@ mod tests {
         assert!(!queue.token());
     }
 
-    /// REQ_uffd_handler_001: the batch drains fully — every fault is resolved
+    /// The batch drains fully — every fault is resolved
     /// (COPY from staging for registered missing faults) or returned to the
     /// kernel path for unregistered ones, with none lost.
     #[test]
@@ -205,7 +233,7 @@ mod tests {
         queue.enqueue(0x3000); // unregistered
         let mut resolved = alloc::vec::Vec::new();
         let results = Handler { queue: &mut queue, registry: &registry, page_table: &mut page_table }
-            .handle_batch(&mut resolved);
+           .handle_batch(&mut resolved);
         assert_eq!(results.len(), 2, "both drained faults resolved");
         assert!(matches!(results[0], BatchResolution::Copied { frame: 0xF000 }));
         assert_eq!(results[1], BatchResolution::KernelResolved);
@@ -213,7 +241,7 @@ mod tests {
         assert!(!queue.token() && queue.drain().is_empty(), "queue quiet after the batch");
     }
 
-    /// REQ_uffd_handler_001 + REQ_vmm_move_001: MOVE resolution preserves the
+    /// + : MOVE resolution preserves the
     /// frame identity; a source without a frame falls back to COPY.
     #[test]
     fn batch_move_preserves_frame_identity() {
@@ -224,11 +252,11 @@ mod tests {
         page_table.map(0x1000, 0xABC, false);
         let mut resolved = alloc::vec::Vec::new();
         let moved = Handler { queue: &mut queue, registry: &registry, page_table: &mut page_table }
-            .resolve_move(0x2000, 0x1000, &mut resolved);
+           .resolve_move(0x2000, 0x1000, &mut resolved);
         assert_eq!(moved, BatchResolution::Moved { dst: 0x2000, src: 0x1000 });
         assert_eq!(page_table.translate(0x2000).unwrap().frame, 0xABC, "frame identity preserved");
         let fallback = Handler { queue: &mut queue, registry: &registry, page_table: &mut page_table }
-            .resolve_move(0x2500, 0x9999, &mut resolved);
+           .resolve_move(0x2500, 0x9999, &mut resolved);
         assert!(matches!(fallback, BatchResolution::Copied { frame: 0xF000 }));
     }
 
@@ -249,7 +277,7 @@ mod tests {
         assert!(queue.drain().is_empty());
     }
 
-    /// REQ_uffd_fault_001: every fault kind routes by registration, and
+    /// Every fault kind routes by registration, and
     /// unregistered faults of any kind stay on the kernel path.
     #[test]
     fn dispatch_covers_all_fault_kinds() {
@@ -293,8 +321,6 @@ mod tests {
     }
 }
 
-// ---- Phase V2: the batch handler over the VMM (REQ_uffd_handler_001) ----
-
 /// Resolution chosen for one batch entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BatchResolution {
@@ -308,7 +334,7 @@ pub enum BatchResolution {
     KernelResolved,
 }
 
-/// The kernel-side UFFD batch handler (Phase V2).
+/// The kernel-side UFFD batch handler.
 ///
 /// Drains the wake-token queue in ONE batch and resolves each fault through
 /// the VMM: registered missing faults are COPY/ZEROPAGE-resolved from a
@@ -364,3 +390,6 @@ impl Handler<'_> {
         }
     }
 }
+
+
+

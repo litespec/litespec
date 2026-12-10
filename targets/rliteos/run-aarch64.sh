@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AArch64 QEMU virt live boot (REQ_hal_aarch64_boot_001): the reset vector +
+# AArch64 QEMU virt live boot: the reset vector +
 # the PL011 console binding print the boot line under qemu-system-aarch64.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,7 +25,7 @@ rustc --edition 2021 --target "$TRIPLE" --crate-type staticlib -D warnings \
     -o "$BUILD/rliteos-aarch64.elf" "$BUILD/start_a64.o" "$BUILD/liba64_main.a"
 echo "built build/rliteos-aarch64.elf"
 
-# The syscall layer's rounds (the plan's M3 real-system step): the seam chain
+# The syscall layer's rounds: the seam chain
 # builds the three services' live bindings and the seam boot harness.
 rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name rliteos_vmm -D warnings "$DIR/vmm/src/lib.rs" -o "$BUILD/librliteos_vmm.rlib"
 rustc --edition 2021 --target "$TRIPLE" --crate-type lib --crate-name uffd -D warnings -L "dependency=$BUILD" --extern "rliteos_vmm=$BUILD/librliteos_vmm.rlib" "$DIR/uffd/src/lib.rs" -o "$BUILD/libuffd.rlib"

@@ -1,6 +1,6 @@
 # tests/integration/test_vfs_core.py
 #
-# VFS implementation conformance (requirements/vfs.yaml + its generated LIR). The vfs-core crate is implemented under targets/rliteos/vfs-core per the requirement specs. These tests pin: 1. the crate compiles with `-D warnings` (no_std + alloc); 2. the rliteos-vfs-test contract suite passes (7 tests: open/fd uniqueness, read offset advance, close/free, errno ABI, mount/unmount, path normalization, the full contract gate through the VFS layer); 3. the generated requirement LIR is load-bearing: every vfs.yaml action parses, decomposes, has its artifact, and shares its state identifiers (`fds`, `fd`, `offset`) with the implementation sources.
+# VFS implementation conformance. The vfs-core crate is implemented under targets/rliteos/vfs-core per the requirement specs. These tests pin: 1. the crate compiles with `-D warnings` (no_std + alloc); 2. the rliteos-vfs-test contract suite passes (7 tests: open/fd uniqueness, read offset advance, close/free, errno ABI, mount/unmount, path normalization, the full contract gate through the VFS layer); 3. the generated requirement LIR is load-bearing: every vfs.yaml action parses, decomposes, has its artifact, and shares its state identifiers (`fds`, `fd`, `offset`) with the implementation sources.
 
 import shutil
 import subprocess

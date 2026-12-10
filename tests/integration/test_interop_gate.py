@@ -1,8 +1,8 @@
 # tests/integration/test_interop_gate.py
 #
-# The gated daemon-interop regression test (the R187 gap 1's answer): when a
-# real klnk-daemon binary is available (the KLNK_DAEMON env var — the eco2
-# scenario), the PURE-rliteos client (the requests AND the responses through
+# The gated daemon-interop regression test: when a
+# real klnk-daemon binary is available (the KLNK_DAEMON env var), the
+# PURE-rliteos client (the requests AND the responses through
 # the rliteos stack) drives it; otherwise the test skips with the reason. The
 # local surrogate stays the exact-hex pin in test_control_transport_core.py.
 
@@ -62,7 +62,7 @@ fn main() {
 def test_pure_rliteos_client_drives_the_real_daemon(tmp_path):
     daemon = os.environ.get("KLNK_DAEMON")
     if daemon is None or not Path(daemon).exists():
-        pytest.skip("no real klnk-daemon binary (set KLNK_DAEMON — the eco2 scenario)")
+        pytest.skip("no real klnk-daemon binary (set KLNK_DAEMON)")
     socket = str(tmp_path / "control.sock")
     r = subprocess.run(
         [

@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,10 +21,10 @@ specs:
     file: requirements/vfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'RHFS.md Section 2: RHFS adheres strictly to the rliteos-vfs trait
+    context_note: 'RHFS adheres strictly to the rliteos-vfs trait
       contracts; path resolution, fd management and syscall dispatch remain unchanged.
       The trait set is: open, read, write, close, seek, mkdir, stat, unlink, mount,
-      unmount; all fallible operations return Result with the errno ABI (REQ_vfs_errno_001).'
+      unmount; all fallible operations return Result with the errno ABI.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -38,7 +38,7 @@ specs:
     - tool: cargo-test
       level: primary
       description: 'rliteos-vfs-test contract suite: every FileSystem implementation
-        (RHFS first) passes it (RHFS.md Phase R1 gate)'
+        (RHFS first) passes it'
       verification_status: approximate
     properties: []
     refinement: []
@@ -52,7 +52,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: Path resolution + fd allocation; the allocated descriptor is added
-      to the fd table (REQ_vfs_fd_001) and returned.
+      to the fd table and returned.
     non_code_source: requirements-yaml
   contract:
     preconditions:
@@ -187,7 +187,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: The mount table maps paths to implementations; RHFS registers as
-      a standard FileSystem (REQ_rhfs_vfs_001) and its internal tiering/replication
+      a standard FileSystem and its internal tiering/replication
       is invisible above this seam.
     non_code_source: requirements-yaml
   contract:
@@ -227,10 +227,11 @@ specs:
     file: requirements/vfs.yaml
     line_range: []
     excerpt: ''
-    context_note: Fallible VFS operations return errno codes (ENOENT, EBADF, EINVAL,
-      ENOSPC, ...) — the ABI boundary RHFS must satisfy; ABIEntry records carry the
+    context_note: 'Fallible VFS operations return errno codes (ENOENT, EBADF, EINVAL,
+      ENOSPC, ...) — the ABI boundary RHFS must satisfy (REQ_boundary_syscall_001);
+      ABIEntry records carry the
       per-operation error mapping when implementations land. Designated the first
-      user/kernel boundary artifact by requirements/kernel_user_boundary.yaml (REQ_boundary_syscall_001).
+      user/kernel boundary artifact by requirements/kernel_user_boundary.yaml.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -253,7 +254,7 @@ specs:
       vfs_writev.c (vfs_read, vfs_write, vfs_open, vfs_close live in vfs_other.c);
       include/vnode.h declares file_operations_vfs and the vnode model. Path A EXECUTED:
       vfs_readv and vfs_writev are extracted, lowered, and emitted as targets/rliteos/spec/unassigned/{vfs_readv,vfs_writev}.isir
-      — both pass the strict ACL2 gate (REQ_vfs_extract_001).'
+      — both pass the strict ACL2 gate.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -272,7 +273,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: The host-side contract suite all implementations must pass before
-      integration; RHFS's REQ_rhfs_vfs_001 and the rhfs_convention tests/vfs_contract.rs
+      integration; the rhfs_convention tests/vfs_contract.rs
       both reference this suite.
     non_code_source: requirements-yaml
   contract:

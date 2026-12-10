@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# UEFI (OVMF) live boot (REQ_hal_uefi_boot_001): the EFI application prints
+# UEFI (OVMF) live boot: the EFI application prints
 # the boot line via the firmware's ConOut under qemu-system-x86_64.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -1,6 +1,6 @@
 # tests/integration/test_uefi_boot.py
 #
-# UEFI (OVMF) live boot conformance (REQ_hal_uefi_boot_001).
+# UEFI (OVMF) live boot conformance.
 
 import shutil
 import subprocess

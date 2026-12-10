@@ -1,6 +1,6 @@
 # tests/integration/test_gpio_core.py
 #
-# GPIO core conformance (requirements/drivers_gpio.yaml).
+# GPIO core conformance.
 
 import shutil
 import subprocess

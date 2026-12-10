@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -19,7 +19,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/rhfs_convention.yaml
-    context_note: "RHFS.md Section 4 Repository and Directory Structure: fs/rhfs with src/lib.rs (impl FileSystem), meta/, placement/, tiering/, recovery/, backend.rs (BlockBackend integration), tests/vfs_contract.rs, crash-tests/; crate name rliteos-rhfs."
+    context_note: "fs/rhfs with src/lib.rs (impl FileSystem), meta/, placement/, tiering/, recovery/, backend.rs (BlockBackend integration), tests/vfs_contract.rs, crash-tests/; crate name rliteos-rhfs."
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -42,7 +42,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/rhfs_convention.yaml
-    context_note: "RHFS.md Section 4: fs/block-bridge converts driver-domain handles into the BlockBackend abstraction; crate name rliteos-fs-block-bridge."
+    context_note: "fs/block-bridge converts driver-domain handles into the BlockBackend abstraction; crate name rliteos-fs-block-bridge."
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -58,7 +58,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/rhfs_convention.yaml
-    context_note: "RHFS.md Section 4: tests/vfs_contract.rs integrates with rliteos-vfs-test; crash-tests/ hosts the rhfs-test crash-injection and quorum-failure suites."
+    context_note: "tests/vfs_contract.rs integrates with rliteos-vfs-test; crash-tests/ hosts the rhfs-test crash-injection and quorum-failure suites."
     non_code_source: requirements-yaml
   contract:
     preconditions: []

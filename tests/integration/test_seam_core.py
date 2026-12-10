@@ -1,7 +1,6 @@
 # tests/integration/test_seam_core.py
 #
-# The syscall seam core conformance (REQ_seam_linux_table_001 /
-# REQ_seam_errno_001): the frozen dispatch table, the negative-errno
+# The syscall seam core conformance: the frozen dispatch table, the negative-errno
 # convention, and the three services' handler bindings — host-tested.
 
 import shutil

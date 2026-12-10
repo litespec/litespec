@@ -56,7 +56,6 @@ def test_domain_tests_discharge_requirements():
 
 
 def test_boundary_rule_holds_statically():
-    # REQ_dd_boundary_001: no MMIO/DMA/IRQ/firmware metadata in the domain.
     sources = "\n".join(p.read_text() for p in sorted((DOMAIN / "src").glob("*.rs")))
     assert not re.search(r"0x[0-9a-fA-F]+", sources), "address literal in the domain crate"
     for line in sources.splitlines():

@@ -1,6 +1,6 @@
 # tests/integration/test_x86_boot.py
 #
-# x86 Multiboot live boot conformance (REQ_hal_x86_boot_001).
+# x86 Multiboot live boot conformance.
 
 import shutil
 import subprocess

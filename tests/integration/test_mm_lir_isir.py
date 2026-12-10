@@ -1,6 +1,6 @@
 # tests/integration/test_mm_lir_isir.py
 #
-# kernel_mm requirement-LIR ISIR discharge (REQ_mm_uaf_001): the generation-
+# kernel_mm requirement-LIR ISIR discharge: the generation-
 # bump transition emits deterministically to ISIR and passes the strict ACL2
 # gate — the UAF guard is prover-checked, not only unit-tested.
 
@@ -47,6 +47,7 @@ def test_emission_is_deterministic_and_committed():
         "REQ_mm_alloc_001",
         "REQ_mm_free_001",
         "REQ_mm_pool_invariant_001",
+        "REQ_mm_residency_001",
         "REQ_mm_uaf_001",
     }
     for name, text in emitted.items():

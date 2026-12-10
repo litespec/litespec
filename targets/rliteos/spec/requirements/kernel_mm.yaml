@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -245,9 +245,8 @@ specs:
     file: requirements/kernel_mm.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The safety audit''s consolidation: double-free is rejected (free
-      of an already-free block returns false — REQ_mm_pool_api_001, tested) and use-after-free
-      is detected by the generation-tagged handles (REQ_mm_uaf_001, tested). The remaining
+    context_note: 'The safety audit''s consolidation: double-free is rejected and use-after-free
+      is detected by the generation-tagged handles. The remaining
       escalations are recorded here: the LMS shadow-poison port (redzones + poison-on-free,
       the reference''s los_lms.c), and boot-stack guard pages when the arch walks
       activate.'
@@ -261,5 +260,54 @@ specs:
     performance: []
   verification:
     targets: []
+    properties: []
+    refinement: []
+- id: REQ_mm_residency_001
+  title: map the model-weight region as the resident huge region at boot
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: targets/rliteos/pagemmu/core.rs
+    function: map_weight_region
+    line_range: []
+    excerpt: ''
+    context_note: the llm.asm huge-page win
+  contract:
+    preconditions:
+    - expression: len > 0
+      description: the weight region is non-empty
+    - expression: (vaddr % 0x200000) == 0
+      description: the region base is 2M-aligned
+    postconditions:
+    - expression: resident_mapped
+      description: the region is mapped read-only via the 2M frames
+    - expression: not evictable
+      description: the region survives the alloc pressure
+    invariants:
+    - expression: walk_steps <= 2
+      description: the weight access resolves in at most the two-level walk
+    performance: []
+  state_machine:
+    state_variables:
+    - name: resident
+      type: bool
+      description: the region's resident flag
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_mm_residency_001
+      trigger: call
+      guard: 'true'
+      effect: 'seq { guard len > 0; resident'' = true }'
+      context: thread
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'the pagemmu host test: the 8M weight region maps as four resident
+        huge frames; the misaligned base is rejected'
+      verification_status: approximate
     properties: []
     refinement: []

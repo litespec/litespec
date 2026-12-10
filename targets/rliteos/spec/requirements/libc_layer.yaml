@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,8 +21,8 @@ specs:
     file: requirements/libc_layer.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The Virthub plan''s M2 first item: the std layer''s function surface
-      is NOT guessed — it is the census''s measured set (R150-152): futex, epoll_wait/ctl,
+    context_note: 'the std layer''s function surface
+      is NOT guessed — it is the census''s measured set: futex, epoll_wait/ctl,
       poll, sched_yield, mmap/munmap/mprotect/madvise/membarrier/mlock, clone/exit/wait
       wrappers, openat/read/write/close/statx/fstat/lseek/pread64/getdents64, socket/bind/socketpair/sendmsg/recvmsg,
       gettid/rseq/sched_getaffinity/set_robust_list/set_tid_address, rt_sig*, getrandom,
@@ -49,8 +49,7 @@ specs:
     file: requirements/libc_layer.yaml
     line_range: []
     excerpt: ''
-    context_note: Each wrapper is a thin binding to its frozen-table entry (REQ_seam_table_frozen_001's
-      owners) — no wrapper introduces a syscall absent from the table, and no table
+    context_note: Each wrapper is a thin binding to its frozen-table entry — no wrapper introduces a syscall absent from the table, and no table
       entry the census measured lacks a wrapper. The 1:1 rule is what keeps the daemon's
       std usage (the reference baseline, 235 tests) runnable unchanged.
     non_code_source: requirements-yaml
@@ -75,7 +74,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: The wrappers translate the seam's negative-errno returns into the
-      C errno convention (REQ_seam_errno_001) — the musl-compatible behavior the daemon's
+      C errno convention — the musl-compatible behavior the daemon's
       std expects. Dormant with M2.
     non_code_source: requirements-yaml
   contract:

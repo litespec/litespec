@@ -65,7 +65,7 @@ pub fn decode_header(frame: &[u8]) -> Result<FrameHeader, FramingError> {
 }
 
 /// The control-message payload — the REAL bincode layout, byte-verified
-/// against the repo's serialization on eco2 (Round 181): a u32 little-endian
+/// against the repo's own serialization: a u32 little-endian
 /// discriminant in the enum's declaration order, then the LE fields.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Payload {
@@ -207,8 +207,6 @@ pub fn decode_payload(bytes: &[u8]) -> Result<(Payload, usize), FramingError> {
 mod tests {
     use super::*;
 
-    /// The payload is BYTE-COMPATIBLE with the repo's bincode output (the
-    /// exact hex captured on eco2, Round 181).
     #[test]
     fn the_payload_matches_the_real_bincode_bytes() {
         let p = Payload::RegionRegister { pid: 4242, vaddr: 0x7fff_3000_0000, size: 2097152, flags: 0, owner: 0 };

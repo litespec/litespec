@@ -1,7 +1,7 @@
 # kernel_mm — the LiteOS memory allocator.
 #
 # Minimal conformance surface: declares the module + the three in-scope functions with their contracts. 
-litespec_version: "0.28.3"
+litespec_version: "0.1"
 
 profile:
   name: "litespec-liteos"

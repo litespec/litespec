@@ -1,6 +1,6 @@
 # tests/integration/test_rhfs.py
 #
-# RHFS implementation conformance (requirements/rhfs.yaml + its generated LIR). The RHFS kernel-space core (targets/rliteos/rhfs) and the block-bridge crate are implemented per the requirement specs. These tests pin: 1. both crates compile with `-D warnings` (no_std + alloc) in their declared crate names (rliteos-fs-block-bridge, rliteos-rhfs); 2. the contract suite passes (6 tests: config W+R>K rejection, persistent quorum ack, typestate commit ordering, read-repair winner, anti-entropy K-restore, VFS contract through the layer); 3. the generated requirement LIR is load-bearing: every rhfs.yaml action parses, decomposes, has its artifact, and shares its state identifiers (`w_persisted`/`acked`, `r_acks`/`repair_pending`, `committed`, `version`) with the implementation sources.
+# RHFS implementation conformance. The RHFS kernel-space core (targets/rliteos/rhfs) and the block-bridge crate are implemented per the requirement specs. These tests pin: 1. both crates compile with `-D warnings` (no_std + alloc) in their declared crate names (rliteos-fs-block-bridge, rliteos-rhfs); 2. the contract suite passes (6 tests: config W+R>K rejection, persistent quorum ack, typestate commit ordering, read-repair winner, anti-entropy K-restore, VFS contract through the layer); 3. the generated requirement LIR is load-bearing: every rhfs.yaml action parses, decomposes, has its artifact, and shares its state identifiers (`w_persisted`/`acked`, `r_acks`/`repair_pending`, `committed`, `version`) with the implementation sources.
 
 import shutil
 import subprocess
@@ -124,16 +124,13 @@ def test_requirement_lir_is_load_bearing_for_rhfs():
 
 
 def test_rhfs_conforms_to_the_placement_record():
-    # REQ_rhfs_placement_001: kernel-space core now, user-space service at R4
     target = REPO / "targets" / "rliteos"
     assert (target / "rhfs" / "src" / "lib.rs").exists(), "rhfs lives in the kernel tree"
     for name in ("apps", "user", "service", "fuse"):
         assert not (target / name).exists(), f"user-space artifact {name!r} present prematurely"
-    # post-activation (R162): the libc layer is the seam's kernel-side home
     doc = load_litespec(str(RHFS_SPEC))
     placement = next(s for s in doc.specs if s.id == "REQ_rhfs_placement_001")
     assert placement.verification is not None, "the placement record is enforced"
     assert "FUSE-like" in placement.source.context_note, "the revisit trigger is recorded"
-    # the R4 machinery stays dormant: no syscall/ipc layers on any rhfs record
     for spec in doc.specs:
         assert spec.syscall_mapping is None and spec.ipc is None, spec.id

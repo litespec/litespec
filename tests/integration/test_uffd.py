@@ -1,6 +1,6 @@
 # tests/integration/test_uffd.py
 #
-# UFFD kernel-side interception core conformance (requirements/userfaultfd.yaml).
+# UFFD kernel-side interception core conformance.
 
 import shutil
 import subprocess
@@ -68,11 +68,10 @@ def test_uffd_contract_suite_passes():
     assert r.returncode == 0, r.stderr[:800]
     run = subprocess.run(["/tmp/uffd_tests"], capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stdout
-    assert "test result: ok. 9 passed" in run.stdout
+    assert "test result: ok. 10 passed" in run.stdout
 
 
 def test_uffd_seam_stays_dormant():
-    # REQ_uffd_status_001 / REQ_uffd_prereq_001: the UFFDIO user seam is dormant
     doc = load_litespec(str(UFFD_SPEC))
     for spec in doc.specs:
         assert spec.syscall_mapping is None and spec.ipc is None, spec.id
@@ -96,7 +95,7 @@ def test_requirement_lir_is_load_bearing_for_uffd():
             assert result.sub_parts, f"{spec.id}: no decomposition"
             assert (UFFD_LIR / f"{spec.id}.lir").exists(), f"{spec.id}: LIR artifact missing"
             if spec.id == "REQ_uffd_move_001":
-                # The MOVE op belongs to the dormant UFFDIO seam (REQ_uffd_status_001):
+                # The MOVE op belongs to the dormant UFFDIO seam:
                 # the LIR is load-bearing spec-side, but no implementation exists yet.
                 assert "moved_pages" in action.effect, f"{spec.id}: identifier moved_pages missing from its LIR"
                 continue
@@ -133,7 +132,7 @@ def test_uffd_compiles_for_armv7a_none_eabi_if_std_present():
 
 
 def test_prereq_and_revisit_records_are_traceable():
-    # REQ_uffd_prereq_001 / REQ_uffd_revisit_001: the feasibility chain and the
+    # the feasibility chain and the
     # trigger must exist and reference the multi-process condition.
     doc = load_litespec(str(UFFD_SPEC))
     prereq = next(s for s in doc.specs if s.id == "REQ_uffd_prereq_001")
@@ -145,7 +144,6 @@ def test_prereq_and_revisit_records_are_traceable():
 
 
 def test_impl_record_documents_the_queue_abstraction():
-    # REQ_uffd_queue_001's set abstraction vs the FIFO refinement is explicit
     doc = load_litespec(str(UFFD_SPEC))
     queue = next(s for s in doc.specs if s.id == "REQ_uffd_queue_001")
     assert "membership set" in queue.source.context_note

@@ -2,7 +2,7 @@
 //! DR at byte 0x00; word-addressable via `hal_core::MmioOp`).
 //!
 //! Same register state machine as the port-mapped 16550 binding — the
-//! cross-ISA same-logic pair of `REQ_uart_16550_dual_001`.
+//! cross-ISA same-logic pair of ``.
 
 use hal_core::io::MmioOp;
 
@@ -15,35 +15,35 @@ const FR_RXFE: u32 = 1 << 4;
 
 /// PL011-layout register access over any `MmioOp` handle.
 pub struct MmioUart<M: MmioOp> {
-    regs: M,
+ regs: M,
 }
 
 impl<M: MmioOp> MmioUart<M> {
-    /// Bind the register set to an MMIO region.
-    pub const fn new(regs: M) -> Self {
-        Self { regs }
-    }
+ /// Bind the register set to an MMIO region.
+ pub const fn new(regs: M) -> Self {
+ Self { regs }
+ }
 
-    /// Reclaim the MMIO handle.
-    pub fn free(self) -> M {
-        self.regs
-    }
+ /// Reclaim the MMIO handle.
+ pub fn free(self) -> M {
+ self.regs
+ }
 }
 
 impl<M: MmioOp> UartRegisterSet for MmioUart<M> {
-    fn tx_ready(&self) -> bool {
-        self.regs.read32(FR_WORD) & FR_TXFE != 0
-    }
+ fn tx_ready(&self) -> bool {
+ self.regs.read32(FR_WORD) & FR_TXFE != 0
+ }
 
-    fn rx_ready(&self) -> bool {
-        self.regs.read32(FR_WORD) & FR_RXFE != 0
-    }
+ fn rx_ready(&self) -> bool {
+ self.regs.read32(FR_WORD) & FR_RXFE != 0
+ }
 
-    fn write_data(&mut self, value: u8) {
-        self.regs.write32(DR_WORD, value as u32);
-    }
+ fn write_data(&mut self, value: u8) {
+ self.regs.write32(DR_WORD, value as u32);
+ }
 
-    fn read_data(&mut self) -> u8 {
-        self.regs.read32(DR_WORD) as u8
-    }
+ fn read_data(&mut self) -> u8 {
+ self.regs.read32(DR_WORD) as u8
+ }
 }

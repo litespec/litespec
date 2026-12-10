@@ -1,6 +1,6 @@
 # tests/integration/test_io_uring.py
 #
-# io_uring ring core conformance (requirements/io_uring.yaml, Phase V3).
+# io_uring ring core conformance.
 
 import shutil
 import subprocess
@@ -49,7 +49,6 @@ def test_io_uring_contract_suite_passes():
 
 
 def test_io_uring_seam_stays_dormant():
-    # REQ_iou_prereq_001: the syscall entry and async dispatch are dormant.
     doc = load_litespec(str(IOU_SPEC))
     for spec in doc.specs:
         assert spec.syscall_mapping is None and spec.ipc is None, spec.id

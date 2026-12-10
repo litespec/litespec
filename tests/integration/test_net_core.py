@@ -1,6 +1,6 @@
 # tests/integration/test_net_core.py
 #
-# The network driver core conformance (REQ_drv_net_001): the descriptor-ring
+# The network driver core conformance: the descriptor-ring
 # state machine compiles with -D warnings and the suite passes — the 7th
 # driver core, host-testable with no ISA knowledge.
 

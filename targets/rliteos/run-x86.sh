@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# x86 Multiboot live boot (REQ_hal_x86_boot_001): the 32-bit multiboot entry
+# x86 Multiboot live boot: the 32-bit multiboot entry
 # + the 16550 port-I/O binding print the boot line under qemu-system-x86_64.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,7 +25,7 @@ rustc --edition 2021 --target "$TRIPLE" --crate-type staticlib -D warnings -C pa
     -o "$BUILD/rliteos-x86.elf" "$BUILD/start_x86.o" "$BUILD/libx86_main.a"
 echo "built build/rliteos-x86.elf"
 
-# ---- the 64-bit long-mode variant (REQ_hal_x86_boot_002) ----
+# ---- the 64-bit long-mode variant ----
 X64_CB="/Users/user/Documents/deepseek-harness/default-workspace/litespec/.litetools/rustup/toolchains/stable-aarch64-apple-darwin/lib/rustlib/x86_64-unknown-none/lib/libcompiler_builtins-84c3bd737bdce2e2.rlib"
 OBJCOPY="${OBJCOPY:-/opt/homebrew/opt/llvm/bin/llvm-objcopy}"
 build_x64() {

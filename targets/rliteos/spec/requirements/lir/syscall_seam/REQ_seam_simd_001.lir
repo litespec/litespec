@@ -1,0 +1,38 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_seam_simd_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "expr": {
+          "node": "BoolLit",
+          "value": true
+        },
+        "node": "Assign",
+        "target": {
+          "name": "owned",
+          "node": "Var"
+        }
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "syscall_seam",
+  "requirement": "REQ_seam_simd_001",
+  "source": {
+    "file": "targets/rliteos/syscall/core.rs"
+  },
+  "state_variables": [
+    {
+      "description": "the kernel's SIMD ownership flag",
+      "name": "owned",
+      "type": "bool"
+    }
+  ],
+  "title": "The trap frame carries the SIMD state with the lazy save"
+}

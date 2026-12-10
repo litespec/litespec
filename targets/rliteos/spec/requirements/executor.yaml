@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,9 +21,8 @@ specs:
     file: requirements/executor.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The Virthub plan''s M2: the Tokio replacement. The executor''s
-      runtime core IS the process crate''s priority scheduler (REQ_pt_sched_001 —
-      strict-proven) with the queue/sem/mux/event crates as the synchronization primitives
+    context_note: 'The executor''s
+      runtime core IS the process crate''s priority scheduler with the queue/sem/mux/event crates as the synchronization primitives
       — no new scheduler is built; the executor is the thin async layer over the already-proven
       pieces. Dormant until M2 (the seam''s user mode is its host).'
     non_code_source: requirements-yaml
@@ -48,10 +47,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: The executor's I/O completion driver = the UFFD Handler's batch
-      drain (REQ_uffd_handler_001 — the wake-token queue's one-round drain, proven)
-      plus the io_uring completion ring (REQ_iou_block_001's ordered completions).
-      The two proven completion paths are the executor's ready-sources. Dormant until
-      M2.
+      drain plus the io_uring completion ring. The two proven completion paths are the executor's ready-sources.
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -88,5 +84,46 @@ specs:
     performance: []
   verification:
     targets: []
+    properties: []
+    refinement: []
+- id: REQ_exec_quiet_001
+  title: The compute-quiet quantum defers the ticks to the quantum boundary
+  category: requirement
+  priority: high
+  record_phase: phase_1
+  source:
+    file: requirements/executor.yaml
+    line_range: []
+    excerpt: ''
+    context_note: The decode loop's long uninterrupted
+      quantum (the llm.asm no-timer approach, kept safe by the boundary flush).
+    non_code_source: requirements-yaml
+  contract:
+    preconditions: []
+    postconditions: []
+    invariants:
+    - expression: quiet_quantum_has_zero_preemptions
+      description: quiet_quantum_has_zero_preemptions
+    performance: []
+  state_machine:
+    state_variables:
+    - name: quiet
+      type: bool
+      description: the quiet mode's flag
+    init:
+      description: Initial state
+      expression: 'true'
+    actions:
+    - name: REQ_exec_quiet_001
+      trigger: call
+      guard: 'true'
+      effect: 'seq { quiet'' = true; run_once'' = run_once }'
+      context: thread
+  verification:
+    targets:
+    - tool: cargo-test
+      level: primary
+      description: 'the process suite''s quiet test: the zero-preemption window and the leave restoring the scheduler'
+      verification_status: approximate
     properties: []
     refinement: []

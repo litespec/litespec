@@ -1,9 +1,9 @@
 # tests/integration/test_uffd_process_wiring.py
 #
-# Model-level wiring between the UFFD batch handler (REQ_uffd_handler_001) and
-# the process core (REQ_pt_thread_model_001): a task waiting on an unresolved
+# Model-level wiring between the UFFD batch handler and
+# the process core: a task waiting on an unresolved
 # fault blocks; the batch resolution unblocks it; the task re-enters the
-# rotation with the fault page mapped (REQ_uffd_wait_001).
+# rotation with the fault page mapped.
 
 import shutil
 import subprocess

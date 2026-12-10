@@ -431,7 +431,7 @@ wheels = [
 
 [[package]]
 name = "litespec"
-version = "0.28.3"
+version = "0.1"
 source = { editable = "." }
 dependencies = [
     { name = "lark" },

@@ -1,6 +1,6 @@
 # tests/integration/test_iou_block_wiring.py
 #
-# Model-level wiring between the io_uring ring core (REQ_iou_submit_001) and the
+# Model-level wiring between the io_uring ring core and the
 # block-bridge backend (REQ_rhfs_block_001): READ/WRITE submissions dispatch
 # through the backend, completions return in submission order with the real
 # results, and the no-lost-completion discipline holds across the bridge.

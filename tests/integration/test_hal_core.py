@@ -1,6 +1,6 @@
 # tests/integration/test_hal_core.py
 #
-# HAL implementation conformance (requirements/hal.yaml + its generated LIR). The hal-core crate is implemented under targets/rliteos/hal-core per the requirement specs. These tests pin three things: 1. the crate compiles under its own crate-level lints (`#![no_std]`, `#![forbid(unsafe_code)]`, `#![deny(missing_docs)]`) — compiling with `-D warnings` makes any violation a failure (REQ_hal_crate_safety_001); 2. the host-side mocks discharge the requirement postconditions (REQ_hal_mocks_001) — the mock test suite must pass; 3. the generated requirement LIR (spec/requirements/lir/hal/*.lir) is load-bearing: every hal.yaml action parses, decomposes, and its state identifiers appear in the implementation source, so the spec names ARE the implementation observables.
+# HAL implementation conformance. The hal-core crate is implemented under targets/rliteos/hal-core per the requirement specs. These tests pin three things: 1. the crate compiles under its own crate-level lints (`#![no_std]`, `#![forbid(unsafe_code)]`, `#![deny(missing_docs)]`) — compiling with `-D warnings` makes any violation a failure; 2. the host-side mocks discharge the requirement postconditions — the mock test suite must pass; 3. the generated requirement LIR is load-bearing: every hal.yaml action parses, decomposes, and its state identifiers appear in the implementation source, so the spec names ARE the implementation observables.
 
 import shutil
 import subprocess

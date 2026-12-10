@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -19,7 +19,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/driver_convention.yaml
-    context_note: "HAL.md Phase 2 Driver Folder Layout: each driver lives in drivers/<name>/ with core/ (ISA-agnostic logic), bindings/ (per-ISA glue), and a local BUILD.gn."
+    context_note: "Each driver lives in drivers/<name>/ with core/ (ISA-agnostic logic), bindings/ (per-ISA glue), and a local BUILD.gn."
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -42,7 +42,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/driver_convention.yaml
-    context_note: "HAL.md Phase 2 rules: core/ contains no #[cfg(target_arch)] and no raw pointer arithmetic; it depends only on hal-core. ISA-specific branches belong in bindings/."
+    context_note: "core/ contains no #[cfg(target_arch)] and no raw pointer arithmetic; it depends only on hal-core. ISA-specific branches belong in bindings/."
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -57,7 +57,7 @@ specs:
     targets:
     - tool: exclusion_checker
       level: primary
-      description: "architecture-compliance check fails the build on any violation (HAL.md Phase 4 Verification Infrastructure)"
+      description: "architecture-compliance check fails the build on any violation"
       verification_status: approximate
     properties: []
 - id: REQ_conv_wrapper_001
@@ -67,7 +67,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/driver_convention.yaml
-    context_note: "HAL.md Phase 2 rules: core types are non-Copy wrappers providing a free method so the driver domain can reclaim resources on teardown."
+    context_note: "Core types are non-Copy wrappers providing a free method so the driver domain can reclaim resources on teardown."
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -83,7 +83,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/driver_convention.yaml
-    context_note: "HAL.md Phase 2 rules: each driver's BUILD.gn declares ISA-conditional targets locally; the top-level build includes the driver folder."
+    context_note: "Each driver's BUILD.gn declares ISA-conditional targets locally; the top-level build includes the driver folder."
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -99,7 +99,7 @@ specs:
   record_phase: phase_1
   source:
     file: requirements/driver_convention.yaml
-    context_note: "HAL.md Phase 2 rules: a driver with only one supported ISA today still keeps the same structure, so a second binding can be added without restructuring."
+    context_note: "A driver with only one supported ISA today still keeps the same structure, so a second binding can be added without restructuring."
     non_code_source: requirements-yaml
   contract:
     preconditions: []

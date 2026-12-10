@@ -1,8 +1,4 @@
-//! `flash` — the portable flash core (requirements/drivers_flash.yaml).
-//!
-//! REQ_flash_erase_001 (block-aligned, idempotent erase — the LIR's `erased`
-//! set) and REQ_flash_write_001 (program a page within an erased block —
-//! programming requires the target block to be erased first).
+//! `flash` — the portable flash core.
 
 #![no_std]
 
@@ -46,7 +42,7 @@ impl<R: FlashRegisterSet> FlashCore<R> {
         Self { regs, erased: Vec::new(), programmed: Vec::new(), block_count }
     }
 
-    /// Erase one aligned block (REQ_flash_erase_001). Idempotent: erasing an
+    /// Erase one aligned block. Idempotent: erasing an
     /// already-erased block is a no-op that keeps the set unchanged.
     pub fn erase(&mut self, block: u32) -> Result<(), FlashError> {
         if block >= self.block_count {
@@ -60,7 +56,7 @@ impl<R: FlashRegisterSet> FlashCore<R> {
         Ok(())
     }
 
-    /// Program a page within an erased block (REQ_flash_write_001). Requires
+    /// Program a page within an erased block. Requires
     /// the block to be erased; programming an already-programmed page fails.
     pub fn program(&mut self, block: u32, page: u32, data: u32) -> Result<(), FlashError> {
         if block >= self.block_count {
@@ -117,7 +113,6 @@ mod tests {
         }
     }
 
-    /// REQ_flash_erase_001: erase is aligned and idempotent.
     #[test]
     fn erase_is_aligned_and_idempotent() {
         let mut core = FlashCore::new(MockRegs { erases: vec![], programs: vec![] }, 8);
@@ -129,7 +124,6 @@ mod tests {
         assert!(core.erased_subset_holds());
     }
 
-    /// REQ_flash_write_001: programming requires the block to be erased.
     #[test]
     fn program_requires_an_erased_block() {
         let mut core = FlashCore::new(MockRegs { erases: vec![], programs: vec![] }, 8);

@@ -1,6 +1,6 @@
 # tests/integration/test_pagemmu_core.py
 #
-# The PageMmu walk core conformance (REQ_hal_pagemmu_001): the two-level walk
+# The PageMmu walk core conformance: the two-level walk
 # with the 2M huge path, host-tested.
 
 import shutil
@@ -45,4 +45,4 @@ def test_pagemmu_core_compiles_and_suite_passes(tmp_path):
     assert r.returncode == 0, r.stderr[-400:]
     run = subprocess.run([str(t)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-400:]
-    assert "test result: ok. 1 passed" in run.stdout
+    assert "test result: ok. 2 passed" in run.stdout

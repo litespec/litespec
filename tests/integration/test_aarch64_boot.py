@@ -1,6 +1,6 @@
 # tests/integration/test_aarch64_boot.py
 #
-# AArch64 QEMU virt live boot conformance (REQ_hal_aarch64_boot_001).
+# AArch64 QEMU virt live boot conformance.
 
 import shutil
 import subprocess
@@ -61,8 +61,6 @@ def test_aarch64_qemu_boot_prints_the_boot_line(aarch64_available):
 
 
 def test_aarch64_image_carries_the_arm64_header():
-    # REQ_hal_boot_001: the "ARM\x64" magic at the LOADED image's offset 0x38
-    # (the first PT_LOAD segment, vaddr BASE) — U-Boot booti-compatible.
     import struct
 
     image_path = TARGET / "build" / "rliteos-aarch64.elf"
@@ -80,13 +78,11 @@ def test_aarch64_image_carries_the_arm64_header():
 
 
 def test_aarch64_kernel_dump_fires_on_panic(aarch64_available):
-    # REQ_hal_dump_001: a panic dumps the faulting context before fail-stop.
     import shutil
 
     if shutil.which("qemu-system-aarch64") is None:
         pytest.skip("qemu-system-aarch64 not available")
     build = TARGET / "build"
-    # the rlibs come from the reproducible chain (idempotent)
     subprocess.run([str(TARGET / "run-aarch64.sh")], capture_output=True, text=True, timeout=900, check=True)
     rustc = [
         "rustc",
@@ -158,7 +154,6 @@ def test_aarch64_kernel_dump_fires_on_panic(aarch64_available):
 
 
 def test_aarch64_seam_boot_runs_the_service_rounds(aarch64_available):
-    # the plan's M3 real-system step: the seam's handlers run at boot
     r = subprocess.run([str(TARGET / "run-aarch64.sh")], capture_output=True, text=True, timeout=900)
     assert r.returncode == 0, r.stdout[-400:] + r.stderr[-400:]
     try:

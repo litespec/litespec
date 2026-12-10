@@ -1,7 +1,5 @@
-//! The daemon's control plane (the plan's M2 fourth item — the /tmp control
-//! socket's protocol, model-level): the region register/deregister table and
-//! the lock lifecycle, driven through the seam's socket-family dispatch —
-//! the exact sequence the control_probe exercised on eco2 (R158, 0 failures).
+//! The daemon's control plane: the region register/deregister table and
+//! the lock lifecycle, driven through the seam's socket-family dispatch.
 #![no_std]
 
 extern crate alloc;

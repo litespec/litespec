@@ -1,6 +1,6 @@
 # tests/integration/test_config_core.py
 #
-# The daemon configuration layer conformance (the plan's M2 third item): the
+# The daemon configuration layer conformance: the
 # virthub.toml key set with the reference defaults and the section-tracked
 # parser, host-tested.
 
@@ -46,4 +46,4 @@ def test_config_core_compiles_and_suite_passes(tmp_path):
     assert r.returncode == 0, r.stderr[-400:]
     run = subprocess.run([str(t)], capture_output=True, text=True)
     assert run.returncode == 0, run.stdout[-400:]
-    assert "test result: ok. 2 passed" in run.stdout
+    assert "test result: ok. 3 passed" in run.stdout

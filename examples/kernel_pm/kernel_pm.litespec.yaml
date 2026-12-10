@@ -2,7 +2,7 @@
 #
 # Minimal conformance surface: declares the module + the in-scope function with its
 # contract. The full decomposition/state-machine detail is elaborated as the spec matures.
-litespec_version: "0.28.3"
+litespec_version: "0.1"
 
 profile:
   name: "litespec-liteos"

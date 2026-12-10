@@ -1,8 +1,31 @@
-//! The daemon's configuration layer (the plan's M2 third item): the
+//! The daemon's configuration layer: the
 //! virthub.toml key set with the reference defaults, parsed by a minimal
 //! no_std TOML-subset reader — the model-level twin of VirthubConfig; the
 //! file bytes arrive through the libc layer's read path over the VFS.
 #![no_std]
+
+/// The vector-width probe: the VNNI/AVX-512 capability
+/// flags and the kernel variant's selection.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct VectorCaps {
+    pub vnni: bool,
+    pub avx512: bool,
+}
+
+/// The probe: the flags come from the boot data (the model passes them in).
+pub fn detect_vector_width(vnni: bool, avx512: bool) -> VectorCaps {
+    VectorCaps { vnni, avx512 }
+}
+
+/// The kernel variant's selection: the VNNI variant beats the baseline; the
+/// AVX-512 without the VNNI keeps the baseline's pure-rust form.
+pub fn select_kernel(caps: &VectorCaps) -> &'static str {
+    if caps.vnni {
+        "vnni"
+    } else {
+        "baseline"
+    }
+}
 
 /// The configuration the daemon consumes (the reference's virthub.toml keys
 /// the plan and the census exercise).
@@ -125,6 +148,18 @@ pub fn apply(config: &mut Config, text: &str) -> usize {
 
 #[cfg(test)]
 mod tests {
+    /// The probe selects the variant matching the
+    /// capability flags.
+    #[test]
+    fn vector_probe_selects_the_variant() {
+        let caps = detect_vector_width(true, true);
+        assert_eq!(select_kernel(&caps), "vnni", "the VNNI capability picks the vnni variant");
+        let baseline = detect_vector_width(false, true);
+        assert_eq!(select_kernel(&baseline), "baseline", "the AVX-512 without VNNI keeps the baseline");
+        let plain = detect_vector_width(false, false);
+        assert_eq!(select_kernel(&plain), "baseline", "no capabilities: the baseline");
+    }
+
     use super::*;
 
     /// The reference config's keys apply over the defaults.
@@ -160,3 +195,5 @@ prefetch_window = 16
         assert_eq!(cfg, before, "nothing changed");
     }
 }
+
+

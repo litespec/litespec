@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,7 +21,7 @@ specs:
     file: requirements/ramfs.yaml
     line_range: []
     excerpt: ''
-    context_note: 'Placement decision (RAMFS-ORDER-AND-PLACEMENT.md): rliteos has
+    context_note: 'Placement decision: rliteos has
       no user space (no process model, no syscall dispatch), the VFS stack is in-kernel,
       and LiteOS-A implements its filesystems in-kernel. A user-space ramfs would
       require a FUSE-style transport with no consumer. Revisit only if multi-process
@@ -44,7 +44,7 @@ specs:
     line_range: []
     excerpt: ''
     context_note: ramfs implements the FileSystem trait from requirements/vfs.yaml
-      (REQ_vfs_fs_trait_001) and passes the rliteos-vfs-test contract suite — as the
+      and passes the rliteos-vfs-test contract suite — as the
       SECOND implementation after MockFs, validating that the VFS contract is not
       mock-shaped.
     non_code_source: requirements-yaml

@@ -1,7 +1,6 @@
-//! The klnk-daemon harness (the plan's M3 first item, model-level): the boot
+//! The klnk-daemon harness: the boot
 //! sequence — the config load, the control-plane start, one control-message
-//! service round, and the completion drain — composing the M2 crates. The
-//! observable startup mirrors the eco2 daemon (R155's baseline).
+//! service round, and the completion drain.
 
 extern crate block_bridge;
 extern crate config_core;
@@ -37,9 +36,7 @@ pub struct Daemon {
 }
 
 impl Daemon {
-    /// Boot from the config text (the plan's M3: the config load is the
-    /// config layer's apply; the control socket's readiness is the control
-    /// plane's start).
+    /// Boot from the config text.
     pub fn boot(config_text: &str) -> Self {
         let mut config = config_core::Config::defaults();
         config_core::apply(&mut config, config_text);
@@ -52,7 +49,7 @@ impl Daemon {
         self.config.staging_num_pages as usize
     }
 
-    /// One io_uring→block-bridge round (the plan's M3 wiring twin): the
+    /// One io_uring→block-bridge round (the wiring twin): the
     /// ring's completion releases the block — the transport's L2 lifecycle.
     pub fn iou_block_round(&mut self, ring: &mut io_uring::Rings, backend: &mut block_bridge::MemBackend) -> usize {
         let drained = ring.drain().len();
@@ -62,9 +59,8 @@ impl Daemon {
         drained
     }
 
-    /// One fault-serving round (the plan's M3: the UFFD handler serving +
-    /// the stride publication): enqueue the batch, drain it, and publish the
-    /// stride report on the drained addresses (REQ_metric_stride_001).
+    /// One fault-serving round: enqueue the batch, drain it, and publish the
+    /// stride report on the drained addresses.
     pub fn fault_round(&mut self, addrs: &[u32]) -> u32 {
         for &addr in addrs {
             self.faults.enqueue(addr as u64);
@@ -90,7 +86,7 @@ impl Daemon {
 mod tests {
     use super::*;
 
-    /// M3's first item: the boot applies the reference config, and the serve
+    /// The boot applies the reference config, and the serve
     /// loop replays the control_probe's sequence with the observed responses.
     #[test]
     fn the_daemon_boots_and_serves_the_probe_sequence() {
@@ -114,7 +110,7 @@ mod tests {
         assert_eq!(daemon.served, 7, "seven messages served");
     }
 
-    /// M3's second item: the fault-serving round drains the UFFD batch and
+    /// The fault-serving round drains the UFFD batch and
     /// publishes the stride report (the stride=3 pattern).
     #[test]
     fn the_fault_round_serves_and_publishes_the_stride() {
@@ -125,7 +121,7 @@ mod tests {
         assert_eq!(report, 3, "the stride report publishes the run length");
     }
 
-    /// M3's wiring twin: the io_uring completion releases the L2 block.
+    /// The io_uring completion releases the L2 block.
     #[test]
     fn the_iou_completion_releases_the_block() {
         let mut daemon = Daemon::boot("[klnk]\nstaging_num_pages = 16\n");

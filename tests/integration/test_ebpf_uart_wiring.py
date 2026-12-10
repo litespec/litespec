@@ -1,7 +1,7 @@
 # tests/integration/test_ebpf_uart_wiring.py
 #
 # Model-level wiring between the uart core's receive path and the eBPF-lite
-# registry (REQ_ebpf_publish_001): a received octet publishes a uart_rx event,
+# registry: a received octet publishes a uart_rx event,
 # and the attached probe reports it without mutation.
 
 import shutil

@@ -57,7 +57,6 @@ def test_riscv_qemu_boot_prints_the_boot_line(riscv_available):
 
 
 def test_riscv_kernel_dump_fires_on_panic(riscv_available):
-    # REQ_hal_dump_001: a panic dumps the faulting context before fail-stop.
     build = TARGET / "build"
     subprocess.run([str(TARGET / "run-riscv.sh")], capture_output=True, text=True, timeout=900, check=True)
     r = subprocess.run(

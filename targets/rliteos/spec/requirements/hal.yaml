@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,7 +21,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 "Crate-Level Safety Contract": #![no_std] + #![forbid(unsafe_code)]
+    context_note: '#![no_std] + #![forbid(unsafe_code)]
       + #![deny(missing_docs)]; trait definitions cannot contain unsafe by construction.
       All fallible operations return Result; borrowed slices over owned buffers.'
     non_code_source: requirements-yaml
@@ -50,7 +50,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 HAL Subsystems: Console provides write_str and flush
+    context_note: 'Console provides write_str and flush
       for early-boot logging without a full driver stack.'
     non_code_source: requirements-yaml
   contract:
@@ -108,7 +108,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 HAL Subsystems: enable, disable, set-priority, claim/complete.
+    context_note: 'HAL Subsystems: enable, disable, set-priority, claim/complete.
       ARM GIC / x86 APIC / RISC-V PLIC differ structurally; the trait exposes the
       IRQ lifecycle rather than raw register access.'
     non_code_source: requirements-yaml
@@ -149,7 +149,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1: a RAII interrupt-masking guard lets a driver express
+    context_note: 'A RAII interrupt-masking guard lets a driver express
       "these operations must not be interrupted" through the type system rather than
       manual enable/disable calls.'
     non_code_source: requirements-yaml
@@ -171,7 +171,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 HAL Subsystems: monotonic now and set-deadline.
+    context_note: 'HAL Subsystems: monotonic now and set-deadline.
       Generic Timer vs TSC/HPET vs RISC-V timer are not interchangeable; the trait
       hides the source.'
     non_code_source: requirements-yaml
@@ -214,7 +214,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 HAL Subsystems: MMU map/unmap of device physical
+    context_note: 'HAL Subsystems: MMU map/unmap of device physical
       ranges; MMIO regions must be mapped before any resource access is valid.'
     non_code_source: requirements-yaml
   contract:
@@ -237,7 +237,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 Resource-Access Traits: MmioOp (volatile reads/writes
+    context_note: 'Resource-Access Traits: MmioOp (volatile reads/writes
       over a mapped region), PortIoOp (x86 in/out), IrqOp (mask/ack). These are not
       HAL subsystems; they are deliberately separate driver-facing primitives.'
     non_code_source: requirements-yaml
@@ -259,7 +259,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 Execution-Model Separation: inherent (init/status),
+    context_note: 'Execution-Model Separation: inherent (init/status),
       blocking, non-blocking (WouldBlock), and async traits are separate, following
       embedded-hal 1.0.'
     non_code_source: requirements-yaml
@@ -281,7 +281,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 Wrapper-Type Interoperability Contract: free consumes
+    context_note: 'Wrapper-Type Interoperability Contract: free consumes
       the wrapper, resets the peripheral if necessary, and returns the raw resource
       handles it was created from.'
     non_code_source: requirements-yaml
@@ -303,7 +303,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1: the wrapper re-exports the register-access crate
+    context_note: 'The wrapper re-exports the register-access crate
       under the name pac as a stable escape hatch for device-specific operations.'
     non_code_source: requirements-yaml
   contract:
@@ -322,9 +322,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'Implementation extension of REQ_hal_intc_guard_001: the RAII guard
-      is built on explicit mask_all/unmask_all primitives of the InterruptController
-      trait.'
+    context_note: 'The RAII guard is built on explicit mask_all/unmask_all primitives of the InterruptController trait.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -356,7 +354,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'HAL.md Phase 1 deliverable: mocks encode the requirement-level
+    context_note: 'Mocks encode the requirement-level
       state transitions so the crate test suite discharges the hal.yaml postconditions
       (mock.rs: MockConsole, MockIntc, MockTimer, MockMmu, MockMmio, MockPortIo, MockUart
       wrapper).'
@@ -413,11 +411,11 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The HAL extension for the user-VMM activation path (vmm.yaml REQ_vmm_prereq_001):
+    context_note: 'The HAL extension for the user-VMM activation path:
       hal-core carries a PageMmu trait with page-level map/unmap/remap/translate,
       separate from the device-region Mmu trait. Today the trait exists as the contract;
       the arm/riscv/x86 arch implementations are dormant until the multi-process condition
-      holds (REQ_pt_revisit_001) — the vmm crate''s flat PageTable is the host-side
+      holds — the vmm crate''s flat PageTable is the host-side
       model discharging the semantics now.'
     non_code_source: requirements-yaml
   contract:
@@ -445,12 +443,12 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'DRIVER.md validation-order step 5, executed: the RISC-V reset vector
+    context_note: 'The RISC-V reset vector
       (arch/riscv64/start.S — stack setup, .bss zeroing, kmain call), the virt linker
       script (board/riscv-virt.ld, BASE 0x80200000 — above the firmware), and the
       boot harness (board/riscv_qemu_main.rs) using the hal-arch-riscv SiFive console
       binding (QEMU virt base 0x10000000). The kernel boots UNDER OPENsBI as the firmware
-      (the default -bios, REQ_hal_boot_001) as the S-mode payload and prints ''hello
+      (the default -bios) as the S-mode payload and prints ''hello
       from rliteos''; targets/rliteos/run-riscv.sh reproduces the build.'
     non_code_source: requirements-yaml
   contract:
@@ -481,7 +479,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'DRIVER.md validation-order step 8, executed: the Multiboot1 entry
+    context_note: 'The Multiboot1 entry
       (arch/x86_64/start.S — header, 32-bit entry, stack, and the compiler-rt builtins
       memcpy/memset/memcmp/memmove/bcmp in assembly, since the image has no libc),
       the elf32-i386 linker script (board/x86-multiboot.ld, BASE 0x100000), and the
@@ -517,15 +515,14 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'DRIVER.md validation-order step 4''s software half, executed: the
-      AArch64 reset vector (arch/aarch64/start.S — SP setup, .bss zeroing, kmain call;
+    context_note: 'The AArch64 reset vector (arch/aarch64/start.S — SP setup, .bss zeroing, kmain call;
       QEMU enters at EL1), the virt linker script (board/aarch64-virt.ld, BASE 0x40000000),
       and the boot harness (board/aarch64_qemu_main.rs) driving the existing hal-arch-arm
       PL011 console (QEMU virt base 0x09000000) boot qemu-system-aarch64 -machine
       virt and print ''hello from rliteos'' — the driver layer now boots all three
       ISA families in BOTH ARM execution states with zero driver-file changes. The
       image carries the 64-byte arm64 Linux header (the ''ARM\x64'' magic at offset
-      0x38 — REQ_hal_boot_001), so U-Boot''s booti accepts it as well as QEMU''s -kernel.
+      0x38), so U-Boot''s booti accepts it as well as QEMU''s -kernel.
       targets/rliteos/run-aarch64.sh reproduces the build.'
     non_code_source: requirements-yaml
   contract:
@@ -561,7 +558,7 @@ specs:
       low 64M via 2M pages) and calls the embedded 64-bit Rust payload (the x86_64-unknown-none
       build of the same console harness, .incbin''d at 0x200000 and linked with the
       compiler_builtins rlib) — qemu-system-x86_64 -kernel prints ''hello from rliteos''.
-      Both the 32-bit (REQ_hal_x86_boot_001) and the 64-bit variants build from targets/rliteos/run-x86.sh.'
+      Both the 32-bit and the 64-bit variants build from targets/rliteos/run-x86.sh.'
     non_code_source: requirements-yaml
   contract:
     preconditions: []
@@ -625,7 +622,7 @@ specs:
     file: requirements/hal.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The modern x86 loader path (REQ_hal_boot_001): an EFI application
+    context_note: 'The modern x86 loader path: an EFI application
       (board/uefi_qemu_main.rs, x86_64-unknown-uefi) prints ''hello from rliteos''
       through the firmware''s SimpleTextOutput ConOut, booted under OVMF (edk2-x86_64-code.fd
       via pflash) with the .efi on a FAT drive. Development notes: the SystemTable
@@ -665,7 +662,7 @@ specs:
       fatal path (OsBackTrace, los_task.c) — a silent halt leaves nothing to debug.
       Every board''s panic handler now dumps the panic message + the source location
       to the console (the PL011/SiFive/16550 bindings, ConOut under UEFI) and then
-      fail-stops (REQ_dd_isolation_001). The escalation with the exception frames
+      fail-stops. The escalation with the exception frames
       is recorded: the arch-level register dump + backtrace walk join when the arch
       exception vectors activate (the same dormant boundary as the walks).'
     non_code_source: requirements-yaml

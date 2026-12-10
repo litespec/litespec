@@ -1,0 +1,40 @@
+{
+  "action": {
+    "context": "thread",
+    "name": "REQ_uffd_kv_offload_001",
+    "trigger": "call"
+  },
+  "effect": {
+    "items": [
+      {
+        "added": {
+          "name": "addr",
+          "node": "Var"
+        },
+        "node": "SetUpdate",
+        "removed": {
+          "name": "addr",
+          "node": "Var"
+        },
+        "source": "registered",
+        "target": "registered"
+      }
+    ],
+    "node": "Sequence"
+  },
+  "format": "litespec-lir/1",
+  "kind": "requirement",
+  "module": "userfaultfd",
+  "requirement": "REQ_uffd_kv_offload_001",
+  "source": {
+    "file": "targets/rliteos/uffd/src/lib.rs"
+  },
+  "state_variables": [
+    {
+      "description": "the resident KV pages",
+      "name": "registered",
+      "type": "Set<Nat>"
+    }
+  ],
+  "title": "KV pages beyond the residency window evict through the uffd path"
+}

@@ -1,7 +1,6 @@
 # tests/integration/test_libc_core.py
 #
-# The libc layer core conformance (REQ_libc_surface_001 / REQ_libc_binding_001 /
-# REQ_libc_errno_001): the measured wrapper set binds 1:1 to the frozen table
+# The libc layer core conformance: the measured wrapper set binds 1:1 to the frozen table
 # and translates the negative errno, host-tested against the seam core.
 
 import shutil

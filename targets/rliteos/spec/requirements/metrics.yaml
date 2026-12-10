@@ -1,4 +1,4 @@
-litespec_version: 0.28.3
+litespec_version: '0.1'
 profile:
   name: litespec-liteos
   version: 1.0.0
@@ -21,7 +21,7 @@ specs:
     file: requirements/metrics.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The plan''s M5 metric 1: the stride report reaching the daemon
+    context_note: 'the stride report reaching the daemon
       end-to-end — the acceptance baseline is the model-level stride=3 proof (test_uffd_stride.py);
       the seam-level measurement must reproduce the report''s arrival, not a smaller
       stride. Dormant with M5.'
@@ -46,9 +46,8 @@ specs:
     file: requirements/metrics.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The plan''s M5 metric 2: the batch throughput at the seam — the
-      acceptance baseline is the wake-token queue''s one-round drain (REQ_uffd_handler_001,
-      proven model-level); the seam-level measurement must show the batch resolving
+    context_note: 'the batch throughput at the seam — the
+      acceptance baseline is the wake-token queue''s one-round drain; the seam-level measurement must show the batch resolving
       in the same order and count. Dormant with M5.'
     non_code_source: requirements-yaml
   contract:
@@ -71,7 +70,7 @@ specs:
     file: requirements/metrics.yaml
     line_range: []
     excerpt: ''
-    context_note: 'The plan''s M5 metric 3: the limits enforced at the seam — the
+    context_note: 'the limits enforced at the seam — the
       acceptance baseline is the memlock→vmm pinning accounting (test_memlock_vmm_wiring.py);
       the seam-level measurement must reject a pin beyond the limit exactly as the
       model does. Dormant with M5.'
